@@ -23,15 +23,16 @@ The site is in Dutch (`lang="nl-BE"`, Dutch URLs). Layout: left sidebar on deskt
 
 ```
 src/
-  app/                 routes (/ feed, /ontdekken, /events/[slug], /kaart, /organisatoren, /favorieten, /inloggen, /account, /merk)
+  app/                 routes (/ feed, /ontdekken, /events/[slug], /kaart, /djs, /djs/[slug], /organisatoren, /favorieten, /inloggen, /account, /merk)
   components/
     brand/             Logo + LogoIcon (vector, generated paths)
     ui/                Button, Tag, Container, icons
     layout/            Sidebar (desktop), MobileTopBar + MobileTabBar, SearchForm
+    artists/           ArtistDirectory, ArtistCard, ArtistAvatar, FollowButton
     feed/              Feed (location header, filters, grid toggle), PillSelect, SavedEvents
     events/            EventCard, EventCover, FavoriteButton, ShareButton
     sections/          SectionHeader, DemoNotice, ComingSoon
-  lib/                 taxonomy, locations, events (types, demo data, filters), favorites, format
+  lib/                 taxonomy, locations, events + artists (types, demo data, filters), id-store (favorites, following), format
 public/brand/          logo SVGs + PNGs for external use
 scripts/brand/         logo generator (SVG from Space Grotesk outlines) + PNG renderer
 docs/PLAN.md           implementation plan for all phases

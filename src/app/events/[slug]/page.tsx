@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getArtist } from "@/lib/artists/demo-artists";
 import { Container } from "@/components/ui/container";
 import { Tag } from "@/components/ui/tag";
 import { CalendarIcon, MapPinIcon } from "@/components/ui/icons";
@@ -62,7 +64,15 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
             ))}
           </ul>
           <p className="text-silver">
-            Line-up: <span className="text-white">{event.artists.join(", ")}</span>
+            Line-up:{" "}
+            {event.artists.map((slug, i) => (
+              <span key={slug}>
+                {i > 0 && ", "}
+                <Link href={`/djs/${slug}`} className="text-white hover:text-lime">
+                  {getArtist(slug)?.name ?? slug}
+                </Link>
+              </span>
+            ))}
           </p>
           <p className="text-silver">
             Organisator: <span className="text-white">{event.organizer.name}</span>

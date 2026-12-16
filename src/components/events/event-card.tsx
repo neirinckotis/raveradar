@@ -2,10 +2,11 @@ import Link from "next/link";
 import type { EventSummary } from "@/lib/events/types";
 import { formatDay, formatPrice, formatTimeRange } from "@/lib/format";
 import { Tag } from "@/components/ui/tag";
-import { ClockIcon, MapPinIcon } from "@/components/ui/icons";
+import { ClockIcon, HeadphonesIcon, MapPinIcon } from "@/components/ui/icons";
 import { EventCover } from "./event-cover";
 import { FavoriteButton } from "./favorite-button";
 import { ShareButton } from "./share-button";
+import { getArtist } from "@/lib/artists/demo-artists";
 
 export function EventCard({ event }: { event: EventSummary }) {
   const href = `/events/${event.slug}`;
@@ -50,6 +51,28 @@ export function EventCard({ event }: { event: EventSummary }) {
               {event.venue}, {event.city}
             </span>
           </p>
+          {event.artists.length > 0 && (
+            <p className="flex items-start gap-2 text-silver">
+              <HeadphonesIcon className="mt-0.5 size-[18px] shrink-0" />
+              <span>
+                {event.artists.map((slug, i) => {
+                  const artist = getArtist(slug);
+                  return (
+                    <span key={slug}>
+                      {i > 0 && ", "}
+                      {artist ? (
+                        <Link href={`/djs/${slug}`} className="relative z-10 text-white hover:text-lime">
+                          {artist.name}
+                        </Link>
+                      ) : (
+                        slug
+                      )}
+                    </span>
+                  );
+                })}
+              </span>
+            </p>
+          )}
         </div>
 
         <div className="mt-auto flex items-center gap-2 pt-2">

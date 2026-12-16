@@ -15,6 +15,7 @@ export type EventSummary = {
   city: string;
   province: Province;
   genres: Genre[];
+  /** Line-up as artist slugs (see lib/artists). */
   artists: string[];
   organizer: { name: string; slug: string };
   /** Lowest ticket price in EUR, if known. */

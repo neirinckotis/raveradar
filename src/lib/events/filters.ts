@@ -1,5 +1,6 @@
 import type { EventSummary } from "./types";
 import { slugify } from "@/lib/taxonomy";
+import { getArtist } from "@/lib/artists/demo-artists";
 
 export const TIME_FILTERS = [
   { value: "alles", label: "Alles" },
@@ -17,6 +18,7 @@ export type FeedFilters = {
   genre?: string; // genre slug
   time?: TimeFilter;
   onlyIds?: Set<string>; // e.g. saved events
+  artistSlugs?: Set<string>; // e.g. followed DJs
 };
 
 function startOfDay(d: Date) {
@@ -59,6 +61,7 @@ export function filterEvents(events: EventSummary[], f: FeedFilters, now = new D
   const window = f.time ? timeWindow(f.time, now) : null;
   return events.filter((e) => {
     if (f.onlyIds && !f.onlyIds.has(e.id)) return false;
+    if (f.artistSlugs && !e.artists.some((a) => f.artistSlugs!.has(a))) return false;
     if (f.city && slugify(e.city) !== f.city) return false;
     if (f.genre && !e.genres.some((g) => slugify(g) === f.genre)) return false;
     if (window) {
@@ -66,7 +69,7 @@ export function filterEvents(events: EventSummary[], f: FeedFilters, now = new D
       if (start < window[0] || start >= window[1]) return false;
     }
     if (needle) {
-      const haystack = [e.name, e.venue, e.city, e.province, e.organizer.name, ...e.artists, ...e.genres]
+      const haystack = [e.name, e.venue, e.city, e.province, e.organizer.name, ...e.artists.map((a) => getArtist(a)?.name ?? a), ...e.genres]
         .join(" ")
         .toLowerCase();
       if (!haystack.includes(needle)) return false;

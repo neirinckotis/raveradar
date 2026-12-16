@@ -140,3 +140,16 @@ export const CheckIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="m5 12.5 4.5 4.5L19 7.5" />
   </Icon>
 );
+export const HeadphonesIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
+    <rect x="3.5" y="14" width="4.5" height="6.5" rx="1.5" />
+    <rect x="16" y="14" width="4.5" height="6.5" rx="1.5" />
+  </Icon>
+);
+export const UserPlusIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <circle cx="10" cy="8" r="4" />
+    <path d="M3 20c1.3-3.4 3.8-5 7-5s5.7 1.6 7 5M19 8v6M16 11h6" />
+  </Icon>
+);

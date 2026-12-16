@@ -7,10 +7,12 @@ import { filterEvents, TIME_FILTERS, type TimeFilter } from "@/lib/events/filter
 import { CITIES, findCity } from "@/lib/locations";
 import { GENRES, PROVINCES, slugify } from "@/lib/taxonomy";
 import { useFavoriteIds } from "@/lib/favorites";
+import { useFollowedIds } from "@/lib/following";
 import { EventCard } from "@/components/events/event-card";
 import { DemoNotice } from "@/components/sections/demo-notice";
 import {
   ClockIcon,
+  HeadphonesIcon,
   HeartIcon,
   LayoutOneIcon,
   LayoutThreeIcon,
@@ -49,6 +51,7 @@ export function Feed({ events }: { events: EventSummary[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const favoriteIds = useFavoriteIds();
+  const followedIds = useFollowedIds();
   const cols = useSyncExternalStore(subscribeCols, getCols, () => 3);
 
   const citySlug = params.get("stad") ?? "";
@@ -56,6 +59,7 @@ export function Feed({ events }: { events: EventSummary[] }) {
   const time = (params.get("tijd") as TimeFilter | null) ?? "alles";
   const genre = params.get("genre") ?? "";
   const savedOnly = params.get("bewaard") === "1";
+  const followedOnly = params.get("gevolgd") === "1";
   const q = params.get("q") ?? "";
 
   function update(changes: Record<string, string | null>) {
@@ -76,13 +80,14 @@ export function Feed({ events }: { events: EventSummary[] }) {
         genre: genre || undefined,
         time,
         onlyIds: savedOnly ? new Set(favoriteIds) : undefined,
+        artistSlugs: followedOnly ? new Set(followedIds) : undefined,
       }),
-    [events, q, city, citySlug, genre, time, savedOnly, favoriteIds],
+    [events, q, city, citySlug, genre, time, savedOnly, favoriteIds, followedOnly, followedIds],
   );
 
   const genreLabel = GENRES.find((g) => slugify(g) === genre);
   const timeLabel = TIME_FILTERS.find((t) => t.value === time)?.label ?? "Alles";
-  const hasFilters = Boolean(city || genre || time !== "alles" || savedOnly || q);
+  const hasFilters = Boolean(city || genre || time !== "alles" || savedOnly || followedOnly || q);
 
   return (
     <div className="px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
@@ -160,6 +165,17 @@ export function Feed({ events }: { events: EventSummary[] }) {
             )}
           >
             <HeartIcon className={cn("size-[18px]", savedOnly && "fill-current")} /> Bewaard
+          </button>
+          <button
+            type="button"
+            aria-pressed={followedOnly}
+            onClick={() => update({ gevolgd: followedOnly ? null : "1" })}
+            className={cn(
+              "inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold uppercase tracking-wide transition-colors",
+              followedOnly ? "border-lime/50 bg-lime/10 text-lime" : "border-line-strong text-white hover:border-silver",
+            )}
+          >
+            <HeadphonesIcon className="size-[18px]" /> Gevolgde DJ&apos;s
           </button>
         </div>
 
@@ -240,7 +256,7 @@ export function Feed({ events }: { events: EventSummary[] }) {
         <div className="rounded-lg border border-line bg-surface px-6 py-16 text-center">
           <p className="text-lg font-semibold">Geen events gevonden</p>
           <p className="mt-2 text-silver">
-            {savedOnly ? "Je hebt nog geen events bewaard die bij deze filters passen." : "Probeer een andere stad, periode of zoekterm."}
+            {followedOnly && followedIds.length === 0 ? "Je volgt nog geen DJ's. Volg DJ's op de pagina DJ's om hun events hier te zien." : savedOnly ? "Je hebt nog geen events bewaard die bij deze filters passen." : "Probeer een andere stad, periode of zoekterm."}
           </p>
         </div>
       )}
