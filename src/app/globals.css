@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+/*
+ * RaveRadar design tokens.
+ * Brand palette (fixed, see masterprompt §2.2):
+ *   Midnight Black #0B0B0F · Dark Grey #17171F · Neon Lime #B7FF35
+ *   White #FFFFFF · Silver Grey #A1A1AA
+ * Everything else is derived from these five colors.
+ */
+@theme {
+  /* Brand colors */
+  --color-midnight: #0b0b0f;
+  --color-surface: #17171f;
+  --color-lime: #b7ff35;
+  --color-white: #ffffff;
+  --color-silver: #a1a1aa;
+
+  /* Derived neutrals for depth and borders */
+  --color-surface-raised: #1f1f29;
+  --color-line: #2a2a35;
+  --color-line-strong: #3a3a47;
+  --color-lime-hover: #c8ff66;
+  --color-lime-pressed: #a3e62e;
+  --color-danger: #ff5a5f;
+
+  /* Typography */
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+
+  /* Radii: restrained, not overly rounded (§2.4) */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Motion */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-midnight);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--color-midnight);
+    color: var(--color-white);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01" off;
+  }
+
+  ::selection {
+    background-color: var(--color-lime);
+    color: var(--color-midnight);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
