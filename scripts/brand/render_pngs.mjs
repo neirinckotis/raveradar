@@ -10,16 +10,16 @@ const brand = path.join(root, "public/brand");
 
 // [source svg, output png, width, height | null (keep ratio), background]
 const jobs = [
-  ["raveradar-logo.svg", "png/raveradar-logo.png", 1400, null, "transparent"],
-  ["raveradar-logo.svg", "png/raveradar-logo-on-black.png", 1600, null, "#0B0B0F", 0.12],
-  ["raveradar-logo-white.svg", "png/raveradar-logo-white.png", 1400, null, "transparent"],
-  ["raveradar-logo-black.svg", "png/raveradar-logo-black.png", 1400, null, "transparent"],
-  ["raveradar-icon.svg", "png/raveradar-icon-512.png", 512, 512, "transparent", 0.1],
-  ["raveradar-app-icon.svg", "png/raveradar-app-icon-1024.png", 1024, 1024],
-  ["raveradar-app-icon.svg", "png/raveradar-app-icon-512.png", 512, 512],
-  ["raveradar-app-icon.svg", "png/raveradar-app-icon-192.png", 192, 192],
-  ["raveradar-app-icon-rounded.svg", "png/raveradar-app-icon-rounded-512.png", 512, 512, "transparent"],
-  ["raveradar-app-icon.svg", "../../src/app/apple-icon.png", 180, 180],
+  ["raves-logo.svg", "png/raves-logo.png", 1400, null, "transparent"],
+  ["raves-logo.svg", "png/raves-logo-on-black.png", 1600, null, "#0B0B0F", 0.12],
+  ["raves-logo-white.svg", "png/raves-logo-white.png", 1400, null, "transparent"],
+  ["raves-logo-black.svg", "png/raves-logo-black.png", 1400, null, "transparent"],
+  ["raves-icon.svg", "png/raves-icon-512.png", 512, 512, "transparent", 0.1],
+  ["raves-app-icon.svg", "png/raves-app-icon-1024.png", 1024, 1024],
+  ["raves-app-icon.svg", "png/raves-app-icon-512.png", 512, 512],
+  ["raves-app-icon.svg", "png/raves-app-icon-192.png", 192, 192],
+  ["raves-app-icon-rounded.svg", "png/raves-app-icon-rounded-512.png", 512, 512, "transparent"],
+  ["raves-app-icon.svg", "../../src/app/apple-icon.png", 180, 180],
 ];
 
 const browser = await chromium.launch();

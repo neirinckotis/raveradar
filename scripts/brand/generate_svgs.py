@@ -1,4 +1,4 @@
-"""Generate RaveRadar logo SVGs from the Space Grotesk variable font.
+"""Generate raves.be logo SVGs from the Space Grotesk variable font.
 
 The wordmark is converted to vector outlines so the logo renders identically
 everywhere, without depending on the font being installed.
@@ -32,9 +32,10 @@ BAR_W = 13
 BARS = [(0, 35, 26), (19, 17, 57), (38, 0, 54), (57, 22, 42)]
 ICON_W, ICON_H = 70, 74
 
-CAP_HEIGHT = 35  # wordmark cap height relative to icon height 74
-BASELINE = 51  # baseline y inside the icon box
-GAP = 26  # space between icon and wordmark
+CAP_HEIGHT = 44  # lowercase wordmark: larger so the x-height balances the icon
+BASELINE = 53  # baseline y inside the icon box
+GAP = 22  # space between icon and wordmark
+WORDMARK = (("raves", 700), (".be", 400))  # bold name + regular domain
 TRACKING = 24  # extra letter spacing in font units (matches reference width)
 
 
@@ -65,7 +66,7 @@ def shape(font_path, text, wght):
 
 
 def wordmark(font_path):
-    """Return (path_rave, path_radar, width) in icon units, baseline at 0."""
+    """Return (bold_path, regular_path, width) in icon units, baseline at 0."""
     base = TTFont(font_path)
     upm = base["head"].unitsPerEm
     cap = base["OS/2"].sCapHeight
@@ -74,7 +75,7 @@ def wordmark(font_path):
 
     pen_x = 0.0
     paths = []
-    for text, wght in (("Rave", 700), ("Radar", 400)):
+    for text, wght in WORDMARK:
         inst = instancer.instantiateVariableFont(TTFont(font_path), {"wght": wght})
         gs = inst.getGlyphSet()
         infos, positions = shape(font_path, text, wght)
@@ -101,7 +102,7 @@ def svg(view_w, view_h, body, title):
 def main():
     font_path = sys.argv[1]
     OUT.mkdir(parents=True, exist_ok=True)
-    rave, radar, text_w, _ = wordmark(font_path)
+    bold, regular, text_w, _ = wordmark(font_path)
 
     # Advance width (minus trailing tracking) is used as the text width; the final
     # "r" has a tiny right side bearing, so this is visually tight.
@@ -113,16 +114,16 @@ def main():
         return (
             f'<path fill="{icon_fill}" d="{bars_path()}"/>'
             f'<g fill="{text_fill}" transform="translate({word_tx} {BASELINE})">'
-            f'<path d="{rave}"/><path d="{radar}"/></g>'
+            f'<path d="{bold}"/><path d="{regular}"/></g>'
         )
 
     files = {
-        "raveradar-logo.svg": svg(logo_w, ICON_H, logo(LIME, WHITE), "RaveRadar"),
-        "raveradar-logo-white.svg": svg(logo_w, ICON_H, logo(WHITE, WHITE), "RaveRadar"),
-        "raveradar-logo-black.svg": svg(logo_w, ICON_H, logo(BLACK, BLACK), "RaveRadar"),
-        "raveradar-icon.svg": svg(ICON_W, ICON_H, f'<path fill="{LIME}" d="{bars_path()}"/>', "RaveRadar"),
-        "raveradar-icon-white.svg": svg(ICON_W, ICON_H, f'<path fill="{WHITE}" d="{bars_path()}"/>', "RaveRadar"),
-        "raveradar-icon-black.svg": svg(ICON_W, ICON_H, f'<path fill="{BLACK}" d="{bars_path()}"/>', "RaveRadar"),
+        "raves-logo.svg": svg(logo_w, ICON_H, logo(LIME, WHITE), "raves.be"),
+        "raves-logo-white.svg": svg(logo_w, ICON_H, logo(WHITE, WHITE), "raves.be"),
+        "raves-logo-black.svg": svg(logo_w, ICON_H, logo(BLACK, BLACK), "raves.be"),
+        "raves-icon.svg": svg(ICON_W, ICON_H, f'<path fill="{LIME}" d="{bars_path()}"/>', "raves.be"),
+        "raves-icon-white.svg": svg(ICON_W, ICON_H, f'<path fill="{WHITE}" d="{bars_path()}"/>', "raves.be"),
+        "raves-icon-black.svg": svg(ICON_W, ICON_H, f'<path fill="{BLACK}" d="{bars_path()}"/>', "raves.be"),
     }
 
     # App icon: square, Midnight Black background, bars centered at ~56% height.
@@ -135,17 +136,17 @@ def main():
         f'<g transform="translate({ox:.2f} {oy:.2f}) scale({icon_scale:.4f})">'
         f'<path fill="{LIME}" d="{bars_path()}"/></g>'
     )
-    files["raveradar-app-icon.svg"] = svg(size, size, app_body, "RaveRadar")
+    files["raves-app-icon.svg"] = svg(size, size, app_body, "raves.be")
     # Rounded variant for places that do not mask icons themselves (e.g. favicon).
     rounded = app_body.replace(f'<rect width="{size}" height="{size}"', f'<rect width="{size}" height="{size}" rx="224"', 1)
-    files["raveradar-app-icon-rounded.svg"] = svg(size, size, rounded, "RaveRadar")
+    files["raves-app-icon-rounded.svg"] = svg(size, size, rounded, "raves.be")
 
     for name, content in files.items():
         (OUT / name).write_text(content)
 
     # Favicon used by Next.js (src/app/icon.svg); no fixed size so it scales.
     (ROOT / "src" / "app" / "icon.svg").write_text(
-        files["raveradar-app-icon-rounded.svg"].replace(f' width="{size}" height="{size}"', "", 1)
+        files["raves-app-icon-rounded.svg"].replace(f' width="{size}" height="{size}"', "", 1)
     )
 
     TS_OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -155,8 +156,8 @@ def main():
         f"export const LOGO_VIEWBOX = {json.dumps(f'0 0 {logo_w:g} {ICON_H}')};\n"
         f"export const BARS_PATH = {json.dumps(bars_path())};\n"
         f"export const WORDMARK_TRANSFORM = {json.dumps(f'translate({word_tx} {BASELINE})')};\n"
-        f"export const WORDMARK_RAVE_PATH = {json.dumps(rave)};\n"
-        f"export const WORDMARK_RADAR_PATH = {json.dumps(radar)};\n"
+        f"export const WORDMARK_BOLD_PATH = {json.dumps(bold)};\n"
+        f"export const WORDMARK_REGULAR_PATH = {json.dumps(regular)};\n"
     )
     print("logo width", logo_w, "text width", text_w)
 

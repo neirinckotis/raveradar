@@ -65,7 +65,7 @@ export default function DiscoverPage() {
       <section className="mt-14 flex flex-col items-start justify-between gap-6 rounded-lg border border-line bg-surface p-8 sm:p-10 md:flex-row md:items-center">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Organiseer je een event?</h2>
-          <p className="mt-2 max-w-lg text-silver">Zet je event op RaveRadar en bereik ravers in heel België.</p>
+          <p className="mt-2 max-w-lg text-silver">Zet je event op raves.be en bereik ravers in heel België.</p>
         </div>
         <Link
           href="/organisatoren"

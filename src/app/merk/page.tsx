@@ -31,15 +31,15 @@ const DERIVED = [
 ];
 
 const DOWNLOADS = [
-  ["Logo (SVG)", "/brand/raveradar-logo.svg"],
-  ["Logo wit (SVG)", "/brand/raveradar-logo-white.svg"],
-  ["Logo zwart (SVG)", "/brand/raveradar-logo-black.svg"],
-  ["Icoon (SVG)", "/brand/raveradar-icon.svg"],
-  ["App-icoon (SVG)", "/brand/raveradar-app-icon.svg"],
-  ["Logo (PNG)", "/brand/png/raveradar-logo.png"],
-  ["Logo op zwart (PNG)", "/brand/png/raveradar-logo-on-black.png"],
-  ["Icoon (PNG 512)", "/brand/png/raveradar-icon-512.png"],
-  ["App-icoon (PNG 1024)", "/brand/png/raveradar-app-icon-1024.png"],
+  ["Logo (SVG)", "/brand/raves-logo.svg"],
+  ["Logo wit (SVG)", "/brand/raves-logo-white.svg"],
+  ["Logo zwart (SVG)", "/brand/raves-logo-black.svg"],
+  ["Icoon (SVG)", "/brand/raves-icon.svg"],
+  ["App-icoon (SVG)", "/brand/raves-app-icon.svg"],
+  ["Logo (PNG)", "/brand/png/raves-logo.png"],
+  ["Logo op zwart (PNG)", "/brand/png/raves-logo-on-black.png"],
+  ["Icoon (PNG 512)", "/brand/png/raves-icon-512.png"],
+  ["App-icoon (PNG 1024)", "/brand/png/raves-app-icon-1024.png"],
 ];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -56,7 +56,7 @@ export default function DesignSystemPage() {
     <Container className="py-12">
       <p className="text-sm font-medium uppercase tracking-[0.18em] text-lime">Fase 1</p>
       <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">Merk & huisstijl</h1>
-      <p className="mt-3 max-w-2xl text-silver">De bouwstenen van RaveRadar: logo, kleuren, typografie en de belangrijkste componenten.</p>
+      <p className="mt-3 max-w-2xl text-silver">De bouwstenen van raves.be: logo, kleuren, typografie en de belangrijkste componenten.</p>
 
       <Section title="Logo">
         <div className="grid gap-4 md:grid-cols-2">
@@ -72,7 +72,7 @@ export default function DesignSystemPage() {
           <div className="flex items-center justify-center gap-8 rounded-lg border border-line bg-midnight p-10">
             <LogoIcon className="h-16 w-auto" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/raveradar-app-icon-rounded.svg" alt="RaveRadar app-icoon" className="size-20" />
+            <img src="/brand/raves-app-icon-rounded.svg" alt="raves.be app-icoon" className="size-20" />
             <LogoIcon className="h-8 w-auto" />
           </div>
         </div>

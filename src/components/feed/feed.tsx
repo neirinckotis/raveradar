@@ -23,7 +23,7 @@ import { cn } from "@/lib/cn";
 import { PillSelect } from "./pill-select";
 
 // ---- grid density (1/2/3 columns), remembered on this device ----
-const COLS_KEY = "raveradar:feed-cols";
+const COLS_KEY = "ravesbe:feed-cols";
 const colsListeners = new Set<() => void>();
 function subscribeCols(l: () => void) {
   colsListeners.add(l);

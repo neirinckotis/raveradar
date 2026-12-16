@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
  * Favorites are kept in localStorage until accounts exist (phase 3).
  * The API is small on purpose so it can be swapped for Supabase later.
  */
-const KEY = "raveradar:favorites";
+const KEY = "ravesbe:favorites";
 const listeners = new Set<() => void>();
 let cache: string | null | undefined;
 

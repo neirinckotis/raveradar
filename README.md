@@ -1,4 +1,6 @@
-# RaveRadar
+# raves.be
+
+_Repository and Vercel project are still called `raveradar`; the public brand is **raves.be** (renamed 2026-12-16)._
 
 **Find your next rave.** Discovery platform for electronic music events in Belgium.
 
@@ -38,14 +40,14 @@ docs/PLAN.md           implementation plan for all phases
 ## Brand assets
 
 The logo is a vector reconstruction of the reference: exactly four rounded lime bars plus the
-"RaveRadar" wordmark in Space Grotesk ("Rave" Bold, "Radar" Regular), converted to outlines.
+wordmark "raves.be" in Space Grotesk ("raves" Bold, ".be" Regular), converted to outlines.
 
 | File | Use |
 | --- | --- |
-| `public/brand/raveradar-logo.svg` | Main logo on dark backgrounds |
-| `public/brand/raveradar-logo-white.svg` / `-black.svg` | One-color variants |
-| `public/brand/raveradar-icon.svg` (+ `-white`, `-black`) | Four-bar icon only |
-| `public/brand/raveradar-app-icon.svg` / `-rounded.svg` | App icon (square / rounded) |
+| `public/brand/raves-logo.svg` | Main logo on dark backgrounds |
+| `public/brand/raves-logo-white.svg` / `-black.svg` | One-color variants |
+| `public/brand/raves-icon.svg` (+ `-white`, `-black`) | Four-bar icon only |
+| `public/brand/raves-app-icon.svg` / `-rounded.svg` | App icon (square / rounded) |
 | `public/brand/png/*` | PNG exports for social media and external platforms |
 
 Regenerate after changing the logo geometry:

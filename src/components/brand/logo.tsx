@@ -2,8 +2,8 @@ import {
   BARS_PATH,
   ICON_VIEWBOX,
   LOGO_VIEWBOX,
-  WORDMARK_RADAR_PATH,
-  WORDMARK_RAVE_PATH,
+  WORDMARK_REGULAR_PATH,
+  WORDMARK_BOLD_PATH,
   WORDMARK_TRANSFORM,
 } from "./logo-paths";
 
@@ -27,8 +27,8 @@ type Props = {
   title?: string;
 };
 
-/** Full horizontal logo: four-bar icon + RaveRadar wordmark. */
-export function Logo({ tone = "brand", className, title = "RaveRadar" }: Props) {
+/** Full horizontal logo: four-bar icon + raves.be wordmark. */
+export function Logo({ tone = "brand", className, title = "raves.be" }: Props) {
   return (
     <svg
       viewBox={LOGO_VIEWBOX}
@@ -39,15 +39,15 @@ export function Logo({ tone = "brand", className, title = "RaveRadar" }: Props) 
     >
       <path fill={iconFill[tone]} d={BARS_PATH} />
       <g fill={textFill[tone]} transform={WORDMARK_TRANSFORM}>
-        <path d={WORDMARK_RAVE_PATH} />
-        <path d={WORDMARK_RADAR_PATH} />
+        <path d={WORDMARK_BOLD_PATH} />
+        <path d={WORDMARK_REGULAR_PATH} />
       </g>
     </svg>
   );
 }
 
 /** Four-bar icon without wordmark. Always exactly four bars. */
-export function LogoIcon({ tone = "brand", className, title = "RaveRadar" }: Props) {
+export function LogoIcon({ tone = "brand", className, title = "raves.be" }: Props) {
   return (
     <svg
       viewBox={ICON_VIEWBOX}
