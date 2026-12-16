@@ -1,0 +1,45 @@
+# Raves.be implementation plan
+
+## Analysis (phase 1 start)
+The repository was empty. No existing code, dependencies or configuration to preserve.
+Chosen stack, as in the masterprompt: Next.js (App Router) + React + TypeScript + Tailwind CSS,
+Supabase (Postgres, Auth, Storage) from phase 3, hosted on Vercel.
+
+## Architecture
+- **Frontend**: Next.js App Router with Server Components by default; client components only for
+  interactivity (header menu, favorites, later filters and map).
+- **Data access layer**: `src/lib/events/*` exposes typed functions/types (`EventSummary`). In phase 3
+  the demo array is replaced by Supabase queries behind the same types, so UI components do not change.
+- **Backend**: Supabase Postgres with RLS; server-side queries via the Supabase SSR client; server
+  actions for mutations (favorites, submissions, admin actions).
+- **Mobile apps later**: keep business logic in `lib/` and the database (RLS, RPCs), not in components,
+  so a native app can reuse the same Supabase backend.
+
+## Page structure
+Dutch URLs. `/` feed (location header, filters, search, grid toggle) · `/ontdekken` per genre/stad ·
+`/events/[slug]` detail · `/kaart` · `/organisatoren`, `/organisatoren/[slug]` · `/artiesten/[slug]` ·
+`/favorieten` · `/inloggen`, `/account` · `/event-toevoegen` · `/dashboard` (organizer) · `/admin` ·
+`/merk` (internal brand reference, noindex). Layout pattern requested by Otis: left sidebar navigation
+on desktop, bottom tab bar on mobile, feed-first homepage.
+
+## Database (phase 3)
+profiles (role: user/organizer/admin) · organizers · events (status: draft/pending/published/rejected,
+source, featured) · artists · genres · event_genres · event_artists · favorites · event_submissions ·
+locations (city, province, country, lat/lng) · event_views. Foreign keys, indexes on date/status/
+location, RLS per role, Supabase Storage bucket for covers and logos.
+
+## Phases
+1. **Branding & design system** (this PR): logo set, tokens, typography, buttons, navigation, event
+   cards, responsive base.
+2. **Frontend**: full homepage sections, Discover with combined filters (date presets, city, province,
+   genre, type, sort), full event detail page, mobile navigation polish.
+3. **Backend**: Supabase setup, schema + RLS, auth, real event queries, favorites in the database, storage.
+4. **Organizers & admin**: organizer profiles and account requests, submission form (pending status),
+   approval flow, admin dashboard incl. duplicate detection.
+5. **Extensions**: interactive map, artist profiles, statistics, SEO (JSON-LD Event, sitemap).
+
+## Risks
+- Event supply: the platform is only useful with enough real events. Submission flow and admin
+  tooling should come early; external sources only via permitted APIs.
+- Map provider choice (cost/licensing) to be decided in phase 5.
+- Next.js 16 Cache Components is new: dynamic data must sit inside Suspense boundaries.
