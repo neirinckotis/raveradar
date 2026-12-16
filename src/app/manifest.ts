@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "raves.be",
-    short_name: "raves.be",
+    name: "Raves.be",
+    short_name: "Raves.be",
     description: "Discover the best electronic music events across Belgium.",
     start_url: "/",
     display: "standalone",

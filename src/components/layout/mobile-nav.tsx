@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 export function MobileTopBar() {
   return (
     <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-midnight/90 px-4 backdrop-blur-md lg:hidden">
-      <Link href="/" aria-label="raves.be, naar de feed" className="rounded-sm">
+      <Link href="/" aria-label="Raves.be, naar de feed" className="rounded-sm">
         <Logo className="h-6 w-auto" title="" />
       </Link>
       <Link

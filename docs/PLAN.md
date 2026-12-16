@@ -1,4 +1,4 @@
-# raves.be implementation plan
+# Raves.be implementation plan
 
 ## Analysis (phase 1 start)
 The repository was empty. No existing code, dependencies or configuration to preserve.

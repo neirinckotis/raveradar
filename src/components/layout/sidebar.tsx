@@ -30,7 +30,7 @@ export function Sidebar() {
   const pathname = usePathname();
   return (
     <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col border-r border-line bg-midnight px-4 py-8 lg:flex">
-      <Link href="/" className="mb-10 self-start rounded-sm px-4" aria-label="raves.be, naar de feed">
+      <Link href="/" className="mb-10 self-start rounded-sm px-4" aria-label="Raves.be, naar de feed">
         <Logo className="h-8 w-auto" title="" />
       </Link>
 

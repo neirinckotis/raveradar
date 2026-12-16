@@ -1,4 +1,4 @@
-"""Generate raves.be logo SVGs from the Space Grotesk variable font.
+"""Generate Raves.be logo SVGs from the Space Grotesk variable font.
 
 The wordmark is converted to vector outlines so the logo renders identically
 everywhere, without depending on the font being installed.
@@ -32,10 +32,10 @@ BAR_W = 13
 BARS = [(0, 35, 26), (19, 17, 57), (38, 0, 54), (57, 22, 42)]
 ICON_W, ICON_H = 70, 74
 
-CAP_HEIGHT = 44  # lowercase wordmark: larger so the x-height balances the icon
-BASELINE = 53  # baseline y inside the icon box
+CAP_HEIGHT = 40  # wordmark cap height relative to icon height 74
+BASELINE = 55  # baseline y inside the icon box
 GAP = 22  # space between icon and wordmark
-WORDMARK = (("raves", 700), (".be", 400))  # bold name + regular domain
+WORDMARK = (("Raves", 700), (".be", 400))  # bold name + regular domain
 TRACKING = 24  # extra letter spacing in font units (matches reference width)
 
 
@@ -118,12 +118,12 @@ def main():
         )
 
     files = {
-        "raves-logo.svg": svg(logo_w, ICON_H, logo(LIME, WHITE), "raves.be"),
-        "raves-logo-white.svg": svg(logo_w, ICON_H, logo(WHITE, WHITE), "raves.be"),
-        "raves-logo-black.svg": svg(logo_w, ICON_H, logo(BLACK, BLACK), "raves.be"),
-        "raves-icon.svg": svg(ICON_W, ICON_H, f'<path fill="{LIME}" d="{bars_path()}"/>', "raves.be"),
-        "raves-icon-white.svg": svg(ICON_W, ICON_H, f'<path fill="{WHITE}" d="{bars_path()}"/>', "raves.be"),
-        "raves-icon-black.svg": svg(ICON_W, ICON_H, f'<path fill="{BLACK}" d="{bars_path()}"/>', "raves.be"),
+        "raves-logo.svg": svg(logo_w, ICON_H, logo(LIME, WHITE), "Raves.be"),
+        "raves-logo-white.svg": svg(logo_w, ICON_H, logo(WHITE, WHITE), "Raves.be"),
+        "raves-logo-black.svg": svg(logo_w, ICON_H, logo(BLACK, BLACK), "Raves.be"),
+        "raves-icon.svg": svg(ICON_W, ICON_H, f'<path fill="{LIME}" d="{bars_path()}"/>', "Raves.be"),
+        "raves-icon-white.svg": svg(ICON_W, ICON_H, f'<path fill="{WHITE}" d="{bars_path()}"/>', "Raves.be"),
+        "raves-icon-black.svg": svg(ICON_W, ICON_H, f'<path fill="{BLACK}" d="{bars_path()}"/>', "Raves.be"),
     }
 
     # App icon: square, Midnight Black background, bars centered at ~56% height.
@@ -136,10 +136,10 @@ def main():
         f'<g transform="translate({ox:.2f} {oy:.2f}) scale({icon_scale:.4f})">'
         f'<path fill="{LIME}" d="{bars_path()}"/></g>'
     )
-    files["raves-app-icon.svg"] = svg(size, size, app_body, "raves.be")
+    files["raves-app-icon.svg"] = svg(size, size, app_body, "Raves.be")
     # Rounded variant for places that do not mask icons themselves (e.g. favicon).
     rounded = app_body.replace(f'<rect width="{size}" height="{size}"', f'<rect width="{size}" height="{size}" rx="224"', 1)
-    files["raves-app-icon-rounded.svg"] = svg(size, size, rounded, "raves.be")
+    files["raves-app-icon-rounded.svg"] = svg(size, size, rounded, "Raves.be")
 
     for name, content in files.items():
         (OUT / name).write_text(content)

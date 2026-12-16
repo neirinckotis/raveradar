@@ -13,11 +13,11 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: {
-    default: "raves.be · Find your next rave.",
-    template: "%s · raves.be",
+    default: "Raves.be · Find your next rave.",
+    template: "%s · Raves.be",
   },
   description: "Ontdek de beste elektronische muziekevenementen in België.",
-  applicationName: "raves.be",
+  applicationName: "Raves.be",
 };
 
 export const viewport: Viewport = {

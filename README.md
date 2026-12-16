@@ -1,6 +1,6 @@
-# raves.be
+# Raves.be
 
-_Repository and Vercel project are still called `raveradar`; the public brand is **raves.be** (renamed 2026-12-16)._
+_Repository and Vercel project are still called `raveradar`; the public brand is **Raves.be** (renamed 2026-12-16)._
 
 **Find your next rave.** Discovery platform for electronic music events in Belgium.
 
@@ -40,7 +40,7 @@ docs/PLAN.md           implementation plan for all phases
 ## Brand assets
 
 The logo is a vector reconstruction of the reference: exactly four rounded lime bars plus the
-wordmark "raves.be" in Space Grotesk ("raves" Bold, ".be" Regular), converted to outlines.
+wordmark "Raves.be" in Space Grotesk ("Raves" Bold, ".be" Regular), converted to outlines.
 
 | File | Use |
 | --- | --- |

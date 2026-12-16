@@ -56,7 +56,7 @@ export default function DesignSystemPage() {
     <Container className="py-12">
       <p className="text-sm font-medium uppercase tracking-[0.18em] text-lime">Fase 1</p>
       <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">Merk & huisstijl</h1>
-      <p className="mt-3 max-w-2xl text-silver">De bouwstenen van raves.be: logo, kleuren, typografie en de belangrijkste componenten.</p>
+      <p className="mt-3 max-w-2xl text-silver">De bouwstenen van Raves.be: logo, kleuren, typografie en de belangrijkste componenten.</p>
 
       <Section title="Logo">
         <div className="grid gap-4 md:grid-cols-2">
@@ -72,7 +72,7 @@ export default function DesignSystemPage() {
           <div className="flex items-center justify-center gap-8 rounded-lg border border-line bg-midnight p-10">
             <LogoIcon className="h-16 w-auto" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/raves-app-icon-rounded.svg" alt="raves.be app-icoon" className="size-20" />
+            <img src="/brand/raves-app-icon-rounded.svg" alt="Raves.be app-icoon" className="size-20" />
             <LogoIcon className="h-8 w-auto" />
           </div>
         </div>
