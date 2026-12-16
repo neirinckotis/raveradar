@@ -19,7 +19,7 @@ export function EventCover({
   sizes?: string;
 }) {
   return (
-    <div className={cn("relative aspect-[16/10] overflow-hidden bg-surface", className)}>
+    <div className={cn("relative aspect-[16/10] overflow-hidden bg-surface-raised", className)}>
       {src ? (
         <Image src={src} alt="" fill sizes={sizes} className="object-cover" />
       ) : (

@@ -2,7 +2,7 @@ import Form from "next/form";
 import { SearchIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
-/** Search by event, artist or location. Submits to /discover?q=… */
+/** Search by event, artist or location. Submits to the feed (/?q=…) */
 export function SearchForm({
   compact = false,
   size = "md",
@@ -15,9 +15,9 @@ export function SearchForm({
   defaultValue?: string;
 }) {
   return (
-    <Form action="/discover" role="search" className={cn("relative", className)}>
+    <Form action="/" role="search" className={cn("relative", className)}>
       <label htmlFor={compact ? "q-compact" : `q-${size}`} className="sr-only">
-        Search events, artists or locations
+        Zoek op event, artiest of locatie
       </label>
       <SearchIcon
         className={cn(
@@ -30,7 +30,7 @@ export function SearchForm({
         name="q"
         type="search"
         defaultValue={defaultValue}
-        placeholder={compact ? "Search events" : "Search events, artists or locations"}
+        placeholder={compact ? "Zoek events" : "Zoek op event, artiest of locatie"}
         autoComplete="off"
         className={cn(
           "w-full rounded-md border border-line bg-surface text-white placeholder:text-silver/80 transition-colors hover:border-line-strong focus:border-lime focus:outline-none",
@@ -44,7 +44,7 @@ export function SearchForm({
           type="submit"
           className="absolute right-1.5 top-1/2 h-11 -translate-y-1/2 rounded-md bg-lime px-5 font-medium text-midnight transition-colors hover:bg-lime-hover"
         >
-          Search
+          Zoeken
         </button>
       )}
     </Form>

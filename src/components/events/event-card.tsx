@@ -1,63 +1,63 @@
 import Link from "next/link";
 import type { EventSummary } from "@/lib/events/types";
-import { formatEventDate, formatPrice } from "@/lib/format";
+import { formatDay, formatPrice, formatTimeRange } from "@/lib/format";
 import { Tag } from "@/components/ui/tag";
-import { CalendarIcon, MapPinIcon } from "@/components/ui/icons";
+import { ClockIcon, MapPinIcon } from "@/components/ui/icons";
 import { EventCover } from "./event-cover";
 import { FavoriteButton } from "./favorite-button";
+import { ShareButton } from "./share-button";
 
 export function EventCard({ event }: { event: EventSummary }) {
   const href = `/events/${event.slug}`;
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-lg border border-line bg-surface transition-colors duration-200 hover:border-line-strong">
       <div className="relative">
-        <EventCover
-          name={event.name}
-          seed={event.id}
-          src={event.coverUrl}
-          className="transition-transform duration-300 ease-out-soft"
-        />
-        <div className="absolute left-3 top-3 flex gap-2">
-          {event.isDemo && <Tag tone="demo">Demo</Tag>}
-        </div>
-        <FavoriteButton eventId={event.id} eventName={event.name} className="absolute right-2 top-2 z-10" />
+        <EventCover name={event.name} seed={event.id} src={event.coverUrl} />
+        <span className="absolute right-3 top-3 rounded-md bg-midnight/80 px-2.5 py-1.5 text-center text-xs font-semibold uppercase leading-tight tracking-wide backdrop-blur-sm">
+          {formatDay(event.startsAt)}
+        </span>
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <p className="flex items-center gap-1.5 text-sm font-medium text-lime">
-          <CalendarIcon className="size-4" />
-          <time dateTime={event.startsAt}>{formatEventDate(event.startsAt)}</time>
-        </p>
+      <div className="flex flex-1 flex-col gap-3 p-5">
+        <ul className="flex flex-wrap gap-1.5" aria-label="Labels">
+          {event.isDemo && (
+            <li>
+              <Tag tone="demo">DEMO</Tag>
+            </li>
+          )}
+          {event.genres.map((g) => (
+            <li key={g}>
+              <Tag className="uppercase">{g}</Tag>
+            </li>
+          ))}
+        </ul>
 
-        <h3 className="text-lg font-semibold leading-snug tracking-tight">
-          {/* Stretched link: whole card is clickable, favorite button stays separate. */}
+        <h3 className="text-2xl font-bold leading-tight tracking-tight">
+          {/* Stretched link: the whole card opens the event; buttons sit above it. */}
           <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none group-has-[a:focus-visible]:underline">
             {event.name}
           </Link>
         </h3>
 
-        <p className="flex items-center gap-1.5 text-sm text-silver">
-          <MapPinIcon className="size-4 shrink-0" />
-          <span className="truncate">
-            {event.venue}, {event.city}
-          </span>
-        </p>
+        <div className="flex flex-col gap-1.5 text-[15px]">
+          <p className="flex items-center gap-2 text-silver">
+            <ClockIcon className="size-[18px] shrink-0" />
+            <time dateTime={event.startsAt}>{formatTimeRange(event.startsAt, event.endsAt)}</time>
+          </p>
+          <p className="flex items-center gap-2 font-medium">
+            <MapPinIcon className="size-[18px] shrink-0 text-silver" />
+            <span className="truncate">
+              {event.venue}, {event.city}
+            </span>
+          </p>
+        </div>
 
-        <ul className="flex flex-wrap gap-1.5" aria-label="Genres">
-          {event.genres.map((g) => (
-            <li key={g}>
-              <Tag>{g}</Tag>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-3 text-sm">
-          <span className="truncate text-silver">
-            by <span className="text-white">{event.organizer.name}</span>
-          </span>
+        <div className="mt-auto flex items-center gap-2 pt-2">
+          <FavoriteButton eventId={event.id} eventName={event.name} />
           {event.priceFrom !== undefined && (
-            <span className="shrink-0 font-medium">from {formatPrice(event.priceFrom)}</span>
+            <span className="ml-1 text-sm text-silver">vanaf {formatPrice(event.priceFrom)}</span>
           )}
+          <ShareButton path={href} title={event.name} className="ml-auto" />
         </div>
       </div>
     </article>

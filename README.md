@@ -13,20 +13,23 @@ npm run build    # production build + type check
 npm run lint
 ```
 
-Brand overview with all logo variants, colors, type and components: `/design-system`.
+Brand overview with all logo variants, colors, type and components: `/merk`.
+
+The site is in Dutch (`lang="nl-BE"`, Dutch URLs). Layout: left sidebar on desktop, bottom tab bar on mobile, and a feed with a location header (city switcher), filter pills (time, genre, saved), search and a 1/2/3-column toggle. Feed filters live in the URL (`?stad=gent&tijd=weekend&genre=techno&bewaard=1&q=…`), so every view can be shared.
 
 ## Project structure
 
 ```
 src/
-  app/                 routes (/, /discover, /events/[slug], /map, /organizers, /login, /account, /design-system)
+  app/                 routes (/ feed, /ontdekken, /events/[slug], /kaart, /organisatoren, /favorieten, /inloggen, /account, /merk)
   components/
     brand/             Logo + LogoIcon (vector, generated paths)
     ui/                Button, Tag, Container, icons
-    layout/            SiteHeader (desktop + mobile menu), SiteFooter, SearchForm
-    events/            EventCard, EventCover, FavoriteButton
+    layout/            Sidebar (desktop), MobileTopBar + MobileTabBar, SearchForm
+    feed/              Feed (location header, filters, grid toggle), PillSelect, SavedEvents
+    events/            EventCard, EventCover, FavoriteButton, ShareButton
     sections/          SectionHeader, DemoNotice, ComingSoon
-  lib/                 taxonomy (genres, provinces), events (types, demo data, search), favorites, format
+  lib/                 taxonomy, locations, events (types, demo data, filters), favorites, format
 public/brand/          logo SVGs + PNGs for external use
 scripts/brand/         logo generator (SVG from Space Grotesk outlines) + PNG renderer
 docs/PLAN.md           implementation plan for all phases

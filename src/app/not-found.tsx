@@ -1,5 +1,5 @@
 import { ComingSoon } from "@/components/sections/coming-soon";
 
 export default function NotFound() {
-  return <ComingSoon title="Page not found" description="This page does not exist (anymore). Find your next rave in Discover." />;
+  return <ComingSoon title="Pagina niet gevonden" description="Deze pagina bestaat niet (meer). Vind je volgende rave in de feed." />;
 }

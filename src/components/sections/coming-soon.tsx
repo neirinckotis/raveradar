@@ -9,8 +9,8 @@ export function ComingSoon({ title, description }: { title: string; description:
       <LogoIcon className="h-10 w-auto" title="" />
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
       <p className="max-w-xl text-lg text-silver">{description}</p>
-      <ButtonLink href="/discover" variant="outline">
-        Browse events
+      <ButtonLink href="/" variant="outline">
+        Naar de feed
       </ButtonLink>
     </Container>
   );

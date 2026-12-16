@@ -16,9 +16,11 @@ Supabase (Postgres, Auth, Storage) from phase 3, hosted on Vercel.
   so a native app can reuse the same Supabase backend.
 
 ## Page structure
-`/` home · `/discover` search and filters · `/events/[slug]` detail · `/map` · `/organizers`,
-`/organizers/[slug]` · `/artists/[slug]` · `/favorites` · `/login`, `/account` · `/submit` ·
-`/dashboard` (organizer) · `/admin` · `/design-system` (internal brand reference, noindex).
+Dutch URLs. `/` feed (location header, filters, search, grid toggle) · `/ontdekken` per genre/stad ·
+`/events/[slug]` detail · `/kaart` · `/organisatoren`, `/organisatoren/[slug]` · `/artiesten/[slug]` ·
+`/favorieten` · `/inloggen`, `/account` · `/event-toevoegen` · `/dashboard` (organizer) · `/admin` ·
+`/merk` (internal brand reference, noindex). Layout pattern requested by Otis: left sidebar navigation
+on desktop, bottom tab bar on mobile, feed-first homepage.
 
 ## Database (phase 3)
 profiles (role: user/organizer/admin) · organizers · events (status: draft/pending/published/rejected,

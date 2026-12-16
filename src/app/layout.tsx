@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Space_Grotesk } from "next/font/google";
-import { SiteHeader } from "@/components/layout/site-header";
-import { SiteFooter } from "@/components/layout/site-footer";
+import { Sidebar } from "@/components/layout/sidebar";
+import { MobileTabBar, MobileTopBar } from "@/components/layout/mobile-nav";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     default: "RaveRadar · Find your next rave.",
     template: "%s · RaveRadar",
   },
-  description: "Discover the best electronic music events across Belgium.",
+  description: "Ontdek de beste elektronische muziekevenementen in België.",
   applicationName: "RaveRadar",
 };
 
@@ -27,19 +27,24 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">
+    <html lang="nl-BE" className={`${spaceGrotesk.variable} h-full antialiased`}>
+      <body className="min-h-full">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-lime focus:px-4 focus:py-2 focus:font-medium focus:text-midnight"
         >
-          Skip to content
+          Naar de inhoud
         </a>
-        <SiteHeader />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
+        <div className="flex min-h-dvh">
+          <Sidebar />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <MobileTopBar />
+            <main id="main" className="flex-1 pb-24 lg:pb-12">
+              {children}
+            </main>
+          </div>
+        </div>
+        <MobileTabBar />
       </body>
     </html>
   );

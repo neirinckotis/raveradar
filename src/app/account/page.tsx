@@ -6,8 +6,8 @@ export const metadata: Metadata = { title: "Account", robots: { index: false } }
 export default function AccountPage() {
   return (
     <ComingSoon
-      title="Your account"
-      description="Profiles and your personal event list arrive with accounts. Favorites you save now are kept on this device."
+      title="Je account"
+      description="Je profiel en persoonlijke eventlijst komen er samen met accounts. Wat je nu bewaart, blijft op dit toestel staan."
     />
   );
 }

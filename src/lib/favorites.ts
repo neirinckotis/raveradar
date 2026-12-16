@@ -46,3 +46,23 @@ export function useIsFavorite(id: string) {
     () => false,
   );
 }
+
+const EMPTY: string[] = [];
+let parsedFrom: string | undefined;
+let parsed: string[] = EMPTY;
+
+/** All saved event ids (stable reference between changes). */
+export function useFavoriteIds(): string[] {
+  return useSyncExternalStore(
+    subscribe,
+    () => {
+      const raw = read();
+      if (raw !== parsedFrom) {
+        parsedFrom = raw;
+        parsed = JSON.parse(raw);
+      }
+      return parsed;
+    },
+    () => EMPTY,
+  );
+}

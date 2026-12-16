@@ -5,9 +5,11 @@ export function DemoNotice() {
   return (
     <p className="mb-6 flex items-start gap-3 rounded-md border border-line bg-surface px-4 py-3 text-sm text-silver">
       <Tag tone="demo" className="mt-px">
-        Demo
+        DEMO
       </Tag>
-      <span>These are fictional demo events used to preview the design. Real events will appear once the event database is live.</span>
+      <span>
+        Dit zijn fictieve demo-events om het ontwerp te tonen. Echte events verschijnen zodra de evenementendatabase live is.
+      </span>
     </p>
   );
 }
