@@ -36,3 +36,6 @@ export function slugify(value: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 }
+
+export const EVENT_TYPES = ["Clubnacht", "Rave", "Warehouse", "Festival", "Open air", "Afterparty"] as const;
+export type EventType = (typeof EVENT_TYPES)[number];

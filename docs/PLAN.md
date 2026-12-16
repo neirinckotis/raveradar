@@ -43,3 +43,14 @@ location, RLS per role, Supabase Storage bucket for covers and logos.
   tooling should come early; external sources only via permitted APIs.
 - Map provider choice (cost/licensing) to be decided in phase 5.
 - Next.js 16 Cache Components is new: dynamic data must sit inside Suspense boundaries.
+
+## Phase 2 (done)
+- `/ontdekken`: live search (event, DJ, city, organizer) + combinable filters in the URL: `tijd` (aankomend,
+  vandaag, morgen, weekend, volgend-weekend, maand, eigen + `van`/`tot`), `provincie`, `stad`, `genre`, `type`,
+  `organisator`, `sorteer=populair`. Active filters shown as removable chips. Logic in `lib/events/filters.ts`.
+- Past events are hidden everywhere in lists (client-side for now; a `starts_at >= now()` query in phase 3).
+- `/events/[slug]`: full detail page (type, genres, long date, times, address, description, line-up with follow,
+  Google Maps + route, organizer, price, ticket button, website/socials when known, minimum age, share, save),
+  "Meer van organisator" + "Vergelijkbare events", schema.org Event JSON-LD, sticky action bar on phones.
+- Data access goes through `lib/events/queries.ts` so phase 3 only swaps the implementation for Supabase.
+- Demo events have no ticket/website/social links on purpose (no buttons to non-existing pages).

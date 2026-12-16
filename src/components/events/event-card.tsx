@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { EventSummary } from "@/lib/events/types";
 import { formatDay, formatPrice, formatTimeRange } from "@/lib/format";
 import { Tag } from "@/components/ui/tag";
-import { ClockIcon, HeadphonesIcon, MapPinIcon } from "@/components/ui/icons";
+import { ClockIcon, HeadphonesIcon, MapPinIcon, UsersIcon } from "@/components/ui/icons";
 import { EventCover } from "./event-cover";
 import { FavoriteButton } from "./favorite-button";
 import { ShareButton } from "./share-button";
@@ -73,6 +73,10 @@ export function EventCard({ event }: { event: EventSummary }) {
               </span>
             </p>
           )}
+          <p className="flex items-center gap-2 text-silver">
+            <UsersIcon className="size-[18px] shrink-0" />
+            <span className="truncate">{event.organizer.name}</span>
+          </p>
         </div>
 
         <div className="mt-auto flex items-center gap-2 pt-2">

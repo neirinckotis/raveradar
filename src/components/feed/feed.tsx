@@ -1,22 +1,20 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { useMemo } from "react";
 import type { EventSummary } from "@/lib/events/types";
 import { filterEvents, TIME_FILTERS, type TimeFilter } from "@/lib/events/filters";
 import { CITIES, findCity } from "@/lib/locations";
 import { GENRES, PROVINCES, slugify } from "@/lib/taxonomy";
 import { useFavoriteIds } from "@/lib/favorites";
 import { useFollowedIds } from "@/lib/following";
-import { EventCard } from "@/components/events/event-card";
+import { ColumnToggle, EventGrid } from "@/components/events/event-grid";
+import { useQueryState } from "@/lib/hooks/use-query-state";
 import { DemoNotice } from "@/components/sections/demo-notice";
 import {
   ClockIcon,
   HeadphonesIcon,
   HeartIcon,
-  LayoutOneIcon,
-  LayoutThreeIcon,
-  LayoutTwoIcon,
   MapPinIcon,
   SearchIcon,
   TagIcon,
@@ -24,53 +22,22 @@ import {
 import { cn } from "@/lib/cn";
 import { PillSelect } from "./pill-select";
 
-// ---- grid density (1/2/3 columns), remembered on this device ----
-const COLS_KEY = "ravesbe:feed-cols";
-const colsListeners = new Set<() => void>();
-function subscribeCols(l: () => void) {
-  colsListeners.add(l);
-  return () => colsListeners.delete(l);
-}
-function getCols() {
-  const v = Number(window.localStorage.getItem(COLS_KEY));
-  return v === 1 || v === 2 || v === 3 ? v : 3;
-}
-function setCols(v: number) {
-  window.localStorage.setItem(COLS_KEY, String(v));
-  colsListeners.forEach((l) => l());
-}
-
-const GRID: Record<number, string> = {
-  1: "mx-auto max-w-xl grid-cols-1",
-  2: "sm:grid-cols-2",
-  3: "sm:grid-cols-2 xl:grid-cols-3",
-};
+const FEED_TIMES = TIME_FILTERS.filter((t) => t.value !== "eigen");
 
 export function Feed({ events }: { events: EventSummary[] }) {
-  const params = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
+  const { params, update, clear } = useQueryState();
   const favoriteIds = useFavoriteIds();
   const followedIds = useFollowedIds();
-  const cols = useSyncExternalStore(subscribeCols, getCols, () => 3);
 
   const citySlug = params.get("stad") ?? "";
   const city = findCity(citySlug);
-  const time = (params.get("tijd") as TimeFilter | null) ?? "alles";
+  const timeParam = params.get("tijd") as TimeFilter | null;
+  // The feed has no date picker; a custom range only exists on Ontdekken.
+  const time: TimeFilter = timeParam && timeParam !== "eigen" && FEED_TIMES.some((t) => t.value === timeParam) ? timeParam : "alles";
   const genre = params.get("genre") ?? "";
   const savedOnly = params.get("bewaard") === "1";
   const followedOnly = params.get("gevolgd") === "1";
   const q = params.get("q") ?? "";
-
-  function update(changes: Record<string, string | null>) {
-    const next = new URLSearchParams(params.toString());
-    for (const [k, v] of Object.entries(changes)) {
-      if (v) next.set(k, v);
-      else next.delete(k);
-    }
-    const qs = next.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-  }
 
   const results = useMemo(
     () =>
@@ -86,7 +53,13 @@ export function Feed({ events }: { events: EventSummary[] }) {
   );
 
   const genreLabel = GENRES.find((g) => slugify(g) === genre);
-  const timeLabel = TIME_FILTERS.find((t) => t.value === time)?.label ?? "Alles";
+  const timeLabel = TIME_FILTERS.find((t) => t.value === time)?.label ?? "Aankomend";
+  // Carry the current choices over to the full search page.
+  const moreFilters = new URLSearchParams();
+  if (q) moreFilters.set("q", q);
+  if (city) moreFilters.set("stad", citySlug);
+  if (genre) moreFilters.set("genre", genre);
+  if (time !== "alles") moreFilters.set("tijd", time);
   const hasFilters = Boolean(city || genre || time !== "alles" || savedOnly || followedOnly || q);
 
   return (
@@ -134,7 +107,7 @@ export function Feed({ events }: { events: EventSummary[] }) {
             active={time !== "alles"}
             onChange={(v) => update({ tijd: v === "alles" ? null : v })}
           >
-            {TIME_FILTERS.map((t) => (
+            {FEED_TIMES.map((t) => (
               <option key={t.value} value={t.value}>
                 {t.label}
               </option>
@@ -208,27 +181,7 @@ export function Feed({ events }: { events: EventSummary[] }) {
             />
           </form>
 
-          <div role="group" aria-label="Weergave" className="hidden shrink-0 rounded-full border border-line-strong p-1 sm:flex">
-            {[
-              { n: 1, Icon: LayoutOneIcon, label: "1 kolom" },
-              { n: 2, Icon: LayoutTwoIcon, label: "2 kolommen" },
-              { n: 3, Icon: LayoutThreeIcon, label: "3 kolommen" },
-            ].map(({ n, Icon, label }) => (
-              <button
-                key={n}
-                type="button"
-                aria-pressed={cols === n}
-                aria-label={label}
-                onClick={() => setCols(n)}
-                className={cn(
-                  "grid size-9 place-items-center rounded-full transition-colors",
-                  cols === n ? "bg-lime text-midnight" : "text-silver hover:text-white",
-                )}
-              >
-                <Icon className="size-[18px]" />
-              </button>
-            ))}
-          </div>
+          <ColumnToggle />
         </div>
       </div>
 
@@ -237,21 +190,21 @@ export function Feed({ events }: { events: EventSummary[] }) {
         {hasFilters && (
           <>
             {" · "}
-            <button type="button" onClick={() => router.replace(pathname, { scroll: false })} className="text-white underline-offset-4 hover:underline">
+            <button type="button" onClick={clear} className="text-white underline-offset-4 hover:underline">
               Filters wissen
             </button>
           </>
         )}
+        {" · "}
+        <Link href={`/ontdekken${moreFilters.size ? `?${moreFilters}` : ""}`} className="text-lime underline-offset-4 hover:underline">
+          Meer filters
+        </Link>
       </p>
 
       {events.some((e) => e.isDemo) && <DemoNotice />}
 
       {results.length > 0 ? (
-        <div className={cn("grid gap-5", GRID[cols])}>
-          {results.map((event) => (
-            <EventCard key={event.id} event={event} />
-          ))}
-        </div>
+        <EventGrid events={results} />
       ) : (
         <div className="rounded-lg border border-line bg-surface px-6 py-16 text-center">
           <p className="text-lg font-semibold">Geen events gevonden</p>
