@@ -60,7 +60,7 @@ location, RLS per role, Supabase Storage bucket for covers and logos.
 - Demo events have no ticket/website/social links on purpose (no buttons to non-existing pages).
 
 ## Phase 4 (organizers & admin)
-- `/event-toevoegen`: submission form (login required). Times entered in Belgian time; an end time before the
+- `/event-toevoegen`: submission form, only for approved organizers (for their own organizer; enforced in RLS). Times entered in Belgian time; an end time before the
   start means the next morning. Cover upload to Storage only (no hotlinked images). Line-up one DJ per line.
 - `/mijn-events`: own submissions with status/review note, withdraw while pending; organizer profile edit
   (logo once approved) and own events with "Wijziging doorgeven" (change request, reviewed like a submission).

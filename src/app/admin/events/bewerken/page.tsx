@@ -46,6 +46,7 @@ async function EditEvent({ searchParams }: { searchParams: PageProps<"/admin/eve
         initial={payloadToForm(event.payload, event.organizerId)}
         genres={genres}
         organizers={orgs ?? []}
+        allowOtherOrganizer
         uploadFolder={`events/${admin.viewer.id}`}
         submitLabel="Wijzigingen opslaan"
         hidden={{ target_event_id: event.id }}

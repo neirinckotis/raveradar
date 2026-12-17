@@ -547,7 +547,7 @@ begin
   end if;
 end $$;
 
--- Who may submit for an organizer or change an event: its approved owner.
+-- Only approved organizers submit events (for their own organizer) or changes to their own events.
 create or replace function public.owns_event(ev uuid)
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.events e where e.id = ev and public.owns_organizer(e.organizer_id));
@@ -558,7 +558,7 @@ create policy "event_submissions: create" on public.event_submissions for insert
   with check (
     submitted_by = (select auth.uid()) and status = 'pending' and reviewed_by is null and event_id is null
     and source = 'formulier'
-    and (organizer_id is null or public.owns_organizer(organizer_id))
+    and organizer_id is not null and public.owns_organizer(organizer_id)
     and (target_event_id is null or public.owns_event(target_event_id))
   );
 drop policy if exists "event_submissions: edit own pending" on public.event_submissions;
@@ -566,7 +566,7 @@ create policy "event_submissions: edit own pending" on public.event_submissions 
   using (submitted_by = (select auth.uid()) and status = 'pending')
   with check (
     submitted_by = (select auth.uid()) and status = 'pending' and reviewed_by is null and event_id is null
-    and (organizer_id is null or public.owns_organizer(organizer_id))
+    and organizer_id is not null and public.owns_organizer(organizer_id)
     and (target_event_id is null or public.owns_event(target_event_id))
   );
 drop policy if exists "event_submissions: withdraw own pending" on public.event_submissions;
@@ -813,11 +813,45 @@ begin
 end;
 $$;
 
--- Organizer approval (replaces the phase 3 version: also takes the organizer role back on reject).
+-- Organizer approval (replaces the phase 3 version). On approval, a request for an organizer that already
+-- exists without an owner (e.g. created from an earlier submission) is merged into that organizer.
+-- On rejection the organizer role is taken back when it was the person's only organizer.
 create or replace function public.admin_review_organizer(org uuid, decision public.approval_status)
 returns void language plpgsql security definer set search_path = '' as $$
+declare
+  req public.organizers;
+  existing uuid;
 begin
   perform public.require_admin();
+  select * into req from public.organizers where id = org;
+  if req.id is null then raise exception 'Organisator niet gevonden'; end if;
+
+  if decision = 'approved' and req.status <> 'approved' and req.owner_id is not null then
+    select o.id into existing from public.organizers o
+    where o.id <> org and o.status = 'approved' and o.owner_id is null
+      and (lower(o.name) = lower(req.name) or o.slug = public.slugify(req.name))
+    limit 1;
+    if existing is not null then
+      update public.organizers o set
+        owner_id = req.owner_id,
+        description = coalesce(o.description, req.description),
+        logo_url = coalesce(o.logo_url, req.logo_url),
+        website_url = coalesce(o.website_url, req.website_url),
+        instagram = coalesce(o.instagram, req.instagram),
+        facebook = coalesce(o.facebook, req.facebook),
+        reviewed_by = (select auth.uid()), reviewed_at = now()
+      where o.id = existing;
+      update public.events set organizer_id = existing where organizer_id = org;
+      update public.event_submissions set organizer_id = existing where organizer_id = org;
+      delete from public.organizers where id = org;
+      -- The request may have held the clean page address ("naam" instead of "naam-2").
+      update public.organizers o set slug = public.slugify(o.name)
+      where o.id = existing and public.slugify(o.name) <> ''
+        and not exists (select 1 from public.organizers x where x.slug = public.slugify(o.name));
+      org := existing;
+    end if;
+  end if;
+
   update public.organizers
   set status = decision, reviewed_by = (select auth.uid()), reviewed_at = now()
   where id = org;

@@ -145,7 +145,7 @@ async function MyEvents({ searchParams }: { searchParams: PageProps<"/mijn-event
         <h2 className="text-2xl font-semibold tracking-tight">Organisator</h2>
         {!orgs?.length ? (
           <div className="mt-3 rounded-lg border border-line bg-surface p-5">
-            <p className="text-silver">Organiseer je zelf events? Vraag een gratis organisatorprofiel aan: je krijgt een eigen pagina en beheert je events.</p>
+            <p className="text-silver">Organiseer je zelf events? Vraag een gratis organisatorprofiel aan: je krijgt een eigen pagina en kan je events indienen.</p>
             <ButtonLink href="/organisator-worden" variant="outline" className="mt-4">
               Organisator worden
             </ButtonLink>
@@ -165,7 +165,7 @@ async function MyEvents({ searchParams }: { searchParams: PageProps<"/mijn-event
                       </Link>
                     )}
                   </div>
-                  {o.status === "pending" && <p className="mt-2 text-sm text-silver">Je aanvraag wordt nagekeken. Je kan intussen al events indienen.</p>}
+                  {o.status === "pending" && <p className="mt-2 text-sm text-silver">Je aanvraag wordt nagekeken. Na goedkeuring kan je events indienen.</p>}
                   {o.status === "rejected" && <p className="mt-2 text-sm text-silver">Deze aanvraag werd niet goedgekeurd. Neem contact op als je denkt dat dit een vergissing is.</p>}
 
                   {o.status === "approved" && (

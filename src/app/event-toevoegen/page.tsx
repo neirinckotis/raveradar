@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
+import { ButtonLink } from "@/components/ui/button";
 import { PageLoader } from "@/components/ui/logo-loader";
 import { LoginRequired, PageHeader } from "@/components/sections/page-header";
 import { EventForm } from "@/components/submissions/event-form";
@@ -40,7 +41,7 @@ async function AddEvent({ searchParams }: { searchParams: PageProps<"/event-toev
           title="Event toevoegen"
           intro="Zet je event gratis op Raves.be. We kijken elk event kort na voor het online komt."
         />
-        <LoginRequired next={changeSlug ? `/event-toevoegen?wijzig=${changeSlug}` : "/event-toevoegen"} text="Met een gratis account kan je events indienen en zie je hun status." />
+        <LoginRequired next={changeSlug ? `/event-toevoegen?wijzig=${changeSlug}` : "/event-toevoegen"} text="Events indienen kan met een goedgekeurd organisatorprofiel. Log in of maak eerst een gratis account." />
       </>
     );
   }
@@ -50,6 +51,33 @@ async function AddEvent({ searchParams }: { searchParams: PageProps<"/event-toev
     getGenres(),
     supabase.from("organizers").select("id, name").eq("owner_id", viewer.id).eq("status", "approved").order("name"),
   ]);
+
+  if (!orgs?.length) {
+    const { data: pending } = await supabase.from("organizers").select("name").eq("owner_id", viewer.id).eq("status", "pending").limit(1);
+    return (
+      <>
+        <PageHeader eyebrow="Voor organisatoren" title="Event toevoegen" />
+        <div className="rounded-lg border border-line bg-surface p-6">
+          {pending?.length ? (
+            <>
+              <p className="text-lg font-semibold">Je aanvraag voor {pending[0].name} wordt nagekeken</p>
+              <p className="mt-1 text-silver">Zodra je organisatorprofiel goedgekeurd is, kan je hier events indienen.</p>
+            </>
+          ) : (
+            <>
+              <p className="text-lg font-semibold">Enkel voor organisatoren</p>
+              <p className="mt-1 text-silver">
+                Events indienen kan met een goedgekeurd organisatorprofiel. Vraag er gratis een aan; na goedkeuring kan je meteen je events toevoegen.
+              </p>
+              <ButtonLink href="/organisator-worden" className="mt-5">
+                Organisator worden
+              </ButtonLink>
+            </>
+          )}
+        </div>
+      </>
+    );
+  }
 
   // Change request for one of your own published events.
   let target: { id: string; payload: EventPayload; organizerId: string } | null = null;
@@ -80,7 +108,7 @@ async function AddEvent({ searchParams }: { searchParams: PageProps<"/event-toev
       />
       <EventForm
         action={submitEvent}
-        initial={target ? payloadToForm(target.payload, target.organizerId) : { ...EMPTY_FORM, organizer_id: orgs?.length === 1 ? orgs[0].id : "" }}
+        initial={target ? payloadToForm(target.payload, target.organizerId) : { ...EMPTY_FORM, organizer_id: orgs[0].id }}
         genres={genres}
         organizers={orgs ?? []}
         uploadFolder={`submissions/${viewer.id}`}

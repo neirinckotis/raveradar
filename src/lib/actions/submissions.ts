@@ -22,6 +22,11 @@ export async function submitEvent(state: EventFormState, form: FormData): Promis
 
   const target = String(form.get("target_event_id") ?? "") || null;
   const supabase = await createSessionClient();
+  // Only approved organizers submit, always for one of their own organizers (the database checks this too).
+  const { data: own } = await supabase.from("organizers").select("id").eq("owner_id", viewer.id).eq("status", "approved");
+  if (!parsed.organizerId || !own?.some((o) => o.id === parsed.organizerId)) {
+    return { errors: { form: "Enkel goedgekeurde organisatoren kunnen events indienen." }, values: parsed.values, attempt: next(state) };
+  }
   const { error } = await supabase.from("event_submissions").insert({
     submitted_by: viewer.id,
     organizer_id: parsed.organizerId,

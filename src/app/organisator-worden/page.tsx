@@ -20,7 +20,7 @@ export default function BecomeOrganizerPage() {
       <PageHeader
         eyebrow="Voor organisatoren"
         title="Organisator worden"
-        intro="Met een organisatorprofiel krijg je een eigen pagina met al je events, en dien je events sneller in. We keuren elke aanvraag even na."
+        intro="Met een goedgekeurd organisatorprofiel krijg je een eigen pagina en kan je je events op Raves.be zetten. We keuren elke aanvraag even na."
       />
       <Suspense fallback={<PageLoader minHeight="40vh" />}>
         <Request />
@@ -39,13 +39,10 @@ async function Request() {
     return (
       <div className="rounded-lg border border-line bg-surface p-6">
         <p className="text-lg font-semibold">Je aanvraag voor {pending[0].name} wordt nagekeken</p>
-        <p className="mt-1 text-silver">Je hoeft niets te doen. Bij Mijn events zie je zodra ze goedgekeurd is. Je kan intussen al events indienen.</p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <ButtonLink href="/event-toevoegen">Event toevoegen</ButtonLink>
-          <ButtonLink href="/mijn-events" variant="outline">
-            Mijn events
-          </ButtonLink>
-        </div>
+        <p className="mt-1 text-silver">Je hoeft niets te doen. Bij Mijn events zie je zodra ze goedgekeurd is. Daarna kan je events indienen.</p>
+        <ButtonLink href="/mijn-events" variant="outline" className="mt-5">
+          Mijn events
+        </ButtonLink>
       </div>
     );
   }

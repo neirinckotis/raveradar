@@ -33,7 +33,7 @@ event_submissions · event_views.
   `organizers/<organizer id>/` by its approved owner, everything else by admins.
 
 ## Phase 4: submissions and admin (`20261217020000_phase4.sql`)
-- Visitors with an account submit events (`event_submissions`, status pending). Approved organizers
+- Approved organizers submit events for their own organizer (`event_submissions`, status pending). Approved organizers
   can also send a change for their own event (`target_event_id`). Submitters may withdraw while pending.
 - `admin_approve_submission` turns the payload into a published event via `apply_event_payload`
   (finds or creates the venue, organizer and DJ's). `admin_save_event` does the same for admins directly.

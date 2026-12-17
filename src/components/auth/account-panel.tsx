@@ -175,7 +175,7 @@ export function AccountPanel() {
             <PlusIcon className="size-7 text-lime" />
             <span>
               <span className="block text-lg font-semibold">Event toevoegen</span>
-              <span className="text-sm text-silver">Gratis, na een korte controle online</span>
+              <span className="text-sm text-silver">Voor goedgekeurde organisatoren</span>
             </span>
           </Link>
           <Link href="/mijn-events" className="flex items-center gap-4 rounded-lg border border-line bg-surface p-5 hover:border-lime">

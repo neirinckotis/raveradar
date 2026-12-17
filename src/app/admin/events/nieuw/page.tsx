@@ -30,6 +30,7 @@ async function NewEvent() {
         initial={EMPTY_FORM}
         genres={genres}
         organizers={orgs ?? []}
+        allowOtherOrganizer
         uploadFolder={`events/${admin.viewer.id}`}
         submitLabel="Event opslaan en online zetten"
       />

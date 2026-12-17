@@ -13,8 +13,10 @@ type Props = {
   action: (state: EventFormState, form: FormData) => Promise<EventFormState>;
   initial: EventFormValues;
   genres: { slug: string; name: string }[];
-  /** Organizers the user may pick; with none, only a name field is shown. */
+  /** Organizers to pick from. */
   organizers: { id: string; name: string }[];
+  /** Admins may also type any other organizer name; organizers can only pick their own. */
+  allowOtherOrganizer?: boolean;
   uploadFolder: string;
   submitLabel: string;
   /** Extra hidden fields (e.g. the event being changed). */
@@ -23,7 +25,7 @@ type Props = {
   footnote?: string;
 };
 
-export function EventForm({ action, initial, genres, organizers, uploadFolder, submitLabel, hidden, footnote }: Props) {
+export function EventForm({ action, initial, genres, organizers, allowOtherOrganizer = false, uploadFolder, submitLabel, hidden, footnote }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
   const v = state.values ?? initial;
   const e = state.errors ?? {};
@@ -112,7 +114,15 @@ export function EventForm({ action, initial, genres, organizers, uploadFolder, s
       </FormSection>
 
       <FormSection title="Organisator en tickets">
-        {organizers.length > 0 ? (
+        {!allowOtherOrganizer ? (
+          <SelectField
+            label="Organisator"
+            name="organizer_id"
+            defaultValue={v.organizer_id || organizers[0]?.id}
+            error={e.organizer_name}
+            options={organizers.map((o) => ({ value: o.id, label: o.name }))}
+          />
+        ) : organizers.length > 0 ? (
           <>
             <SelectField
               label="Organisator"

@@ -56,7 +56,7 @@ begin
   end if;
 end $$;
 
--- Who may submit for an organizer or change an event: its approved owner.
+-- Only approved organizers submit events (for their own organizer) or changes to their own events.
 create or replace function public.owns_event(ev uuid)
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.events e where e.id = ev and public.owns_organizer(e.organizer_id));
@@ -67,7 +67,7 @@ create policy "event_submissions: create" on public.event_submissions for insert
   with check (
     submitted_by = (select auth.uid()) and status = 'pending' and reviewed_by is null and event_id is null
     and source = 'formulier'
-    and (organizer_id is null or public.owns_organizer(organizer_id))
+    and organizer_id is not null and public.owns_organizer(organizer_id)
     and (target_event_id is null or public.owns_event(target_event_id))
   );
 drop policy if exists "event_submissions: edit own pending" on public.event_submissions;
@@ -75,7 +75,7 @@ create policy "event_submissions: edit own pending" on public.event_submissions 
   using (submitted_by = (select auth.uid()) and status = 'pending')
   with check (
     submitted_by = (select auth.uid()) and status = 'pending' and reviewed_by is null and event_id is null
-    and (organizer_id is null or public.owns_organizer(organizer_id))
+    and organizer_id is not null and public.owns_organizer(organizer_id)
     and (target_event_id is null or public.owns_event(target_event_id))
   );
 drop policy if exists "event_submissions: withdraw own pending" on public.event_submissions;
