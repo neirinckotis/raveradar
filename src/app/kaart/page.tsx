@@ -21,5 +21,5 @@ export default function MapPage() {
 
 async function MapWithEvents() {
   const [events, genres] = await Promise.all([getEvents(), getGenres()]);
-  return <EventMap events={events} genres={genres.map((g) => g.name)} />;
+  return <EventMap events={events} genres={genres} />;
 }

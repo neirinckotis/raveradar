@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = join(import.meta.dirname, "..", "..");
-const { GENRES, slugify } = await import(join(root, "src/lib/taxonomy.ts"));
+const { GENRE_GROUPS, slugify } = await import(join(root, "src/lib/taxonomy.ts"));
 
 const q = (v) => (v === undefined || v === null ? "null" : typeof v === "number" ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
 const lines = [
@@ -14,8 +14,13 @@ const lines = [
   "",
 ];
 
-lines.push("insert into public.genres (slug, name, sort_order) values");
-lines.push(GENRES.map((g, i) => `  (${q(slugify(g))}, ${q(g)}, ${i})`).join(",\n") + "\non conflict (slug) do nothing;", "");
+const rows = GENRE_GROUPS.flatMap((grp) => grp.genres.map((g) => [g, grp.name]));
+lines.push("insert into public.genres (slug, name, sort_order, group_name) values");
+lines.push(
+  rows.map(([g, grp], i) => `  (${q(slugify(g))}, ${q(g)}, ${i}, ${q(grp)})`).join(",\n") +
+    "\non conflict (slug) do update set sort_order = excluded.sort_order, group_name = excluded.group_name;",
+  "",
+);
 
 const seed = lines.join("\n");
 writeFileSync(join(root, "supabase/seed.sql"), seed);

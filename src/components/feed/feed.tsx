@@ -1,5 +1,7 @@
 "use client";
 
+import { GenreOptions } from "@/components/filters/genre-options";
+import { resolveGenreFilter, type GenreOption } from "@/lib/genres/groups";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { EventSummary } from "@/lib/events/types";
 import { filterEvents, TIME_FILTERS, type TimeFilter } from "@/lib/events/filters";
@@ -21,7 +23,7 @@ const FEED_TIMES = TIME_FILTERS.filter((t) => t.value !== "eigen");
  * The feed is the one list of every rave, always sorted by date. Kept simple
  * on purpose (Otis): city at the top, then only Wanneer, Genre, Gevolgde DJ's and search.
  */
-export function Feed({ events, genres }: { events: EventSummary[]; genres: string[] }) {
+export function Feed({ events, genres }: { events: EventSummary[]; genres: GenreOption[] }) {
   const { params, update, clear } = useQueryState();
   const followedIds = useFollowedIds();
 
@@ -30,6 +32,7 @@ export function Feed({ events, genres }: { events: EventSummary[]; genres: strin
   const timeParam = params.get("tijd") as TimeFilter | null;
   const time: TimeFilter = timeParam && FEED_TIMES.some((t) => t.value === timeParam) ? timeParam : "alles";
   const genre = params.get("genre") ?? "";
+  const genreFilter = useMemo(() => resolveGenreFilter(genre, genres), [genre, genres]);
   const followedOnly = params.get("gevolgd") === "1";
   const urlQ = params.get("q") ?? "";
 
@@ -57,15 +60,15 @@ export function Feed({ events, genres }: { events: EventSummary[]; genres: strin
       filterEvents(events, {
         q: query,
         city: city ? citySlug : undefined,
-        genre: genre || undefined,
+        genreSlugs: genreFilter?.slugs,
         time,
         sort: "datum",
         artistSlugs: followedOnly ? new Set(followedIds) : undefined,
       }),
-    [events, query, city, citySlug, genre, time, followedOnly, followedIds],
+    [events, query, city, citySlug, genreFilter, time, followedOnly, followedIds],
   );
 
-  const genreLabel = genres.find((g) => slugify(g) === genre);
+  const genreLabel = genreFilter?.label;
   const timeLabel = FEED_TIMES.find((t) => t.value === time)?.label ?? "Aankomend";
   const hasFilters = Boolean(query || city || genre || time !== "alles" || followedOnly);
 
@@ -122,12 +125,7 @@ export function Feed({ events, genres }: { events: EventSummary[]; genres: strin
             onChange={(v) => update({ genre: v || null })}
             className={COMPACT}
           >
-            <option value="">Alle genres</option>
-            {genres.map((g) => (
-              <option key={g} value={slugify(g)}>
-                {g}
-              </option>
-            ))}
+            <GenreOptions genres={genres} />
           </PillSelect>
           <button
             type="button"

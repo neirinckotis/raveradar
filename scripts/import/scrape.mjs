@@ -331,6 +331,7 @@ function acceptNames(lines) {
 const toLines = (html) =>
   decodeEntities(
     html
+      .replace(/<[^>]*$/, "")
       .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
       .replace(/<br\b[^>]*>|<\/(p|li|div|h[1-6]|span|tr|td)>/gi, "\n")
       .replace(/<[^>]+>/g, " "),
@@ -346,7 +347,7 @@ export function lineupFromHtml(html) {
   const marked = [...html.matchAll(/<(\w+)[^>]+class="[^"]*\bc-event-detail__artist-name\b[^"]*"[^>]*>([\s\S]*?)<\/\1>/gi)].map((m) => stripHtml(m[2]));
   if (marked.length) return acceptNames(marked);
   const body = html.replace(/<head[\s\S]*?<\/head>/i, "").replace(/<(nav|header|footer)\b[\s\S]*?<\/\1>/gi, " ");
-  for (const m of body.matchAll(/>(?:\s|&[a-z]+;|[^\w<])*line[\s-]?up(?:\s+a-z)?(?:\s|&[a-z]+;|[^\w<])*</gi)) {
+  for (const m of body.matchAll(/>(?:&[a-z]+;|[^\w<&]){0,40}line[\s-]?up(?:\s+a-z)?(?:&[a-z]+;|[^\w<&]){0,40}</gi)) {
     if (/<a\b[^>]*>(?:\s|<[^>]+>)*$/i.test(body.slice(Math.max(0, m.index - 400), m.index + 1))) continue; // a menu link
     const after = body.slice(m.index + 1, m.index + 4000);
     const lines = toLines(after).slice(1);

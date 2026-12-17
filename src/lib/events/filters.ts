@@ -23,6 +23,7 @@ export type EventFilters = {
   city?: string; // city slug
   province?: string; // province slug
   genre?: string; // genre slug
+  genreSlugs?: Set<string>; // any of these genres (a whole group)
   type?: string; // event type slug
   organizer?: string; // organizer slug
   time?: TimeFilter;
@@ -104,6 +105,7 @@ export function filterEvents(events: EventSummary[], f: EventFilters, now = new 
     if (f.city && slugify(e.city) !== f.city) return false;
     if (f.province && slugify(e.province) !== f.province) return false;
     if (f.genre && !e.genres.some((g) => slugify(g) === f.genre)) return false;
+    if (f.genreSlugs && !e.genres.some((g) => f.genreSlugs!.has(slugify(g)))) return false;
     if (f.type && slugify(e.type) !== f.type) return false;
     if (f.organizer && e.organizer.slug !== f.organizer) return false;
     if (window) {

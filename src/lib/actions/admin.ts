@@ -212,10 +212,11 @@ export async function saveGenre(state: ActionResult, f: FormData): Promise<Actio
   const name = text(f, "name", 40);
   const sort = Number(text(f, "sort_order") || 0);
   if (!name || !slugify(name)) return { error: "Geef een naam.", attempt };
+  const group_name = text(f, "group_name", 40) || null;
   const genreId = id(f);
   const { error } = genreId
-    ? await supabase.from("genres").update({ name, sort_order: Number.isFinite(sort) ? sort : 0 }).eq("id", Number(genreId))
-    : await supabase.from("genres").insert({ name, slug: slugify(name), sort_order: Number.isFinite(sort) ? sort : 0 });
+    ? await supabase.from("genres").update({ name, group_name, sort_order: Number.isFinite(sort) ? sort : 0 }).eq("id", Number(genreId))
+    : await supabase.from("genres").insert({ name, group_name, slug: slugify(name), sort_order: Number.isFinite(sort) ? sort : 0 });
   if (error) return { error: error.code === "23505" ? "Dit genre bestaat al." : dbError(error), attempt };
   publicDataChanged("genres", "artists");
   return { ok: "Opgeslagen.", attempt };

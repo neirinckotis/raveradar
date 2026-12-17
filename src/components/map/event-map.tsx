@@ -1,5 +1,7 @@
 "use client";
 
+import { GenreOptions } from "@/components/filters/genre-options";
+import { resolveGenreFilter, type GenreOption } from "@/lib/genres/groups";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -52,7 +54,7 @@ function initials(name: string) {
  * Map page in the spirit of Studentenfeesten's "Spots": a list of clubs on the
  * left (search, city pills with counts, cards) and the club map on the right.
  */
-export function EventMap({ events, genres }: { events: EventSummary[]; genres: string[] }) {
+export function EventMap({ events, genres }: { events: EventSummary[]; genres: GenreOption[] }) {
   const { params, update } = useQueryState();
   const [selected, setSelected] = useState<string | null>(null);
   const [q, setQ] = useState("");
@@ -85,9 +87,10 @@ export function EventMap({ events, genres }: { events: EventSummary[]; genres: s
   const timeParam = params.get("tijd") as TimeFilter | null;
   const time: TimeFilter = timeParam && TIMES.some((t) => t.value === timeParam) ? timeParam : "alles";
   const genre = params.get("genre") ?? "";
+  const genreFilter = useMemo(() => resolveGenreFilter(genre, genres), [genre, genres]);
 
   // Time + genre + search; the city is applied per pill so every pill can show its count.
-  const matching = useMemo(() => filterEvents(events, { q, genre: genre || undefined, time, sort: "datum" }), [events, q, genre, time]);
+  const matching = useMemo(() => filterEvents(events, { q, genreSlugs: genreFilter?.slugs, time, sort: "datum" }), [events, q, genreFilter, time]);
 
   const allClubs = useMemo(() => {
     const byKey = new Map<string, Club>();
@@ -160,7 +163,7 @@ export function EventMap({ events, genres }: { events: EventSummary[]; genres: s
     listRef.current?.querySelector(`[data-club="${selected}"]`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [selected]);
 
-  const genreLabel = genres.find((g) => slugify(g) === genre);
+  const genreLabel = genreFilter?.label;
   const timeLabel = TIMES.find((t) => t.value === time)?.label ?? "Aankomend";
 
   return (
@@ -224,12 +227,7 @@ export function EventMap({ events, genres }: { events: EventSummary[]; genres: s
             ))}
           </PillSelect>
           <PillSelect label="Genre" display={genreLabel ?? "Genre"} icon={TagIcon} value={genreLabel ? genre : ""} active={Boolean(genreLabel)} onChange={(v) => update({ genre: v || null })} className="h-10 text-xs">
-            <option value="">Alle genres</option>
-            {genres.map((g) => (
-              <option key={g} value={slugify(g)}>
-                {g}
-              </option>
-            ))}
+            <GenreOptions genres={genres} />
           </PillSelect>
           <button
             type="button"
