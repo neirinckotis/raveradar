@@ -58,3 +58,16 @@ location, RLS per role, Supabase Storage bucket for covers and logos.
   "Vergelijkbare events" on the event page.
 - Data access goes through `lib/events/queries.ts` so phase 3 only swaps the implementation for Supabase.
 - Demo events have no ticket/website/social links on purpose (no buttons to non-existing pages).
+
+## Phase 4 (organizers & admin)
+- `/event-toevoegen`: submission form, only for approved organizers (for their own organizer; enforced in RLS). Times entered in Belgian time; an end time before the
+  start means the next morning. Cover upload to Storage only (no hotlinked images). Line-up one DJ per line.
+- `/mijn-events`: own submissions with status/review note, withdraw while pending; organizer profile edit
+  (logo once approved) and own events with "Wijziging doorgeven" (change request, reviewed like a submission).
+- `/organisator-worden`: organizer request (pending until an admin approves; approval gives the organizer role).
+- `/organisatoren` + `/organisatoren/[slug]`: public profiles with upcoming and past events.
+- `/admin` (admins only, checked on the server and again in the database): overview + statistics, submissions
+  (approve / reject with note, duplicate warning), events (filter, edit, new, online/offline/cancelled, feature,
+  delete), duplicates, organizers (requests, edit, owner, delete), users (role), DJ's, genres.
+- Genres in filters now come from the database (admin-managed), featured events show on top of the feed.
+- Event page views are counted (`record_event_view`, once per browser session) for statistics.

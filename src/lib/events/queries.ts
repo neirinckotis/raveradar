@@ -15,7 +15,7 @@ import { DEMO_EVENTS, type DemoEvent } from "./demo-events";
 
 const EVENT_SELECT = `
   id, slug, name, type, description, starts_at, ends_at, price_from, ticket_url, website_url,
-  instagram, facebook, min_age, cover_url, popularity, is_demo,
+  instagram, facebook, min_age, cover_url, popularity, featured, is_demo,
   location:locations ( name, street, postal_code, city, province ),
   organizer:organizers ( name, slug, website_url, instagram ),
   event_genres ( genre:genres ( name, sort_order ) ),
@@ -38,6 +38,7 @@ type EventRow = {
   min_age: number | null;
   cover_url: string | null;
   popularity: number;
+  featured: boolean;
   is_demo: boolean;
   location: { name: string; street: string | null; postal_code: string | null; city: string; province: string } | null;
   organizer: { name: string; slug: string; website_url: string | null; instagram: string | null } | null;
@@ -87,6 +88,7 @@ function toEvent(r: EventRow): EventSummary {
     minAge: opt(r.min_age),
     coverUrl: opt(r.cover_url),
     popularity: r.popularity,
+    featured: r.featured,
     isDemo: r.is_demo,
   };
 }
@@ -150,4 +152,13 @@ export function getOrganizers(events: EventSummary[]): Organizer[] {
   const map = new Map<string, Organizer>();
   for (const e of events) map.set(e.organizer.slug, e.organizer);
   return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, "nl"));
+}
+
+/** Upcoming events (not yet ended) of one organizer. */
+export async function getOrganizerEvents(organizerSlug: string): Promise<EventSummary[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("events");
+  const now = Date.now();
+  return (await getEvents()).filter((e) => e.organizer.slug === organizerSlug && Date.parse(e.endsAt ?? e.startsAt) > now);
 }

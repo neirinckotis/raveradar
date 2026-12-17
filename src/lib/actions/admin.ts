@@ -1,0 +1,219 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { refresh, updateTag } from "next/cache";
+import { getAdmin } from "@/lib/auth/server";
+import { getGenres } from "@/lib/genres/queries";
+import { parseEventForm } from "@/lib/submissions/payload";
+import { slugify } from "@/lib/taxonomy";
+import type { EventFormState } from "@/components/submissions/event-form";
+
+/**
+ * Admin mutations. Every one checks the role here, and the database checks it
+ * again (RLS and the admin_* functions), so a non-admin can never get through.
+ */
+
+export type ActionResult = { error?: string; ok?: string; attempt?: number };
+
+async function admin() {
+  const a = await getAdmin();
+  if (!a) throw new Error("Alleen beheerders mogen dit doen.");
+  return a.supabase;
+}
+
+function publicDataChanged(...tags: string[]) {
+  for (const t of ["events", ...tags]) updateTag(t);
+}
+
+const id = (f: FormData, key = "id") => String(f.get(key) ?? "");
+const text = (f: FormData, key: string, max = 500) => String(f.get(key) ?? "").trim().slice(0, max);
+const dbError = (e: { message: string } | null) => (e ? e.message.replace(/^.*?: /, "") : "Er ging iets mis.");
+
+// ---------- submissions ----------
+export async function approveSubmission(_: ActionResult, f: FormData): Promise<ActionResult> {
+  const supabase = await admin();
+  const { error } = await supabase.rpc("admin_approve_submission", { sub: id(f), note: text(f, "note") || null });
+  if (error) return { error: dbError(error) };
+  publicDataChanged("artists", "organizers");
+  return { ok: "Goedgekeurd en online gezet." };
+}
+
+export async function rejectSubmission(_: ActionResult, f: FormData): Promise<ActionResult> {
+  const supabase = await admin();
+  const { error } = await supabase.rpc("admin_reject_submission", { sub: id(f), note: text(f, "note") || null });
+  if (error) return { error: dbError(error) };
+  refresh();
+  return { ok: "Afgewezen." };
+}
+
+export async function reviewSubmission(state: ActionResult, f: FormData): Promise<ActionResult> {
+  return f.get("decision") === "approve" ? approveSubmission(state, f) : rejectSubmission(state, f);
+}
+
+// ---------- events ----------
+export async function saveEvent(state: EventFormState, f: FormData): Promise<EventFormState> {
+  const attempt = (state.attempt ?? 0) + 1;
+  const supabase = await admin();
+  const genres = (await getGenres()).map((g) => g.slug);
+  const parsed = parseEventForm(f, genres, { requireFuture: false });
+  if (!parsed.ok) return { errors: parsed.errors, values: parsed.values, attempt };
+  const target = id(f, "target_event_id") || null;
+  const { data, error } = await supabase.rpc("admin_save_event", { p: parsed.payload, target, org: parsed.organizerId });
+  if (error) return { errors: { form: `Opslaan lukte niet: ${dbError(error)}` }, values: parsed.values, attempt };
+  publicDataChanged("artists", "organizers");
+  redirect(`/admin/events?opgeslagen=${data}`);
+}
+
+export async function setEventStatus(f: FormData) {
+  const supabase = await admin();
+  const status = text(f, "status");
+  if (!["published", "draft", "cancelled"].includes(status)) return;
+  await supabase
+    .from("events")
+    .update({ status, ...(status === "published" ? { published_at: new Date().toISOString() } : {}) })
+    .eq("id", id(f));
+  publicDataChanged();
+}
+
+export async function setFeatured(f: FormData) {
+  const supabase = await admin();
+  await supabase.from("events").update({ featured: f.get("featured") === "1" }).eq("id", id(f));
+  publicDataChanged();
+}
+
+export async function deleteEvent(f: FormData) {
+  const supabase = await admin();
+  await supabase.from("events").delete().eq("id", id(f));
+  publicDataChanged();
+}
+
+// ---------- organizers ----------
+export async function reviewOrganizer(f: FormData) {
+  const supabase = await admin();
+  const decision = text(f, "decision");
+  if (decision !== "approved" && decision !== "rejected") return;
+  await supabase.rpc("admin_review_organizer", { org: id(f), decision });
+  publicDataChanged("organizers");
+}
+
+function link(value: string) {
+  if (!value) return null;
+  const v = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  try {
+    return new URL(v).hostname.includes(".") ? v : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function saveOrganizer(state: ActionResult, f: FormData): Promise<ActionResult> {
+  const attempt = (state.attempt ?? 0) + 1;
+  const supabase = await admin();
+  const name = text(f, "name", 120);
+  const fields = {
+    name,
+    description: text(f, "description", 5000) || null,
+    website_url: link(text(f, "website_url")),
+    instagram: link(text(f, "instagram")),
+    facebook: link(text(f, "facebook")),
+    logo_url: text(f, "logo_url") || null,
+  };
+  if (name.length < 2) return { error: "Geef een naam.", attempt };
+  if (Object.values(fields).some((v) => v === undefined)) return { error: "Een van de links klopt niet.", attempt };
+  const orgId = id(f);
+  if (orgId) {
+    const { error } = await supabase.from("organizers").update(fields).eq("id", orgId);
+    if (error) return { error: dbError(error), attempt };
+    const slug = text(f, "slug", 80);
+    const owner = text(f, "owner_email", 200);
+    if (slug || owner) {
+      const { error: e2 } = await supabase.rpc("admin_update_organizer", { org: orgId, new_slug: slug, new_owner_email: owner || null });
+      if (e2) return { error: dbError(e2), attempt };
+    }
+  } else {
+    const { error } = await supabase.from("organizers").insert({ ...fields, slug: slugify(name) || "organisator", status: "approved" });
+    if (error) return { error: error.code === "23505" ? "Er bestaat al een organisator met deze naam." : dbError(error), attempt };
+  }
+  publicDataChanged("organizers");
+  return { ok: "Opgeslagen.", attempt };
+}
+
+export async function deleteOrganizer(_: ActionResult, f: FormData): Promise<ActionResult> {
+  const supabase = await admin();
+  const { error } = await supabase.from("organizers").delete().eq("id", id(f));
+  if (error) return { error: error.code === "23503" ? "Deze organisator heeft nog events. Verwijder of verplaats die eerst." : dbError(error) };
+  publicDataChanged("organizers");
+  return { ok: "Verwijderd." };
+}
+
+// ---------- users ----------
+export async function setUserRole(_: ActionResult, f: FormData): Promise<ActionResult> {
+  const supabase = await admin();
+  const role = text(f, "role");
+  if (!["user", "organizer", "admin"].includes(role)) return { error: "Onbekende rol." };
+  const { error } = await supabase.rpc("set_user_role", { target: id(f), new_role: role });
+  if (error) return { error: dbError(error) };
+  refresh();
+  return { ok: "Rol aangepast." };
+}
+
+// ---------- artists ----------
+export async function saveArtist(state: ActionResult, f: FormData): Promise<ActionResult> {
+  const attempt = (state.attempt ?? 0) + 1;
+  const supabase = await admin();
+  const name = text(f, "name", 120);
+  if (name.length < 1 || !slugify(name)) return { error: "Geef een naam.", attempt };
+  const fields = {
+    name,
+    city: text(f, "city", 60) || null,
+    bio: text(f, "bio", 5000) || null,
+    photo_url: text(f, "photo_url") || null,
+    website_url: link(text(f, "website_url")),
+    instagram: link(text(f, "instagram")),
+    soundcloud: link(text(f, "soundcloud")),
+  };
+  if (Object.values(fields).some((v) => v === undefined)) return { error: "Een van de links klopt niet.", attempt };
+  let artistId = id(f);
+  if (artistId) {
+    const { error } = await supabase.from("artists").update(fields).eq("id", artistId);
+    if (error) return { error: dbError(error), attempt };
+  } else {
+    const { data, error } = await supabase.from("artists").insert({ ...fields, slug: slugify(name) }).select("id").single();
+    if (error) return { error: error.code === "23505" ? "Deze DJ bestaat al." : dbError(error), attempt };
+    artistId = data.id;
+  }
+  const slugs = f.getAll("genres").map(String);
+  const { data: genreRows } = await supabase.from("genres").select("id, slug").in("slug", slugs.length ? slugs : ["-"]);
+  await supabase.from("artist_genres").delete().eq("artist_id", artistId);
+  if (genreRows?.length) await supabase.from("artist_genres").insert(genreRows.map((g) => ({ artist_id: artistId, genre_id: g.id })));
+  publicDataChanged("artists");
+  return { ok: "Opgeslagen.", attempt };
+}
+
+export async function deleteArtist(f: FormData) {
+  const supabase = await admin();
+  await supabase.from("artists").delete().eq("id", id(f));
+  publicDataChanged("artists");
+}
+
+// ---------- genres ----------
+export async function saveGenre(state: ActionResult, f: FormData): Promise<ActionResult> {
+  const attempt = (state.attempt ?? 0) + 1;
+  const supabase = await admin();
+  const name = text(f, "name", 40);
+  const sort = Number(text(f, "sort_order") || 0);
+  if (!name || !slugify(name)) return { error: "Geef een naam.", attempt };
+  const genreId = id(f);
+  const { error } = genreId
+    ? await supabase.from("genres").update({ name, sort_order: Number.isFinite(sort) ? sort : 0 }).eq("id", Number(genreId))
+    : await supabase.from("genres").insert({ name, slug: slugify(name), sort_order: Number.isFinite(sort) ? sort : 0 });
+  if (error) return { error: error.code === "23505" ? "Dit genre bestaat al." : dbError(error), attempt };
+  publicDataChanged("genres", "artists");
+  return { ok: "Opgeslagen.", attempt };
+}
+
+export async function deleteGenre(f: FormData) {
+  const supabase = await admin();
+  await supabase.from("genres").delete().eq("id", Number(id(f)));
+  publicDataChanged("genres", "artists");
+}

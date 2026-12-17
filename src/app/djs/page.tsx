@@ -3,6 +3,7 @@ import { ArtistDirectory } from "@/components/artists/artist-directory";
 import { DemoNotice } from "@/components/sections/demo-notice";
 import { getArtists } from "@/lib/artists/queries";
 import { getEvents } from "@/lib/events/queries";
+import { getGenres } from "@/lib/genres/queries";
 
 export const metadata: Metadata = {
   title: "DJ's",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function DjsPage() {
-  const [artists, events] = await Promise.all([getArtists(), getEvents()]);
+  const [artists, events, genres] = await Promise.all([getArtists(), getEvents(), getGenres()]);
   const upcoming: Record<string, number> = {};
   for (const e of events) for (const a of e.artists) upcoming[a.slug] = (upcoming[a.slug] ?? 0) + 1;
 
@@ -26,7 +27,7 @@ export default async function DjsPage() {
           <DemoNotice text="De DJ's met een DEMO-label zijn fictief en tonen enkel het ontwerp." />
         </div>
       )}
-      <ArtistDirectory artists={artists} upcoming={upcoming} />
+      <ArtistDirectory artists={artists} upcoming={upcoming} genres={genres.map((g) => g.name)} />
     </div>
   );
 }

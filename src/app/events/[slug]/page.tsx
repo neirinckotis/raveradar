@@ -23,6 +23,7 @@ import { ShareButton } from "@/components/events/share-button";
 import { ArtistAvatar } from "@/components/artists/artist-avatar";
 import { FollowButton } from "@/components/artists/follow-button";
 import { DemoNotice } from "@/components/sections/demo-notice";
+import { ViewTracker } from "@/components/events/view-tracker";
 import { getEvent, getEvents } from "@/lib/events/queries";
 import type { EventSummary } from "@/lib/events/types";
 import { formatBadge, formatDay, formatLongDay, formatPrice, formatTimeRange } from "@/lib/format";
@@ -327,11 +328,15 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
                     </p>
                   )}
                 </div>
+                <Link href={`/organisatoren/${event.organizer.slug}`} className={buttonClasses({ variant: "secondary" })}>
+                  Bekijk organisator
+                </Link>
               </div>
             </Section>
           </div>
         </div>
 
+        {!event.isDemo && <ViewTracker slug={event.slug} />}
       </Container>
 
       {/* Phones: price + ticket button always in reach, just above the tab bar. */}

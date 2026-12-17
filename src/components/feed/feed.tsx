@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { EventSummary } from "@/lib/events/types";
 import { filterEvents, TIME_FILTERS, type TimeFilter } from "@/lib/events/filters";
 import { FEED_CITIES, findFeedCity } from "@/lib/locations";
-import { GENRES, slugify } from "@/lib/taxonomy";
+import { slugify } from "@/lib/taxonomy";
 import { useFollowedIds } from "@/lib/following";
 import { ColumnToggle, EventGrid } from "@/components/events/event-grid";
 import { useQueryState } from "@/lib/hooks/use-query-state";
@@ -22,7 +22,7 @@ const FEED_TIMES = TIME_FILTERS.filter((t) => t.value !== "eigen");
  * The feed is the one list of every rave, always sorted by date. Kept simple
  * on purpose (Otis): city at the top, then only Wanneer, Genre, Gevolgde DJ's and search.
  */
-export function Feed({ events }: { events: EventSummary[] }) {
+export function Feed({ events, genres }: { events: EventSummary[]; genres: string[] }) {
   const { params, update, clear } = useQueryState();
   const followedIds = useFollowedIds();
 
@@ -66,7 +66,7 @@ export function Feed({ events }: { events: EventSummary[] }) {
     [events, query, city, citySlug, genre, time, followedOnly, followedIds],
   );
 
-  const genreLabel = GENRES.find((g) => slugify(g) === genre);
+  const genreLabel = genres.find((g) => slugify(g) === genre);
   const timeLabel = FEED_TIMES.find((t) => t.value === time)?.label ?? "Aankomend";
   const hasFilters = Boolean(query || city || genre || time !== "alles" || followedOnly);
 
@@ -121,7 +121,7 @@ export function Feed({ events }: { events: EventSummary[] }) {
             className={COMPACT}
           >
             <option value="">Alle genres</option>
-            {GENRES.map((g) => (
+            {genres.map((g) => (
               <option key={g} value={slugify(g)}>
                 {g}
               </option>

@@ -20,6 +20,11 @@ export function EventCard({ event }: { event: EventSummary }) {
 
       <div className="flex flex-1 flex-col gap-3 p-5">
         <ul className="flex flex-wrap gap-1.5" aria-label="Labels">
+          {event.featured && (
+            <li>
+              <Tag tone="accent">UITGELICHT</Tag>
+            </li>
+          )}
           {event.isDemo && (
             <li>
               <Tag tone="demo">DEMO</Tag>

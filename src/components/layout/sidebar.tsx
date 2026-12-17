@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatedLogo } from "@/components/brand/animated-logo";
-import { LoginIcon, UserIcon } from "@/components/ui/icons";
+import { LoginIcon, PlusIcon, ShieldIcon, UserIcon } from "@/components/ui/icons";
 import { useAuth } from "@/components/auth/auth-provider";
 import { MAIN_NAV, PERSONAL_NAV, isActive, type NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
@@ -50,6 +50,14 @@ export function Sidebar() {
               <NavLink item={item} pathname={pathname} />
             </li>
           ))}
+          <li>
+            <NavLink item={{ href: "/event-toevoegen", label: "Event toevoegen", icon: PlusIcon }} pathname={pathname} />
+          </li>
+          {auth.status === "in" && auth.role === "admin" && (
+            <li>
+              <NavLink item={{ href: "/admin", label: "Beheer", icon: ShieldIcon }} pathname={pathname} />
+            </li>
+          )}
         </ul>
 
         <div className="mt-auto flex flex-col gap-4">
