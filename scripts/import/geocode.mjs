@@ -19,7 +19,6 @@ async function db(path, init = {}) {
 // Clubs whose imported location has no street: their public address, so the geocoder lands on the right building.
 const KNOWN_ADDRESSES = {
   "fuse|brussel": { street: "Blaesstraat 208", postal_code: "1000" },
-  "kompass klub|gent": { street: "Ottergemsesteenweg-Zuid 715", postal_code: "9000" },
   "club vaag|antwerpen": { street: "Rijnkaai 4", postal_code: "2000" },
   "central station antwerp|antwerpen": { street: "Koningin Astridplein 27", postal_code: "2018" },
   "ampere|antwerpen": { street: "Simonsstraat 21", postal_code: "2018" },
@@ -34,13 +33,15 @@ async function search(q) {
   const wait = last + 1100 - Date.now();
   if (wait > 0) await sleep(wait);
   last = Date.now();
-  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=be&q=${encodeURIComponent(q)}`;
+  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=be&q=${encodeURIComponent(q)}`;
   const res = await fetch(url, { headers: { "user-agent": UA, "accept-language": "nl" } });
   if (!res.ok) throw new Error(`nominatim ${res.status}`);
   const [hit] = await res.json();
   // A whole street (no house number in OpenStreetMap) is too vague to find the building: try the next query.
   if (!hit || hit.category === "highway" || hit.category === "boundary" || hit.category === "place") return null;
-  return { lat: Number(hit.lat), lng: Number(hit.lon), name: hit.display_name };
+  const a = hit.address ?? {};
+  const street = [a.road ?? a.pedestrian ?? a.square, a.house_number].filter(Boolean).join(" ");
+  return { lat: Number(hit.lat), lng: Number(hit.lon), name: hit.display_name, street: street || null, postcode: a.postcode ?? null };
 }
 
 if (!KEY) {
@@ -81,9 +82,9 @@ for (const l of rows) {
   await db(`locations?id=eq.${l.id}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({
     lat: hit.lat,
     lng: hit.lng,
-    // Fill in (or tidy) the address too, so club pages and route links have it.
-    ...(street && street !== l.street ? { street } : {}),
-    ...(!l.postal_code && /^\d{4}$/.test(postal) ? { postal_code: postal } : {}),
+    // Fill in (or tidy) the address too, from what OpenStreetMap says is at that spot.
+    ...(hit.street ? { street: hit.street } : street && street !== l.street ? { street } : {}),
+    ...(/^\d{4}$/.test(hit.postcode ?? "") ? { postal_code: hit.postcode } : !l.postal_code && /^\d{4}$/.test(postal) ? { postal_code: postal } : {}),
   }) });
   found++;
   console.log(`  ${l.name}: ${hit.lat.toFixed(5)}, ${hit.lng.toFixed(5)} (${hit.name.slice(0, 80)})`);
