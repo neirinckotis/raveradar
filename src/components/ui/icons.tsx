@@ -244,3 +244,9 @@ export const ChartIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
   </Icon>
 );
+export const PencilIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7.5 18.5 3 20l1.5-4.5 12-12Z" />
+    <path d="m14.5 5.5 3 3" />
+  </Icon>
+);
