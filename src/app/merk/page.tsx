@@ -6,6 +6,7 @@ import { Container } from "@/components/ui/container";
 import { Tag } from "@/components/ui/tag";
 import { ArrowRightIcon, CalendarIcon, CloseIcon, HeartIcon, MapPinIcon, MenuIcon, SearchIcon, UserIcon } from "@/components/ui/icons";
 import { EventCard } from "@/components/events/event-card";
+import { LogoLoader } from "@/components/ui/logo-loader";
 import { SearchForm } from "@/components/layout/search-form";
 import { getEvents } from "@/lib/events/queries";
 
@@ -162,6 +163,14 @@ export default async function DesignSystemPage() {
           {[SearchIcon, HeartIcon, MapPinIcon, CalendarIcon, UserIcon, MenuIcon, CloseIcon, ArrowRightIcon].map((I, i) => (
             <I key={i} className="size-6" />
           ))}
+        </div>
+      </Section>
+
+      <Section title="Laadicoon">
+        <div className="flex items-center gap-10 rounded-lg border border-line bg-surface p-8">
+          <LogoLoader size={56} />
+          <LogoLoader size={24} />
+          <p className="max-w-sm text-sm text-silver">De vijf balkjes bewegen als een equalizer terwijl iets laadt. Wie minder beweging wil (systeeminstelling), ziet het stilstaande logo.</p>
         </div>
       </Section>
 

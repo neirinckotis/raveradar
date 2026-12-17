@@ -68,3 +68,27 @@
     }
   }
 }
+
+/* Loading indicator: the logo's five bars bounce like an equalizer. */
+/* Animates height (not scale) so the rounded ends stay round. */
+@keyframes eq-bounce {
+  0%,
+  100% {
+    height: calc(var(--eq-h) * var(--eq-min, 0.4));
+  }
+  50% {
+    height: var(--eq-h);
+  }
+}
+
+.eq-bar {
+  height: var(--eq-h);
+  animation: eq-bounce var(--eq-speed, 0.9s) ease-in-out infinite;
+  animation-delay: var(--eq-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq-bar {
+    animation: none !important;
+  }
+}

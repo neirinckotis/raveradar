@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthCard, TextLink } from "@/components/auth/ui";
 import { LoginForm } from "@/components/auth/login-form";
+import { PageLoader } from "@/components/ui/logo-loader";
 
 export const metadata: Metadata = { title: "Inloggen", robots: { index: false } };
 
@@ -16,7 +17,7 @@ export default function LoginPage() {
         </>
       }
     >
-      <Suspense fallback={<div className="h-72 animate-pulse rounded-md bg-surface" aria-hidden="true" />}>
+      <Suspense fallback={<PageLoader minHeight="18rem" />}>
         <LoginForm />
       </Suspense>
     </AuthCard>

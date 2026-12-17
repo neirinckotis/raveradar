@@ -5,6 +5,7 @@ import { useState } from "react";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { authErrorMessage } from "@/lib/auth/messages";
 import { useAuth } from "./auth-provider";
+import { PageLoader } from "@/components/ui/logo-loader";
 import { Field, FormMessage, SubmitButton, TextLink } from "./ui";
 
 export function ResetPasswordForm() {
@@ -13,7 +14,7 @@ export function ResetPasswordForm() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  if (auth.status === "loading") return <div className="h-40 animate-pulse rounded-md bg-surface" aria-hidden="true" />;
+  if (auth.status === "loading") return <PageLoader minHeight="10rem" />;
   if (auth.status === "out") {
     return (
       <FormMessage>

@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { LogoIcon } from "@/components/brand/logo";
 import { buttonClasses } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { LogoLoader } from "@/components/ui/logo-loader";
 
 /** Centered card used by the login, register and password pages. */
 export function AuthCard({ title, intro, children, footer }: { title: string; intro?: ReactNode; children: ReactNode; footer?: ReactNode }) {
@@ -43,7 +44,13 @@ export function Field({ label, hint, id, className, ...props }: ComponentProps<"
 export function SubmitButton({ pending, children, className }: { pending: boolean; children: ReactNode; className?: string }) {
   return (
     <button type="submit" disabled={pending} aria-busy={pending} className={buttonClasses({ size: "lg", className: cn("w-full", className) })}>
-      {pending ? "Even geduld…" : children}
+      {pending ? (
+        <>
+          <LogoLoader size={18} label="" tone="current" /> Even geduld…
+        </>
+      ) : (
+        children
+      )}
     </button>
   );
 }

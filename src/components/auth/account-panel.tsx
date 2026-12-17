@@ -9,6 +9,7 @@ import { useFavoriteIds } from "@/lib/favorites";
 import { useFollowedIds } from "@/lib/following";
 import { ArtistAvatar } from "@/components/artists/artist-avatar";
 import { buttonClasses } from "@/components/ui/button";
+import { LogoLoader, PageLoader } from "@/components/ui/logo-loader";
 import { CheckIcon, HeadphonesIcon, HeartIcon, LogoutIcon } from "@/components/ui/icons";
 import { useAuth } from "./auth-provider";
 import { Field, FormMessage, SubmitButton, TextLink } from "./ui";
@@ -58,10 +59,9 @@ export function AccountPanel() {
 
   if (auth.status !== "in" || !profile) {
     return (
-      <div aria-hidden="true" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4">
         {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
-        <div className="h-28 animate-pulse rounded-lg bg-surface" />
-        <div className="h-72 animate-pulse rounded-lg bg-surface" />
+        <PageLoader minHeight="40vh" />
       </div>
     );
   }
@@ -134,7 +134,13 @@ export function AccountPanel() {
           <p className="mt-1 text-sm text-lime">{ROLE_LABEL[profile.role]}</p>
         </div>
         <label className={buttonClasses({ variant: "outline", className: "cursor-pointer" })}>
-          {uploading ? "Uploaden…" : "Foto wijzigen"}
+          {uploading ? (
+            <>
+              <LogoLoader size={16} label="" tone="current" /> Uploaden…
+            </>
+          ) : (
+            "Foto wijzigen"
+          )}
           <input type="file" accept={AVATAR_TYPES.join(",")} className="sr-only" disabled={uploading} onChange={(e) => uploadAvatar(e.target.files?.[0])} />
         </label>
         </div>
