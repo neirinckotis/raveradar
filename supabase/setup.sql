@@ -547,7 +547,7 @@ begin
   end if;
 end $$;
 
--- Only approved organizers submit events (for their own organizer) or changes to their own events.
+-- Who may submit for an organizer or change an event: its approved owner.
 create or replace function public.owns_event(ev uuid)
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.events e where e.id = ev and public.owns_organizer(e.organizer_id));
@@ -558,7 +558,7 @@ create policy "event_submissions: create" on public.event_submissions for insert
   with check (
     submitted_by = (select auth.uid()) and status = 'pending' and reviewed_by is null and event_id is null
     and source = 'formulier'
-    and organizer_id is not null and public.owns_organizer(organizer_id)
+    and (organizer_id is null or public.owns_organizer(organizer_id))
     and (target_event_id is null or public.owns_event(target_event_id))
   );
 drop policy if exists "event_submissions: edit own pending" on public.event_submissions;
@@ -566,7 +566,7 @@ create policy "event_submissions: edit own pending" on public.event_submissions 
   using (submitted_by = (select auth.uid()) and status = 'pending')
   with check (
     submitted_by = (select auth.uid()) and status = 'pending' and reviewed_by is null and event_id is null
-    and organizer_id is not null and public.owns_organizer(organizer_id)
+    and (organizer_id is null or public.owns_organizer(organizer_id))
     and (target_event_id is null or public.owns_event(target_event_id))
   );
 drop policy if exists "event_submissions: withdraw own pending" on public.event_submissions;
@@ -950,6 +950,28 @@ grant execute on function public.admin_update_organizer(uuid, text, text) to aut
 grant execute on function public.admin_stats() to authenticated;
 grant execute on function public.set_user_role(uuid, public.user_role) to authenticated;
 grant execute on function public.admin_review_organizer(uuid, public.approval_status) to authenticated;
+
+-- >>> migrations/20261217030000_organizer_only_submissions.sql
+-- Raves.be: only approved organizers can submit events (for their own organizer).
+-- Runs after 20261217020000_phase4.sql. Safe to run more than once.
+
+drop policy if exists "event_submissions: create" on public.event_submissions;
+create policy "event_submissions: create" on public.event_submissions for insert to authenticated
+  with check (
+    submitted_by = (select auth.uid()) and status = 'pending' and reviewed_by is null and event_id is null
+    and source = 'formulier'
+    and organizer_id is not null and public.owns_organizer(organizer_id)
+    and (target_event_id is null or public.owns_event(target_event_id))
+  );
+
+drop policy if exists "event_submissions: edit own pending" on public.event_submissions;
+create policy "event_submissions: edit own pending" on public.event_submissions for update to authenticated
+  using (submitted_by = (select auth.uid()) and status = 'pending')
+  with check (
+    submitted_by = (select auth.uid()) and status = 'pending' and reviewed_by is null and event_id is null
+    and organizer_id is not null and public.owns_organizer(organizer_id)
+    and (target_event_id is null or public.owns_event(target_event_id))
+  );
 
 -- >>> seed.sql
 -- Raves.be demo data. Every row is is_demo = true and shown with a DEMO label.
