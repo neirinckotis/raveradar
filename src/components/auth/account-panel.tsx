@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { mediaUrl } from "@/lib/supabase/config";
 import { useFavoriteIds } from "@/lib/favorites";
 import { useFollowedIds } from "@/lib/following";
 import { ArtistAvatar } from "@/components/artists/artist-avatar";
 import { buttonClasses } from "@/components/ui/button";
-import { HeadphonesIcon, HeartIcon, LogoutIcon } from "@/components/ui/icons";
+import { CheckIcon, HeadphonesIcon, HeartIcon, LogoutIcon } from "@/components/ui/icons";
 import { useAuth } from "./auth-provider";
 import { Field, FormMessage, SubmitButton, TextLink } from "./ui";
 
@@ -28,8 +28,14 @@ export function AccountPanel() {
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(
     params.get("wachtwoord") === "ok" ? { tone: "success", text: "Je nieuwe wachtwoord is opgeslagen." } : null,
   );
+  // Feedback shown right next to the button that was used.
+  const [profileMsg, setProfileMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const [photoMsg, setPhotoMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [pending, setPending] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const savedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(savedTimer.current), []);
   const userId = auth.status === "in" ? auth.userId : null;
 
   useEffect(() => {
@@ -69,34 +75,39 @@ export function AccountPanel() {
     const client = getBrowserClient();
     if (!client) return;
     setPending(true);
+    setProfileMsg(null);
     const { error } = await client.from("profiles").update({ display_name, city }).eq("id", uid);
     setPending(false);
-    if (error) return setMessage({ tone: "error", text: "Opslaan lukte niet. Probeer het opnieuw." });
+    if (error) return setProfileMsg({ tone: "error", text: "Opslaan lukte niet. Probeer het opnieuw." });
     setProfile((p) => (p ? { ...p, display_name, city } : p));
-    setMessage({ tone: "success", text: "Je profiel is opgeslagen." });
+    setProfileMsg({ tone: "success", text: "Je profiel is opgeslagen." });
+    setJustSaved(true);
+    clearTimeout(savedTimer.current);
+    savedTimer.current = setTimeout(() => setJustSaved(false), 2500);
   }
 
   async function uploadAvatar(file: File | undefined) {
     if (!file) return;
-    if (!AVATAR_TYPES.includes(file.type)) return setMessage({ tone: "error", text: "Kies een foto in JPG, PNG, WebP of AVIF." });
-    if (file.size > 5 * 1024 * 1024) return setMessage({ tone: "error", text: "Deze foto is te groot. Maximaal 5 MB." });
+    if (!AVATAR_TYPES.includes(file.type)) return setPhotoMsg({ tone: "error", text: "Kies een foto in JPG, PNG, WebP of AVIF." });
+    if (file.size > 5 * 1024 * 1024) return setPhotoMsg({ tone: "error", text: "Deze foto is te groot. Maximaal 5 MB." });
     const client = getBrowserClient();
     if (!client) return;
     setUploading(true);
+    setPhotoMsg(null);
     const ext = file.type.split("/")[1].replace("jpeg", "jpg");
     const path = `avatars/${uid}/${Date.now()}.${ext}`;
     const upload = await client.storage.from("media").upload(path, file, { contentType: file.type, cacheControl: "31536000" });
     if (upload.error) {
       setUploading(false);
-      return setMessage({ tone: "error", text: "Uploaden lukte niet. Probeer een andere foto." });
+      return setPhotoMsg({ tone: "error", text: "Uploaden lukte niet. Probeer een andere foto." });
     }
     const avatar_url = mediaUrl(path);
     const previous = profile?.avatar_url;
     const { error } = await client.from("profiles").update({ avatar_url }).eq("id", uid);
     setUploading(false);
-    if (error) return setMessage({ tone: "error", text: "Je foto kon niet bewaard worden." });
+    if (error) return setPhotoMsg({ tone: "error", text: "Je foto kon niet bewaard worden." });
     setProfile((p) => (p ? { ...p, avatar_url } : p));
-    setMessage({ tone: "success", text: "Je profielfoto is aangepast." });
+    setPhotoMsg({ tone: "success", text: "Je profielfoto is aangepast." });
     // Clean up the old photo (best effort).
     const prefix = mediaUrl("");
     if (previous?.startsWith(prefix)) void client.storage.from("media").remove([previous.slice(prefix.length)]);
@@ -114,7 +125,8 @@ export function AccountPanel() {
     <div className="flex flex-col gap-8">
       {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
 
-      <section className="flex flex-col items-start gap-5 rounded-lg border border-line bg-surface p-6 sm:flex-row sm:items-center">
+      <section className="rounded-lg border border-line bg-surface p-6">
+        <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
         <ArtistAvatar name={name} photoUrl={profile.avatar_url ?? undefined} className="size-24 text-3xl" />
         <div className="min-w-0 flex-1">
           <p className="text-2xl font-bold tracking-tight">{name}</p>
@@ -125,6 +137,12 @@ export function AccountPanel() {
           {uploading ? "Uploaden…" : "Foto wijzigen"}
           <input type="file" accept={AVATAR_TYPES.join(",")} className="sr-only" disabled={uploading} onChange={(e) => uploadAvatar(e.target.files?.[0])} />
         </label>
+        </div>
+        {photoMsg && (
+          <div className="mt-5">
+            <FormMessage tone={photoMsg.tone}>{photoMsg.text}</FormMessage>
+          </div>
+        )}
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2">
@@ -146,12 +164,30 @@ export function AccountPanel() {
 
       <section className="rounded-lg border border-line bg-surface p-6">
         <h2 className="text-xl font-semibold tracking-tight">Profiel</h2>
-        <form onSubmit={save} className="mt-5 flex flex-col gap-5">
+        <form
+          onSubmit={save}
+          onChange={() => profileMsg?.tone === "success" && setProfileMsg(null)}
+          className="mt-5 flex flex-col gap-5"
+        >
           <Field id="name" name="name" label="Naam" defaultValue={profile.display_name ?? ""} maxLength={60} autoComplete="nickname" />
           <Field id="city" name="city" label="Woonplaats" defaultValue={profile.city ?? ""} maxLength={60} hint="Optioneel. Later tonen we events in jouw buurt eerst." />
-          <SubmitButton pending={pending} className="sm:w-auto sm:self-start">
-            Opslaan
-          </SubmitButton>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <SubmitButton pending={pending} className="sm:w-auto">
+              {justSaved ? (
+                <>
+                  <CheckIcon /> Opgeslagen
+                </>
+              ) : (
+                "Opslaan"
+              )}
+            </SubmitButton>
+            {profileMsg && (
+              <p role={profileMsg.tone === "error" ? "alert" : "status"} className={profileMsg.tone === "error" ? "text-sm text-danger" : "flex items-center gap-2 text-sm text-lime"}>
+                {profileMsg.tone === "success" && <CheckIcon className="size-4" />}
+                {profileMsg.text}
+              </p>
+            )}
+          </div>
         </form>
       </section>
 
