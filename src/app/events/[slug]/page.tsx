@@ -28,6 +28,7 @@ import type { EventSummary } from "@/lib/events/types";
 import { formatBadge, formatDay, formatLongDay, formatPrice, formatTimeRange } from "@/lib/format";
 import { slugify } from "@/lib/taxonomy";
 import { buttonClasses } from "@/components/ui/button";
+import { findFeedCity } from "@/lib/locations";
 import { cn } from "@/lib/cn";
 
 export async function generateStaticParams() {
@@ -127,9 +128,13 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
             </li>
             <ChevronRightIcon className="size-4" aria-hidden="true" />
             <li>
-              <Link href={`/?stad=${slugify(event.city)}`} className="hover:text-white">
-                {event.city}
-              </Link>
+              {findFeedCity(slugify(event.city)) ? (
+                <Link href={`/?stad=${slugify(event.city)}`} className="hover:text-white">
+                  {event.city}
+                </Link>
+              ) : (
+                event.city
+              )}
             </li>
             <ChevronRightIcon className="size-4" aria-hidden="true" />
             <li aria-current="page" className="truncate text-white">
@@ -158,11 +163,9 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
           <header className="flex flex-col gap-4">
             <ul className="flex flex-wrap gap-1.5" aria-label="Labels">
               <li>
-                <Link href={`/?type=${slugify(event.type)}`}>
-                  <Tag tone="accent" className="uppercase hover:bg-lime/10">
-                    {event.type}
-                  </Tag>
-                </Link>
+                <Tag tone="accent" className="uppercase">
+                  {event.type}
+                </Tag>
               </li>
               {event.genres.map((g) => (
                 <li key={g}>
@@ -324,9 +327,6 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
                     </p>
                   )}
                 </div>
-                <Link href={`/?organisator=${event.organizer.slug}`} className={buttonClasses({ variant: "secondary" })}>
-                  Alle events van deze organisator
-                </Link>
               </div>
             </Section>
           </div>

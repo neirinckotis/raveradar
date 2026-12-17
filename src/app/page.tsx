@@ -1,7 +1,7 @@
 import { PageLoader } from "@/components/ui/logo-loader";
 import { Suspense } from "react";
 import { Feed } from "@/components/feed/feed";
-import { getEvents, getOrganizers } from "@/lib/events/queries";
+import { getEvents } from "@/lib/events/queries";
 
 export default function FeedPage() {
   return (
@@ -13,7 +13,7 @@ export default function FeedPage() {
 
 async function FeedWithEvents() {
   const events = await getEvents();
-  return <Feed events={events} organizers={getOrganizers(events)} />;
+  return <Feed events={events} />;
 }
 
 function FeedSkeleton() {
