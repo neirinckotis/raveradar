@@ -19,6 +19,10 @@ const KNOWN_VENUES: Record<string, LatLng> = {
   ampere: { lat: 51.2148, lng: 4.419 },
   c12: { lat: 50.846, lng: 4.3556 },
   mirano: { lat: 50.8505, lng: 4.3713 },
+  "garage klub": { lat: 51.2386, lng: 4.4168 },
+  chinastraat: { lat: 51.0712, lng: 3.7331 },
+  umi: { lat: 50.8476, lng: 4.353 },
+  decadance: { lat: 51.0406, lng: 3.7256 },
 };
 
 /** City centres, for venues without known coordinates. */
