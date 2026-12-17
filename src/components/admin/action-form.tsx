@@ -58,7 +58,18 @@ export function Submit({
 }
 
 /** Two-step submit for destructive actions: first click asks "Zeker?". */
-export function ConfirmSubmit({ children, confirmLabel = "Ja, zeker", className }: { children: ReactNode; confirmLabel?: string; className?: string }) {
+/** question: shown (with its fields) only after the first click, above the confirm buttons. */
+export function ConfirmSubmit({
+  children,
+  confirmLabel = "Ja, zeker",
+  className,
+  question,
+}: {
+  children: ReactNode;
+  confirmLabel?: string;
+  className?: string;
+  question?: ReactNode;
+}) {
   const [armed, setArmed] = useState(false);
   if (!armed) {
     return (
@@ -68,7 +79,8 @@ export function ConfirmSubmit({ children, confirmLabel = "Ja, zeker", className 
     );
   }
   return (
-    <span className="inline-flex items-center gap-1">
+    <span className="inline-flex flex-wrap items-center gap-2">
+      {question}
       <button type="submit" className={cn(buttonClasses({ size: "sm" }), "bg-danger text-white hover:bg-danger/80")}>
         {confirmLabel}
       </button>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { GenrePicker } from "@/components/forms/genre-picker";
 import { AdminPage, Empty, NoAccess } from "@/components/admin/admin-page";
 import { ActionForm, ConfirmSubmit, Submit } from "@/components/admin/action-form";
 import { getAdmin } from "@/lib/auth/server";
@@ -122,7 +123,6 @@ async function Sources() {
 }
 
 function SourceForm({ genres, source }: { genres: GenreOption[]; source?: Source }) {
-  const key = source?.id ?? "new";
   return (
     <ActionForm action={saveImportSource} className="mt-4 grid gap-3 sm:grid-cols-2">
       {source && <input type="hidden" name="id" value={source.id} />}
@@ -151,17 +151,9 @@ function SourceForm({ genres, source }: { genres: GenreOption[]; source?: Source
           ))}
         </select>
       </label>
-      <fieldset className="flex flex-col gap-1 text-sm">
-        <legend className="mb-1">Genres die altijd gelden</legend>
-        <div className="flex flex-wrap gap-x-3 gap-y-1">
-          {genres.map((g) => (
-            <label key={g.slug} className="inline-flex items-center gap-1.5 text-silver">
-              <input type="checkbox" name="genres" value={g.slug} defaultChecked={source?.genres.includes(g.slug)} id={`${key}-${g.slug}`} className="accent-lime" />
-              {g.name}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <div className="sm:col-span-2">
+        <GenrePicker legend="Genres die altijd gelden" name="genres" genres={genres} defaultValue={source?.genres ?? []} />
+      </div>
       <div className="sm:col-span-2">
         <Submit>{source ? "Opslaan" : "Toevoegen"}</Submit>
       </div>
