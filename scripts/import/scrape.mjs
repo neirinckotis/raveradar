@@ -322,7 +322,8 @@ function acceptNames(lines) {
       if (out.length) break; // a sentence after the names: the list is over
       continue;
     }
-    for (const n of splitArtists(line)) if (n.length >= 2 && !NOT_A_NAME.test(n) && !out.includes(n)) out.push(n);
+    if (!/[\p{L}\p{N}]/u.test(line)) continue; // "___", "•••"
+    for (const n of splitArtists(line)) if (n.length >= 2 && /[\p{L}]/u.test(n) && !NOT_A_NAME.test(n) && !out.includes(n)) out.push(n);
     if (out.length >= 40) break;
   }
   return out;
