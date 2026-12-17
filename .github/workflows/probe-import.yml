@@ -13,5 +13,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/import/run.mjs --probe scripts/import/probe-kandidaten.json
       - run: node scripts/import/probe-genres.mjs "USED" "Adam Beyer" "Kevin de Vries" "Len Faki" "Steffi" "Blawan" "Speedy J" "Main Phase" "Colin Benders" "Ben Klock" "Yves Deruyter" "Weval" "Interplanetary Criminal" "Charlotte de Witte" "Exproz" "Spekki Webu" "Sub Focus" "Angerfist" "Amelie Lens" "Notion" "Verknipt"

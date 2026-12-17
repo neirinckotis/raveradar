@@ -98,33 +98,67 @@ async function db(path, init = {}) {
 }
 
 let lastMb = 0;
-/** MusicBrainz: the artist with exactly this name whose tags say what they play. */
+/** MusicBrainz: the artist with exactly this name whose tags say what they play. null = service busy. */
 export async function lookupMusicBrainz(name) {
-  const wait = 1100 - (Date.now() - lastMb);
-  if (wait > 0) await sleep(wait); // MusicBrainz allows one request per second
-  lastMb = Date.now();
   const q = new URLSearchParams({ query: `artist:"${name.replace(/"/g, "")}"`, fmt: "json", limit: "10" });
-  const res = await fetch(`https://musicbrainz.org/ws/2/artist/?${q}`, { headers: { "user-agent": UA, accept: "application/json" } });
-  if (res.status === 503) {
-    await sleep(3000);
-    return null; // busy: try again another night
+  let data = null;
+  for (let attempt = 0; attempt < 4 && !data; attempt++) {
+    const wait = 1100 * (attempt + 1) - (Date.now() - lastMb);
+    if (wait > 0) await sleep(wait); // MusicBrainz allows one request per second
+    lastMb = Date.now();
+    const res = await fetch(`https://musicbrainz.org/ws/2/artist/?${q}`, { headers: { "user-agent": UA, accept: "application/json" } });
+    if (res.status === 503 || res.status === 429) continue; // busy: wait a bit longer
+    if (!res.ok) throw new Error(`MusicBrainz ${res.status}`);
+    data = await res.json();
   }
-  if (!res.ok) throw new Error(`MusicBrainz ${res.status}`);
-  const data = await res.json();
+  if (!data) return null;
   const want = slugify(name);
   const same = (data.artists ?? []).filter(
     (a) => slugify(a.name) === want || (a.aliases ?? []).some((x) => slugify(x.name) === want),
   );
   // Several artists share a name: take the one whose tags are electronic music.
-  let best = [];
   for (const a of same) {
-    const g = genresFromTags(a.tags ?? []);
-    if (g.length) {
-      best = g;
-      break;
-    }
+    const g = genresFromTags([...(a.tags ?? []), ...(a.genres ?? [])]);
+    if (g.length) return g;
   }
-  return best;
+  return [];
+}
+
+/** Wikidata: the "genre" statements of a person or group with this name. */
+export async function lookupWikidata(name) {
+  const api = (params) =>
+    fetch(`https://www.wikidata.org/w/api.php?${new URLSearchParams({ format: "json", ...params })}`, { headers: { "user-agent": UA } }).then((r) =>
+      r.ok ? r.json() : null,
+    );
+  const want = slugify(name);
+  const found = await api({ action: "wbsearchentities", search: name, language: "en", type: "item", limit: "7" });
+  const ids = (found?.search ?? []).filter((x) => slugify(x.label) === want || slugify(x.match?.text) === want).map((x) => x.id);
+  if (!ids.length) return [];
+  const ents = await api({ action: "wbgetentities", ids: ids.join("|"), props: "claims" });
+  for (const id of ids) {
+    const claims = ents?.entities?.[id]?.claims ?? {};
+    const genreIds = (claims.P136 ?? []).map((c) => c.mainsnak?.datavalue?.value?.id).filter(Boolean);
+    if (!genreIds.length) continue;
+    const labels = await api({ action: "wbgetentities", ids: genreIds.slice(0, 40).join("|"), props: "labels", languages: "en" });
+    const tags = Object.values(labels?.entities ?? {}).map((e) => ({ name: e.labels?.en?.value ?? "", count: 1 }));
+    const g = genresFromTags(tags);
+    if (g.length) return g;
+  }
+  return [];
+}
+
+/** Both free sources: MusicBrainz first, then Wikidata. null = try again another night. */
+export async function lookupDj(name) {
+  const mb = await lookupMusicBrainz(name);
+  if (mb?.length) return { genres: mb, source: "musicbrainz" };
+  let wd = [];
+  try {
+    wd = await lookupWikidata(name);
+  } catch {
+    // Wikidata unreachable: MusicBrainz's answer stands
+  }
+  if (wd.length) return { genres: wd, source: "wikidata" };
+  return mb === null ? null : { genres: [], source: "musicbrainz+wikidata" };
 }
 
 async function main() {
@@ -172,19 +206,20 @@ async function main() {
   let looked = 0;
   let foundDjs = 0;
   for (const [slug, name] of toLookUp.slice(0, MAX_LOOKUPS)) {
-    let g;
+    let hit;
     try {
-      g = await lookupMusicBrainz(name);
+      hit = await lookupDj(name);
     } catch (e) {
-      console.log(`MusicBrainz gestopt: ${e.message}`);
+      console.log(`Opzoeken gestopt: ${e.message}`);
       break;
     }
-    if (g === null) continue;
+    if (!hit) continue;
+    const g = hit.genres;
     looked++;
     await db("dj_genre_lookups?on_conflict=slug", {
       method: "POST",
       headers: { prefer: "resolution=merge-duplicates,return=minimal" },
-      body: JSON.stringify([{ slug, name, genres: g, source: "musicbrainz", checked_at: new Date().toISOString() }]),
+      body: JSON.stringify([{ slug, name, genres: g, source: hit.source, checked_at: new Date().toISOString() }]),
     });
     if (g.length) {
       foundDjs++;
@@ -200,7 +235,7 @@ async function main() {
       }
     }
   }
-  console.log(`${names.size} DJ's in line-ups, ${looked} opgezocht op MusicBrainz (${foundDjs} met genre), ${toLookUp.length - Math.min(toLookUp.length, MAX_LOOKUPS)} voor later.`);
+  console.log(`${names.size} DJ's in line-ups, ${looked} opgezocht (MusicBrainz/Wikidata) (${foundDjs} met genre), ${toLookUp.length - Math.min(toLookUp.length, MAX_LOOKUPS)} voor later.`);
 
   const eventGenres = (title, djNames) => {
     const count = new Map();

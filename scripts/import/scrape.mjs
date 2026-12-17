@@ -297,7 +297,7 @@ const NOT_A_NAME = /ticket|presale|doorsale|door sale|info|practical|praktisch|r
 /** "Weval (DJ set)" -> "Weval", "Tobias / LIVE" -> "Tobias", "Wonka (DE)" -> "Wonka". */
 export function cleanArtist(raw) {
   let n = decodeEntities(String(raw ?? "")).replace(/\s+/g, " ").trim();
-  n = n.replace(/\s*\((?:dj[ -]?set|live|hybrid|vinyl|[a-z]{2}|all night long|a\/v|av)\)\s*/gi, " ");
+  n = n.replace(/\s*\((?:dj[ -]?set|live|hybrid|vinyl|[a-z]{2}|all night long|a\/v|av|tba|tbc|tbd)\)\s*/gi, " ").trim();
   n = n.replace(/\s*\/\s*(?:live|all night long|hybrid|dj set|vinyl)\b.*$/i, "");
   n = n.replace(/\s+(?:live|\(live\)|dj set|all night long)$/i, "");
   n = n.replace(/^[-–—•·*>◥☾\s]+|[-–—•·*<☾\s]+$/g, "").trim();
@@ -318,7 +318,8 @@ function acceptNames(lines) {
       continue;
     }
     if (NOT_A_NAME.test(line)) continue;
-    if (line.split(/\s+/).length > 6 || line.length > 60) {
+    const short = cleanArtist(line);
+    if (short.split(/\s+/).length > 6 || short.length > 60) {
       if (out.length) break; // a sentence after the names: the list is over
       continue;
     }
