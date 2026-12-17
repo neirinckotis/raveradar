@@ -8,8 +8,6 @@ on:
       only:
         description: "Enkel deze bron (deel van de naam, leeg = alle)"
         required: false
-  push:
-    branches: [claude/project-thread-si3s6n]
 
 permissions:
   contents: read
@@ -27,10 +25,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Welke secrets zijn beschikbaar (alleen namen)
-        env:
-          ALL_SECRETS: ${{ toJSON(secrets) }}
-        run: node -e 'console.log(Object.keys(JSON.parse(process.env.ALL_SECRETS)).map(k => JSON.stringify(k)).join(" "))'
       - name: Importeer naar Inzendingen
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
