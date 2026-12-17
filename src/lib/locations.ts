@@ -25,3 +25,10 @@ export function findCity(slug: string | null | undefined) {
   if (!slug) return undefined;
   return CITIES.find((c) => slugify(c.name) === slug);
 }
+
+/** Cities offered in the feed's city switcher (Otis: focus on these three for now). */
+export const FEED_CITIES = CITIES.filter((c) => ["Antwerpen", "Gent", "Brussel"].includes(c.name));
+
+export function findFeedCity(slug: string | null | undefined) {
+  return FEED_CITIES.find((c) => slugify(c.name) === slug);
+}

@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "xnhpuxfkuzzedrbayqnj.supabase.co", pathname: "/storage/v1/object/public/**" }],
   },
   partialPrefetching: true,
+  // The Ontdekken page was merged into the feed; old links keep their filters.
+  async redirects() {
+    return [{ source: "/ontdekken", destination: "/", permanent: false }];
+  },
   turbopack: {
     rules: {
       "*.css": {

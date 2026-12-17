@@ -29,6 +29,7 @@ import type { EventSummary } from "@/lib/events/types";
 import { formatBadge, formatDay, formatLongDay, formatPrice, formatTimeRange } from "@/lib/format";
 import { slugify } from "@/lib/taxonomy";
 import { buttonClasses } from "@/components/ui/button";
+import { findFeedCity } from "@/lib/locations";
 import { cn } from "@/lib/cn";
 
 export async function generateStaticParams() {
@@ -122,15 +123,19 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
         <nav aria-label="Kruimelpad" className="mb-5 text-sm text-silver">
           <ol className="flex flex-wrap items-center gap-1">
             <li>
-              <Link href="/ontdekken" className="hover:text-white">
-                Ontdekken
+              <Link href="/" className="hover:text-white">
+                Feed
               </Link>
             </li>
             <ChevronRightIcon className="size-4" aria-hidden="true" />
             <li>
-              <Link href={`/ontdekken?stad=${slugify(event.city)}`} className="hover:text-white">
-                {event.city}
-              </Link>
+              {findFeedCity(slugify(event.city)) ? (
+                <Link href={`/?stad=${slugify(event.city)}`} className="hover:text-white">
+                  {event.city}
+                </Link>
+              ) : (
+                event.city
+              )}
             </li>
             <ChevronRightIcon className="size-4" aria-hidden="true" />
             <li aria-current="page" className="truncate text-white">
@@ -159,15 +164,13 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
           <header className="flex flex-col gap-4">
             <ul className="flex flex-wrap gap-1.5" aria-label="Labels">
               <li>
-                <Link href={`/ontdekken?type=${slugify(event.type)}`}>
-                  <Tag tone="accent" className="uppercase hover:bg-lime/10">
-                    {event.type}
-                  </Tag>
-                </Link>
+                <Tag tone="accent" className="uppercase">
+                  {event.type}
+                </Tag>
               </li>
               {event.genres.map((g) => (
                 <li key={g}>
-                  <Link href={`/ontdekken?genre=${slugify(g)}`}>
+                  <Link href={`/?genre=${slugify(g)}`}>
                     <Tag className="uppercase hover:border-silver hover:text-white">{g}</Tag>
                   </Link>
                 </li>
