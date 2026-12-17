@@ -100,6 +100,12 @@ async function robotsFor(url) {
 
 export class Blocked extends Error {}
 
+/** True when robots.txt lets us fetch this URL. */
+export async function allowedByRobots(url) {
+  const u = new URL(url);
+  return robotsAllows(await robotsFor(url), u.pathname + u.search);
+}
+
 /** Fetches a page if robots.txt allows it. Throws Blocked when it does not. */
 export async function politeGet(url) {
   const u = new URL(url);
