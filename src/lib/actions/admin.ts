@@ -173,6 +173,15 @@ export async function saveArtist(state: ActionResult, f: FormData): Promise<Acti
     soundcloud: link(text(f, "soundcloud")),
   };
   if (Object.values(fields).some((v) => v === undefined)) return { error: "Een van de links klopt niet.", attempt };
+  // Extra links, one per line: "https://…" or "Label https://…".
+  const otherLinks = [];
+  for (const line of text(f, "other_links", 2000).split(/\r?\n/)) {
+    const m = line.trim().match(/^(.*?)\s*(https?:\/\/\S+)$/i);
+    if (!line.trim()) continue;
+    if (!m) return { error: `Deze link klopt niet: ${line.trim().slice(0, 60)}`, attempt };
+    otherLinks.push({ label: m[1].replace(/[:\-–]\s*$/, "").trim() || new URL(m[2]).hostname.replace(/^www\./, ""), url: m[2] });
+  }
+  Object.assign(fields, { other_links: otherLinks.slice(0, 10) });
   let artistId = id(f);
   if (artistId) {
     const { error } = await supabase.from("artists").update(fields).eq("id", artistId);

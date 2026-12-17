@@ -3,6 +3,9 @@ import Link from "next/link";
 import { AdminPage, NoAccess } from "@/components/admin/admin-page";
 import { getAdmin } from "@/lib/auth/server";
 import { formatDay } from "@/lib/format";
+import { getEvents } from "@/lib/events/queries";
+import type { EventSummary } from "@/lib/events/types";
+import { eventPoint } from "@/lib/geo";
 
 export const metadata: Metadata = { title: "Overzicht" };
 
@@ -55,7 +58,7 @@ function Stat({ label, value, sub, href, highlight }: { label: string; value: nu
 async function Overview() {
   const admin = await getAdmin();
   if (!admin) return <NoAccess />;
-  const { data, error } = await admin.supabase.rpc("admin_stats");
+  const [{ data, error }, events] = await Promise.all([admin.supabase.rpc("admin_stats"), getEvents()]);
   if (error) return <p className="text-danger">Statistieken laden lukte niet: {error.message}</p>;
   const s = data as Stats;
   const maxViews = Math.max(1, ...s.views_per_day.map((d) => d.views));
@@ -85,6 +88,8 @@ async function Overview() {
           <Stat label="Inzendingen" value={s.submissions_30d} sub="laatste 30 dagen" />
         </div>
       </section>
+
+      <AgendaStats events={events} />
 
       <section className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-lg border border-line bg-surface p-5">
@@ -126,6 +131,119 @@ async function Overview() {
           )}
         </div>
       </section>
+    </div>
+  );
+}
+
+function countBy(events: EventSummary[], keys: (e: EventSummary) => string[], top = 8) {
+  const counts = new Map<string, number>();
+  for (const e of events) for (const k of keys(e)) if (k) counts.set(k, (counts.get(k) ?? 0) + 1);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "nl")).slice(0, top);
+}
+
+/** Monday 00:00 (local) of the week the date falls in. */
+function weekStart(d: Date) {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return x;
+}
+
+/** What is in the agenda right now: computed from the published upcoming events. */
+function AgendaStats({ events }: { events: EventSummary[] }) {
+  const now = new Date();
+  const upcoming = events.filter((e) => Date.parse(e.startsAt) >= now.getTime() - 12 * 3600_000);
+  const cities = countBy(upcoming, (e) => [e.city]);
+  const genres = countBy(upcoming, (e) => e.genres);
+  const organizers = countBy(upcoming, (e) => [e.organizer.name]);
+  const thisWeek = weekStart(now);
+  const weeks = Array.from({ length: 8 }, (_, i) => {
+    const from = new Date(thisWeek);
+    from.setDate(from.getDate() + i * 7);
+    const to = new Date(from);
+    to.setDate(to.getDate() + 7);
+    const n = upcoming.filter((e) => {
+      const t = Date.parse(e.startsAt);
+      return t >= from.getTime() && t < to.getTime();
+    }).length;
+    return { label: i === 0 ? "Deze week" : from.toLocaleDateString("nl-BE", { day: "numeric", month: "short" }), n };
+  });
+  const maxWeek = Math.max(1, ...weeks.map((w) => w.n));
+  const exact = upcoming.filter((e) => eventPoint(e)?.approximate === false).length;
+  const noLineup = upcoming.filter((e) => e.artists.length === 0).length;
+  const noGenre = upcoming.filter((e) => e.genres.length === 0).length;
+
+  return (
+    <section>
+      <h2 className="mb-4 text-xl font-semibold">Agenda</h2>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="rounded-lg border border-line bg-surface p-5">
+          <h3 className="text-lg font-semibold">Events per week</h3>
+          <p className="text-sm text-silver">Komende 8 weken</p>
+          <ul className="mt-5 flex h-40 items-end gap-2" aria-label="Events per week">
+            {weeks.map((w) => (
+              <li key={w.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5" title={`${w.label}: ${w.n}`}>
+                <span className="text-xs font-semibold">{w.n}</span>
+                <span className="block w-full rounded-t-sm bg-lime" style={{ height: `${(w.n / maxWeek) * 100}%`, minHeight: 2 }} />
+                <span className="whitespace-nowrap text-[10px] text-silver">{w.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="rounded-lg border border-line bg-surface p-5">
+          <h3 className="text-lg font-semibold">Kwaliteit van de agenda</h3>
+          <p className="text-sm text-silver">Van {upcoming.length} komende events</p>
+          <ul className="mt-4 flex flex-col gap-3 text-sm">
+            <Meter label="Met exacte plek op de kaart" n={exact} total={upcoming.length} />
+            <Meter label="Met line-up (DJ's)" n={upcoming.length - noLineup} total={upcoming.length} />
+            <Meter label="Met genre" n={upcoming.length - noGenre} total={upcoming.length} />
+          </ul>
+        </div>
+        <TopList title="Per stad" rows={cities} />
+        <TopList title="Per genre" rows={genres} />
+        <TopList title="Per organisator" rows={organizers} />
+      </div>
+    </section>
+  );
+}
+
+function Meter({ label, n, total }: { label: string; n: number; total: number }) {
+  const pct = total ? Math.round((n / total) * 100) : 0;
+  return (
+    <li>
+      <div className="flex justify-between">
+        <span>{label}</span>
+        <span className="text-silver">
+          {n} / {total} ({pct}%)
+        </span>
+      </div>
+      <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-surface-raised">
+        <span className="block h-full rounded-full bg-lime" style={{ width: `${pct}%` }} />
+      </span>
+    </li>
+  );
+}
+
+function TopList({ title, rows }: { title: string; rows: [string, number][] }) {
+  const max = Math.max(1, ...rows.map((r) => r[1]));
+  return (
+    <div className="rounded-lg border border-line bg-surface p-5">
+      <h3 className="text-lg font-semibold">{title}</h3>
+      {rows.length === 0 ? (
+        <p className="mt-4 text-sm text-silver">Nog geen komende events.</p>
+      ) : (
+        <ul className="mt-4 flex flex-col gap-2.5 text-sm">
+          {rows.map(([name, n]) => (
+            <li key={name} className="grid grid-cols-[minmax(0,10rem)_1fr_2.5rem] items-center gap-3">
+              <span className="truncate">{name}</span>
+              <span className="block h-2 overflow-hidden rounded-full bg-surface-raised">
+                <span className="block h-full rounded-full bg-lime" style={{ width: `${(n / max) * 100}%` }} />
+              </span>
+              <span className="text-right text-silver">{n}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

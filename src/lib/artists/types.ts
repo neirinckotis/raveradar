@@ -11,5 +11,9 @@ export type Artist = {
   bio?: string;
   photoUrl?: string;
   instagram?: string;
+  soundcloud?: string;
+  websiteUrl?: string;
+  /** Extra links (Resident Advisor, Spotify, Bandcamp …). */
+  otherLinks: { label: string; url: string }[];
   isDemo: boolean;
 };

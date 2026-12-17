@@ -11,16 +11,16 @@ import type { EventSummary, Organizer } from "./types";
  * minutes. Without a database there are simply no events.
  */
 
-const EVENT_SELECT = `
+export const EVENT_SELECT = `
   id, slug, name, type, description, starts_at, ends_at, price_from, ticket_url, website_url,
   instagram, facebook, min_age, cover_url, popularity, featured, is_demo,
-  location:locations ( name, street, postal_code, city, province ),
-  organizer:organizers ( name, slug, website_url, instagram ),
+  location:locations ( slug, name, street, postal_code, city, province, lat, lng ),
+  organizer:organizers ( name, slug, website_url, instagram, logo_url ),
   event_genres ( genre:genres ( name, sort_order ) ),
   event_artists ( position, artist:artists ( slug, name, photo_url, artist_genres ( genre:genres ( name ) ) ) )
 `;
 
-type EventRow = {
+export type EventRow = {
   id: string;
   slug: string;
   name: string;
@@ -38,8 +38,8 @@ type EventRow = {
   popularity: number;
   featured: boolean;
   is_demo: boolean;
-  location: { name: string; street: string | null; postal_code: string | null; city: string; province: string } | null;
-  organizer: { name: string; slug: string; website_url: string | null; instagram: string | null } | null;
+  location: { slug: string; name: string; street: string | null; postal_code: string | null; city: string; province: string; lat: number | null; lng: number | null } | null;
+  organizer: { name: string; slug: string; website_url: string | null; instagram: string | null; logo_url: string | null } | null;
   event_genres: { genre: { name: string; sort_order: number } | null }[];
   event_artists: {
     position: number;
@@ -49,7 +49,7 @@ type EventRow = {
 
 const opt = <T>(v: T | null) => v ?? undefined;
 
-function toEvent(r: EventRow): EventSummary {
+export function toEvent(r: EventRow): EventSummary {
   return {
     id: r.id,
     slug: r.slug,
@@ -58,10 +58,13 @@ function toEvent(r: EventRow): EventSummary {
     startsAt: r.starts_at,
     endsAt: opt(r.ends_at),
     venue: r.location?.name ?? "",
+    venueSlug: r.location?.slug ?? "",
     street: opt(r.location?.street ?? null),
     postalCode: opt(r.location?.postal_code ?? null),
     city: r.location?.city ?? "",
     province: (r.location?.province ?? "Brussel") as Province,
+    lat: opt(r.location?.lat ?? null),
+    lng: opt(r.location?.lng ?? null),
     genres: r.event_genres
       .flatMap((g) => (g.genre ? [g.genre] : []))
       .sort((a, b) => a.sort_order - b.sort_order)
@@ -76,6 +79,7 @@ function toEvent(r: EventRow): EventSummary {
       slug: r.organizer?.slug ?? "",
       websiteUrl: opt(r.organizer?.website_url ?? null),
       instagram: opt(r.organizer?.instagram ?? null),
+      logoUrl: opt(r.organizer?.logo_url ?? null),
     },
     description: opt(r.description),
     priceFrom: r.price_from === null ? undefined : Number(r.price_from),
@@ -154,4 +158,28 @@ export async function getOrganizerEvents(organizerSlug: string): Promise<EventSu
   cacheTag("events");
   const now = Date.now();
   return (await getEvents()).filter((e) => e.organizer.slug === organizerSlug && Date.parse(e.endsAt ?? e.startsAt) > now);
+}
+
+/** The most recent events this DJ played (already started), newest first. */
+export async function getArtistPastEvents(artistId: string, limit = 12): Promise<EventSummary[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("events", `artist-past:${artistId}`);
+  if (!hasDatabase) return [];
+  const supabase = createPublicClient();
+  const { data: links, error: linkError } = await supabase.from("event_artists").select("event_id").eq("artist_id", artistId).limit(500);
+  if (linkError) return failOrFallback(linkError, () => [], "getArtistPastEvents");
+  const ids = (links ?? []).map((l) => l.event_id as string);
+  if (!ids.length) return [];
+  const { data, error } = await supabase
+    .from("events")
+    .select(EVENT_SELECT)
+    .in("id", ids)
+    .eq("status", "published")
+    .eq("is_demo", false)
+    .lt("starts_at", new Date().toISOString())
+    .order("starts_at", { ascending: false })
+    .limit(limit);
+  if (error) return failOrFallback(error, () => [], "getArtistPastEvents");
+  return (data as unknown as EventRow[]).map(toEvent);
 }

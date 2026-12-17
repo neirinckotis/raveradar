@@ -23,6 +23,7 @@ type Artist = {
   website_url: string | null;
   instagram: string | null;
   soundcloud: string | null;
+  other_links: { label?: string; url?: string }[] | null;
   is_demo: boolean;
   artist_genres: { genre: { slug: string } | null }[];
   event_artists: { count: number }[];
@@ -46,7 +47,7 @@ function ArtistFields({ a, genres, folder }: { a?: Artist; genres: GenreOption[]
         <TextField label="Stad" name="city" id={k("city")} optional defaultValue={a?.city ?? ""} maxLength={60} />
       </div>
       <TextArea label="Bio" name="bio" id={k("bio")} optional defaultValue={a?.bio ?? ""} maxLength={5000} />
-      <ImageUpload name="photo_url" folder={folder} label="Foto" defaultUrl={a?.photo_url ?? ""} shape="square" />
+      <ImageUpload name="photo_url" folder={folder} label="Foto" defaultUrl={a?.photo_url ?? ""} shape="square" crop="circle" hint="Na het kiezen plaats je de foto zelf in de cirkel, zoals ze op de DJ-pagina komt." />
       <CheckboxChips
         legend="Genres"
         name="genres"
@@ -58,6 +59,15 @@ function ArtistFields({ a, genres, folder }: { a?: Artist; genres: GenreOption[]
         <TextField label="Instagram" name="instagram" id={k("instagram")} optional defaultValue={a?.instagram ?? ""} />
         <TextField label="SoundCloud" name="soundcloud" id={k("soundcloud")} optional defaultValue={a?.soundcloud ?? ""} />
       </div>
+      <TextArea
+        label="Andere links"
+        name="other_links"
+        id={k("other_links")}
+        optional
+        rows={3}
+        hint="Eén per regel, bv. Resident Advisor https://ra.co/dj/… of Spotify https://open.spotify.com/…"
+        defaultValue={(a?.other_links ?? []).map((l) => [l.label, l.url].filter(Boolean).join(" ")).join("\n")}
+      />
     </>
   );
 }
@@ -68,7 +78,7 @@ async function Djs({ searchParams }: { searchParams: PageProps<"/admin/djs">["se
   const q = String((await searchParams).q ?? "").trim().slice(0, 80);
   let query = admin.supabase
     .from("artists")
-    .select("id, slug, name, city, bio, photo_url, website_url, instagram, soundcloud, is_demo, artist_genres ( genre:genres ( slug ) ), event_artists ( count )")
+    .select("id, slug, name, city, bio, photo_url, website_url, instagram, soundcloud, other_links, is_demo, artist_genres ( genre:genres ( slug ) ), event_artists ( count )")
     .order("name");
   if (q) query = query.ilike("name", `%${q.replace(/[%_]/g, "")}%`);
   const [{ data, error }, genres] = await Promise.all([query.limit(500), getGenres()]);

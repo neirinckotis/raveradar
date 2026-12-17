@@ -13,6 +13,7 @@ export type Organizer = {
   slug: string;
   websiteUrl?: string;
   instagram?: string;
+  logoUrl?: string;
 };
 
 /**
@@ -28,11 +29,16 @@ export type EventSummary = {
   startsAt: string;
   endsAt?: string;
   venue: string;
+  /** locations.slug, for the club page (/clubs/[slug]). */
+  venueSlug: string;
   /** Street + number, e.g. "Kaai 12". */
   street?: string;
   postalCode?: string;
   city: string;
   province: Province;
+  /** Exact coordinates of the venue, when known (locations.lat/lng). */
+  lat?: number;
+  lng?: number;
   genres: Genre[];
   /** Line-up in running order. */
   artists: ArtistRef[];

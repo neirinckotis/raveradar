@@ -6,6 +6,7 @@ import { mediaUrl } from "@/lib/supabase/config";
 import { buttonClasses } from "@/components/ui/button";
 import { LogoLoader } from "@/components/ui/logo-loader";
 import { cn } from "@/lib/cn";
+import { CircleCropper } from "./circle-cropper";
 
 const TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 
@@ -21,6 +22,7 @@ export function ImageUpload({
   error,
   hint = "JPG, PNG, WebP of AVIF, maximaal 5 MB. Gebruik enkel een foto waarvan je de rechten hebt.",
   shape = "wide",
+  crop,
 }: {
   name: string;
   folder: string;
@@ -29,22 +31,31 @@ export function ImageUpload({
   error?: string;
   hint?: string;
   shape?: "wide" | "square";
+  /** Let the uploader place the image in the round pin/avatar before uploading. */
+  crop?: "circle";
 }) {
   const [url, setUrl] = useState(defaultUrl);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [cropping, setCropping] = useState<string | null>(null);
 
-  async function upload(file: File | undefined) {
+  function choose(file: File | undefined) {
     if (!file) return;
     if (!TYPES.includes(file.type)) return setMessage("Kies een foto in JPG, PNG, WebP of AVIF.");
     if (file.size > 5 * 1024 * 1024) return setMessage("Deze foto is te groot. Maximaal 5 MB.");
+    if (crop) return setCropping(URL.createObjectURL(file));
+    upload(file, file.type);
+  }
+
+  async function upload(file: Blob, type: string, round = false) {
     const client = getBrowserClient();
     if (!client) return;
     setBusy(true);
     setMessage(null);
-    const ext = file.type.split("/")[1].replace("jpeg", "jpg");
-    const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-    const { error: uploadError } = await client.storage.from("media").upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+    const ext = type.split("/")[1].replace("jpeg", "jpg");
+    // "-rond" tells the map that the image is already placed for a circle.
+    const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}${round ? "-rond" : ""}.${ext}`;
+    const { error: uploadError } = await client.storage.from("media").upload(path, file, { contentType: type, cacheControl: "31536000" });
     setBusy(false);
     if (uploadError) return setMessage("Uploaden lukte niet. Ben je nog ingelogd? Probeer opnieuw.");
     setUrl(mediaUrl(path));
@@ -66,7 +77,7 @@ export function ImageUpload({
         >
           {url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={url} alt="" className="size-full object-cover" />
+            <img src={url} alt="" className={cn("size-full object-cover", crop && "rounded-full")} />
           ) : (
             "Geen foto"
           )}
@@ -82,8 +93,22 @@ export function ImageUpload({
             ) : (
               "Foto kiezen"
             )}
-            <input type="file" accept={TYPES.join(",")} className="sr-only" disabled={busy} onChange={(e) => upload(e.target.files?.[0])} />
+            <input
+              type="file"
+              accept={TYPES.join(",")}
+              className="sr-only"
+              disabled={busy}
+              onChange={(e) => {
+                choose(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
           </label>
+          {crop && url && (
+            <button type="button" onClick={() => setCropping(url)} className={buttonClasses({ variant: "outline" })}>
+              Bijsnijden
+            </button>
+          )}
           {url && (
             <button type="button" onClick={() => setUrl("")} className={buttonClasses({ variant: "ghost" })}>
               Verwijderen
@@ -91,6 +116,16 @@ export function ImageUpload({
           )}
         </div>
       </div>
+      {cropping && (
+        <CircleCropper
+          src={cropping}
+          onCancel={() => setCropping(null)}
+          onDone={(png) => {
+            setCropping(null);
+            upload(png, "image/png", true);
+          }}
+        />
+      )}
       {shown ? <p className="text-sm text-danger">{shown}</p> : <p className="text-xs text-silver">{hint}</p>}
     </div>
   );
