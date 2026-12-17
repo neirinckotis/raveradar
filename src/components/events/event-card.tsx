@@ -6,14 +6,13 @@ import { ClockIcon, HeadphonesIcon, MapPinIcon, UsersIcon } from "@/components/u
 import { EventCover } from "./event-cover";
 import { FavoriteButton } from "./favorite-button";
 import { ShareButton } from "./share-button";
-import { getArtist } from "@/lib/artists/demo-artists";
 
 export function EventCard({ event }: { event: EventSummary }) {
   const href = `/events/${event.slug}`;
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-lg border border-line bg-surface transition-colors duration-200 hover:border-line-strong">
       <div className="relative">
-        <EventCover name={event.name} seed={event.id} src={event.coverUrl} />
+        <EventCover name={event.name} seed={event.slug} src={event.coverUrl} />
         <span className="absolute right-3 top-3 rounded-md bg-midnight/80 px-2.5 py-1.5 text-center text-xs font-semibold uppercase leading-tight tracking-wide backdrop-blur-sm">
           {formatDay(event.startsAt)}
         </span>
@@ -55,21 +54,14 @@ export function EventCard({ event }: { event: EventSummary }) {
             <p className="flex items-start gap-2 text-silver">
               <HeadphonesIcon className="mt-0.5 size-[18px] shrink-0" />
               <span>
-                {event.artists.map((slug, i) => {
-                  const artist = getArtist(slug);
-                  return (
-                    <span key={slug}>
-                      {i > 0 && ", "}
-                      {artist ? (
-                        <Link href={`/djs/${slug}`} className="relative z-10 text-white hover:text-lime">
-                          {artist.name}
-                        </Link>
-                      ) : (
-                        slug
-                      )}
-                    </span>
-                  );
-                })}
+                {event.artists.map((artist, i) => (
+                  <span key={artist.slug}>
+                    {i > 0 && ", "}
+                    <Link href={`/djs/${artist.slug}`} className="relative z-10 text-white hover:text-lime">
+                      {artist.name}
+                    </Link>
+                  </span>
+                ))}
               </span>
             </p>
           )}
@@ -80,7 +72,7 @@ export function EventCard({ event }: { event: EventSummary }) {
         </div>
 
         <div className="mt-auto flex items-center gap-2 pt-2">
-          <FavoriteButton eventId={event.id} eventName={event.name} />
+          <FavoriteButton eventSlug={event.slug} eventName={event.name} />
           {event.priceFrom !== undefined && (
             <span className="ml-1 text-sm text-silver">vanaf {formatPrice(event.priceFrom)}</span>
           )}

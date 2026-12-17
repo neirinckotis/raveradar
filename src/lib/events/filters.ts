@@ -1,6 +1,5 @@
 import type { EventSummary } from "./types";
 import { slugify } from "@/lib/taxonomy";
-import { getArtist } from "@/lib/artists/demo-artists";
 
 export const TIME_FILTERS = [
   { value: "alles", label: "Aankomend" },
@@ -30,7 +29,7 @@ export type EventFilters = {
   /** Custom range (time = "eigen"), yyyy-mm-dd, both inclusive. */
   from?: string;
   to?: string;
-  onlyIds?: Set<string>; // e.g. saved events
+  onlySlugs?: Set<string>; // e.g. saved events
   artistSlugs?: Set<string>; // e.g. followed DJs
   sort?: SortOption;
 };
@@ -100,8 +99,8 @@ export function filterEvents(events: EventSummary[], f: EventFilters, now = new 
   const window = f.time ? timeWindow(f.time, now, f) : null;
   const results = events.filter((e) => {
     if (isPast(e, now)) return false;
-    if (f.onlyIds && !f.onlyIds.has(e.id)) return false;
-    if (f.artistSlugs && !e.artists.some((a) => f.artistSlugs!.has(a))) return false;
+    if (f.onlySlugs && !f.onlySlugs.has(e.slug)) return false;
+    if (f.artistSlugs && !e.artists.some((a) => f.artistSlugs!.has(a.slug))) return false;
     if (f.city && slugify(e.city) !== f.city) return false;
     if (f.province && slugify(e.province) !== f.province) return false;
     if (f.genre && !e.genres.some((g) => slugify(g) === f.genre)) return false;
@@ -121,7 +120,7 @@ export function filterEvents(events: EventSummary[], f: EventFilters, now = new 
         e.province,
         e.type,
         e.organizer.name,
-        ...e.artists.map((a) => getArtist(a)?.name ?? a),
+        ...e.artists.map((a) => a.name),
         ...e.genres,
       ]
         .join(" ")

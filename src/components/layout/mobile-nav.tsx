@@ -3,22 +3,24 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
-import { LoginIcon } from "@/components/ui/icons";
+import { LoginIcon, UserIcon } from "@/components/ui/icons";
+import { useAuth } from "@/components/auth/auth-provider";
 import { MAIN_NAV, PERSONAL_NAV, isActive } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
 
 /** Top bar on phones and tablets. */
 export function MobileTopBar() {
+  const account = useAuth().status === "in";
   return (
     <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-midnight/90 px-4 backdrop-blur-md lg:hidden">
       <Link href="/" aria-label="Raves.be, naar de feed" className="rounded-sm">
         <Logo className="h-6 w-auto" title="" />
       </Link>
       <Link
-        href="/inloggen"
+        href={account ? "/account" : "/inloggen"}
         className="flex h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-silver hover:text-white"
       >
-        <LoginIcon className="size-5" /> Inloggen
+        {account ? <UserIcon className="size-5" /> : <LoginIcon className="size-5" />} {account ? "Account" : "Inloggen"}
       </Link>
     </header>
   );

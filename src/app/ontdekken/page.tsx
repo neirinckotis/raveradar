@@ -13,8 +13,8 @@ export const metadata: Metadata = {
   description: "Zoek en filter elektronische muziekevenementen in België op datum, stad, provincie, genre, type en organisator.",
 };
 
-export default function DiscoverPage() {
-  const events = getEvents();
+export default async function DiscoverPage() {
+  const events = await getEvents();
   return (
     <Container className="py-10 sm:py-14">
       <p className="text-sm font-semibold uppercase tracking-[0.3em] text-lime">Find your next rave.</p>

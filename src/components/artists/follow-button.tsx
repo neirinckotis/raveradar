@@ -4,7 +4,7 @@ import { CheckIcon, UserPlusIcon } from "@/components/ui/icons";
 import { toggleFollow, useIsFollowing } from "@/lib/following";
 import { cn } from "@/lib/cn";
 
-/** Follow a DJ. Stored on this device until accounts exist (phase 3). */
+/** Follow a DJ: stored in the account, or on this device when logged out. */
 export function FollowButton({ slug, name, className }: { slug: string; name: string; className?: string }) {
   const active = useIsFollowing(slug);
   return (

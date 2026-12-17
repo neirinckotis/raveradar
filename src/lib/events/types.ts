@@ -1,5 +1,13 @@
 import type { EventType, Genre, Province } from "@/lib/taxonomy";
 
+/** A DJ as shown on cards and line-ups. */
+export type ArtistRef = {
+  slug: string;
+  name: string;
+  genres: Genre[];
+  photoUrl?: string;
+};
+
 export type Organizer = {
   name: string;
   slug: string;
@@ -9,7 +17,7 @@ export type Organizer = {
 
 /**
  * Event as used by cards, lists and the detail page. Mirrors the planned
- * Supabase `events` table (phase 3) so the UI does not change when real data arrives.
+ * Supabase `events` table (with its location, organizer, genres and line-up joined in).
  */
 export type EventSummary = {
   id: string;
@@ -26,8 +34,8 @@ export type EventSummary = {
   city: string;
   province: Province;
   genres: Genre[];
-  /** Line-up as artist slugs (see lib/artists). */
-  artists: string[];
+  /** Line-up in running order. */
+  artists: ArtistRef[];
   organizer: Organizer;
   description?: string;
   /** Lowest ticket price in EUR, if known. */

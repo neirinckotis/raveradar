@@ -1,13 +1,17 @@
 import { Suspense } from "react";
 import { Feed } from "@/components/feed/feed";
-import { DEMO_EVENTS } from "@/lib/events/demo-events";
+import { getEvents } from "@/lib/events/queries";
 
 export default function FeedPage() {
   return (
     <Suspense fallback={<FeedSkeleton />}>
-      <Feed events={DEMO_EVENTS} />
+      <FeedWithEvents />
     </Suspense>
   );
+}
+
+async function FeedWithEvents() {
+  return <Feed events={await getEvents()} />;
 }
 
 function FeedSkeleton() {

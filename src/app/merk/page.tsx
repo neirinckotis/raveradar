@@ -7,7 +7,7 @@ import { Tag } from "@/components/ui/tag";
 import { ArrowRightIcon, CalendarIcon, CloseIcon, HeartIcon, MapPinIcon, MenuIcon, SearchIcon, UserIcon } from "@/components/ui/icons";
 import { EventCard } from "@/components/events/event-card";
 import { SearchForm } from "@/components/layout/search-form";
-import { DEMO_EVENTS } from "@/lib/events/demo-events";
+import { getEvents } from "@/lib/events/queries";
 
 export const metadata: Metadata = {
   title: "Merk & huisstijl",
@@ -51,7 +51,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export default function DesignSystemPage() {
+export default async function DesignSystemPage() {
   return (
     <Container className="py-12">
       <p className="text-sm font-medium uppercase tracking-[0.18em] text-lime">Fase 1</p>
@@ -167,7 +167,7 @@ export default function DesignSystemPage() {
 
       <Section title="Eventkaart">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {DEMO_EVENTS.slice(0, 3).map((e) => (
+          {(await getEvents()).slice(0, 3).map((e) => (
             <EventCard key={e.id} event={e} />
           ))}
         </div>

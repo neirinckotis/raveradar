@@ -33,7 +33,10 @@ location, RLS per role, Supabase Storage bucket for covers and logos.
    cards, responsive base.
 2. **Frontend**: full homepage sections, Discover with combined filters (date presets, city, province,
    genre, type, sort), full event detail page, mobile navigation polish.
-3. **Backend**: Supabase setup, schema + RLS, auth, real event queries, favorites in the database, storage.
+3. **Backend** (done, see `supabase/README.md`): Supabase schema + RLS + roles, auth (register, login,
+   logout, password reset, profile with photo), events and DJ's read from the database (cached a few minutes,
+   demo fallback when no database), favorites and DJ follows in the account (device storage when logged out,
+   merged on login), Storage bucket `media`.
 4. **Organizers & admin**: organizer profiles and account requests, submission form (pending status),
    approval flow, admin dashboard incl. duplicate detection.
 5. **Extensions**: interactive map, artist profiles, statistics, SEO (JSON-LD Event, sitemap).

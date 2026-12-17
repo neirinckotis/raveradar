@@ -7,15 +7,16 @@ import { ArtistAvatar } from "@/components/artists/artist-avatar";
 import { FollowButton } from "@/components/artists/follow-button";
 import { EventCard } from "@/components/events/event-card";
 import { ShareButton } from "@/components/events/share-button";
-import { DEMO_ARTISTS, getArtist } from "@/lib/artists/demo-artists";
-import { DEMO_EVENTS } from "@/lib/events/demo-events";
+import { getArtist, getArtists } from "@/lib/artists/queries";
+import { getArtistEvents } from "@/lib/events/queries";
 
-export function generateStaticParams() {
-  return DEMO_ARTISTS.map((a) => ({ slug: a.slug }));
+export async function generateStaticParams() {
+  const artists = await getArtists();
+  return artists.length ? artists.map((a) => ({ slug: a.slug })) : [{ slug: "demo" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/djs/[slug]">): Promise<Metadata> {
-  const artist = getArtist((await params).slug);
+  const artist = await getArtist((await params).slug);
   if (!artist) return {};
   return {
     title: artist.isDemo ? `${artist.name} (demo)` : artist.name,
@@ -24,9 +25,9 @@ export async function generateMetadata({ params }: PageProps<"/djs/[slug]">): Pr
 }
 
 export default async function DjPage({ params }: PageProps<"/djs/[slug]">) {
-  const artist = getArtist((await params).slug);
+  const artist = await getArtist((await params).slug);
   if (!artist) notFound();
-  const events = DEMO_EVENTS.filter((e) => e.artists.includes(artist.slug));
+  const events = await getArtistEvents(artist.slug);
 
   return (
     <Container className="py-10 sm:py-14">
