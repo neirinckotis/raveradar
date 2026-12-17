@@ -6,8 +6,9 @@ import { Container } from "@/components/ui/container";
 import { Tag } from "@/components/ui/tag";
 import { ArrowRightIcon, CalendarIcon, CloseIcon, HeartIcon, MapPinIcon, MenuIcon, SearchIcon, UserIcon } from "@/components/ui/icons";
 import { EventCard } from "@/components/events/event-card";
+import { LogoLoader } from "@/components/ui/logo-loader";
 import { SearchForm } from "@/components/layout/search-form";
-import { DEMO_EVENTS } from "@/lib/events/demo-events";
+import { getEvents } from "@/lib/events/queries";
 
 export const metadata: Metadata = {
   title: "Merk & huisstijl",
@@ -51,7 +52,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export default function DesignSystemPage() {
+export default async function DesignSystemPage() {
   return (
     <Container className="py-12">
       <p className="text-sm font-medium uppercase tracking-[0.18em] text-lime">Fase 1</p>
@@ -86,7 +87,7 @@ export default function DesignSystemPage() {
           ))}
         </ul>
         <p className="mt-4 max-w-2xl text-sm text-silver">
-          Altijd exact vier balkjes met afgeronde uiteinden. Laat rond het logo minstens één balkbreedte vrije ruimte. Geen
+          Altijd vijf balkjes met afgeronde uiteinden, de hoogste in het midden. Laat rond het logo minstens één balkbreedte vrije ruimte. Geen
           radarillustraties of extra symbolen.
         </p>
       </Section>
@@ -165,9 +166,17 @@ export default function DesignSystemPage() {
         </div>
       </Section>
 
+      <Section title="Laadicoon">
+        <div className="flex items-center gap-10 rounded-lg border border-line bg-surface p-8">
+          <LogoLoader size={56} />
+          <LogoLoader size={24} />
+          <p className="max-w-sm text-sm text-silver">De vijf balkjes bewegen als een equalizer terwijl iets laadt. Wie minder beweging wil (systeeminstelling), ziet het stilstaande logo.</p>
+        </div>
+      </Section>
+
       <Section title="Eventkaart">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {DEMO_EVENTS.slice(0, 3).map((e) => (
+          {(await getEvents()).slice(0, 3).map((e) => (
             <EventCard key={e.id} event={e} />
           ))}
         </div>

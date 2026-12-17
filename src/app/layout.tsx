@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Space_Grotesk } from "next/font/google";
 import { Sidebar } from "@/components/layout/sidebar";
 import { MobileTabBar, MobileTopBar } from "@/components/layout/mobile-nav";
+import { AuthProvider } from "@/components/auth/auth-provider";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Naar de inhoud
         </a>
+        <AuthProvider>
         <div className="flex min-h-dvh">
           <Sidebar />
           <div className="flex min-w-0 flex-1 flex-col">
@@ -45,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </div>
         <MobileTabBar />
+        </AuthProvider>
       </body>
     </html>
   );

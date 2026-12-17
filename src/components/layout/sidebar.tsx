@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Logo } from "@/components/brand/logo";
-import { LoginIcon } from "@/components/ui/icons";
+import { AnimatedLogo } from "@/components/brand/animated-logo";
+import { LoginIcon, UserIcon } from "@/components/ui/icons";
+import { useAuth } from "@/components/auth/auth-provider";
 import { MAIN_NAV, PERSONAL_NAV, isActive, type NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
 
@@ -28,10 +29,12 @@ function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
 /** Desktop navigation: fixed left column (lg and up). */
 export function Sidebar() {
   const pathname = usePathname();
+  const auth = useAuth();
+  const account = auth.status === "in";
   return (
     <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col border-r border-line bg-midnight px-4 py-8 lg:flex">
       <Link href="/" className="mb-10 self-start rounded-sm px-4" aria-label="Raves.be, naar de feed">
-        <Logo className="h-8 w-auto" title="" />
+        <AnimatedLogo height={32} />
       </Link>
 
       <nav aria-label="Hoofdmenu" className="flex flex-1 flex-col">
@@ -53,15 +56,7 @@ export function Sidebar() {
 
         <div className="mt-auto flex flex-col gap-4">
           <hr className="border-line" />
-          <Link
-            href="/inloggen"
-            className={cn(
-              "flex h-12 items-center gap-3.5 rounded-md px-4 text-[17px] font-medium transition-colors",
-              isActive(pathname, "/inloggen") ? "bg-surface-raised text-white" : "text-silver hover:bg-surface hover:text-white",
-            )}
-          >
-            <LoginIcon className="size-[22px]" /> Inloggen
-          </Link>
+          <NavLink item={account ? { href: "/account", label: "Account", icon: UserIcon } : { href: "/inloggen", label: "Inloggen", icon: LoginIcon }} pathname={pathname} />
           <p className="px-4 text-xs text-silver">
             Find your next rave.
             <br />

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Container } from "@/components/ui/container";
+import { PageLoader } from "@/components/ui/logo-loader";
 import { DiscoverSearch } from "@/components/discover/discover-search";
 import { getEvents, getOrganizers } from "@/lib/events/queries";
 import { SectionHeader } from "@/components/sections/section-header";
@@ -13,8 +14,8 @@ export const metadata: Metadata = {
   description: "Zoek en filter elektronische muziekevenementen in België op datum, stad, provincie, genre, type en organisator.",
 };
 
-export default function DiscoverPage() {
-  const events = getEvents();
+export default async function DiscoverPage() {
+  const events = await getEvents();
   return (
     <Container className="py-10 sm:py-14">
       <p className="text-sm font-semibold uppercase tracking-[0.3em] text-lime">Find your next rave.</p>
@@ -87,19 +88,5 @@ export default function DiscoverPage() {
 }
 
 function DiscoverSkeleton() {
-  return (
-    <div aria-hidden="true">
-      <div className="h-14 animate-pulse rounded-md bg-surface" />
-      <div className="mt-4 flex gap-2">
-        {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="h-11 w-28 shrink-0 animate-pulse rounded-full bg-surface" />
-        ))}
-      </div>
-      <div className="mt-16 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="h-96 animate-pulse rounded-lg bg-surface" />
-        ))}
-      </div>
-    </div>
-  );
+  return <PageLoader minHeight="40vh" />;
 }

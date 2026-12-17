@@ -46,7 +46,7 @@ export function Feed({ events }: { events: EventSummary[] }) {
         city: city ? citySlug : undefined,
         genre: genre || undefined,
         time,
-        onlyIds: savedOnly ? new Set(favoriteIds) : undefined,
+        onlySlugs: savedOnly ? new Set(favoriteIds) : undefined,
         artistSlugs: followedOnly ? new Set(followedIds) : undefined,
       }),
     [events, q, city, citySlug, genre, time, savedOnly, favoriteIds, followedOnly, followedIds],

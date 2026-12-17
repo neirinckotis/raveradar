@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { getArtist } from "@/lib/artists/demo-artists";
 import { Container } from "@/components/ui/container";
 import { Tag } from "@/components/ui/tag";
 import {
@@ -31,12 +30,14 @@ import { slugify } from "@/lib/taxonomy";
 import { buttonClasses } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
-export function generateStaticParams() {
-  return getEvents().map((e) => ({ slug: e.slug }));
+export async function generateStaticParams() {
+  const events = await getEvents();
+  // At least one param is required for build-time validation with Cache Components.
+  return events.length ? events.map((e) => ({ slug: e.slug })) : [{ slug: "demo" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/events/[slug]">): Promise<Metadata> {
-  const event = getEvent((await params).slug);
+  const event = await getEvent((await params).slug);
   if (!event) return {};
   const title = event.isDemo ? `${event.name} (demo)` : event.name;
   const description = `${formatDay(event.startsAt)} in ${event.venue}, ${event.city}. ${event.genres.join(", ")}.`;
@@ -78,7 +79,7 @@ function eventJsonLd(e: EventSummary) {
         addressCountry: "BE",
       },
     },
-    performer: e.artists.map((slug) => ({ "@type": "PerformingGroup", name: getArtist(slug)?.name ?? slug })),
+    performer: e.artists.map((a) => ({ "@type": "PerformingGroup", name: a.name })),
     organizer: { "@type": "Organization", name: e.organizer.name, url: e.organizer.websiteUrl },
     offers:
       e.priceFrom !== undefined || e.ticketUrl
@@ -95,7 +96,7 @@ function eventJsonLd(e: EventSummary) {
 }
 
 export default async function EventPage({ params }: PageProps<"/events/[slug]">) {
-  const event = getEvent((await params).slug);
+  const event = await getEvent((await params).slug);
   if (!event) notFound();
 
   const address = fullAddress(event);
@@ -140,7 +141,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
         <div className="relative overflow-hidden rounded-lg border border-line">
           <EventCover
             name={event.name}
-            seed={event.id}
+            seed={event.slug}
             src={event.coverUrl}
             className="aspect-[16/10] sm:aspect-[21/9]"
             sizes="(min-width: 1280px) 1216px, 100vw"
@@ -223,7 +224,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
               </div>
 
               <div className="flex items-center gap-2">
-                <FavoriteButton eventId={event.id} eventName={event.name} className="h-11 flex-1 justify-center" />
+                <FavoriteButton eventSlug={event.slug} eventName={event.name} className="h-11 flex-1 justify-center" />
                 <ShareButton path={path} title={event.name} className="size-11" />
               </div>
 
@@ -262,15 +263,8 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
             {event.artists.length > 0 && (
               <Section title="Line-up">
                 <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
-                  {event.artists.map((slug) => {
-                    const artist = getArtist(slug);
-                    if (!artist) {
-                      return (
-                        <li key={slug} className="px-4 py-3 font-semibold">
-                          {slug}
-                        </li>
-                      );
-                    }
+                  {event.artists.map((artist) => {
+                    const slug = artist.slug;
                     return (
                       <li key={slug} className="relative flex items-center gap-4 px-4 py-3 transition-colors hover:bg-surface-raised">
                         <ArtistAvatar name={artist.name} photoUrl={artist.photoUrl} className="size-12 text-sm" />
@@ -349,7 +343,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
               {formatDay(event.startsAt)} · {event.priceFrom !== undefined ? `vanaf ${formatPrice(event.priceFrom)}` : "prijs onbekend"}
             </p>
           </div>
-          {event.ticketUrl ? <TicketButton event={event} short /> : <FavoriteButton eventId={event.id} eventName={event.name} className="h-11" />}
+          {event.ticketUrl ? <TicketButton event={event} short /> : <FavoriteButton eventSlug={event.slug} eventName={event.name} className="h-11" />}
         </div>
       </div>
     </>

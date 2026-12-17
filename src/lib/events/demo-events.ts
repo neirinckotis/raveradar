@@ -2,9 +2,9 @@ import type { EventSummary, Organizer } from "./types";
 
 /**
  * DEMO DATA. These events, venues, addresses and organizers are fictional and
- * exist only to show the design until the Supabase backend (phase 3) provides
- * real events. Every item has isDemo: true and is rendered with a visible "DEMO"
- * label. Demo events deliberately have no ticket, website or social links, so
+ * exist only to show the design. They are seeded into Supabase (supabase/seed.sql)
+ * and are the fallback when no database is set up. Every item has isDemo: true
+ * and is rendered with a visible "DEMO" label. Demo events deliberately have no ticket, website or social links, so
  * no button ever leads to a page that does not exist.
  */
 const ORG = {
@@ -17,13 +17,15 @@ const ORG = {
 const DESCRIPTION =
   "Dit is een fictief demo-event. Hier komt later de beschrijving van de organisator: het concept, de zalen of stages, praktische info (lockers, bereikbaarheid, huisregels) en wat je mag verwachten van de nacht.";
 
-type DemoInput = Omit<EventSummary, "id" | "slug" | "isDemo" | "description"> & { key: string };
+/** Demo events list their line-up as artist slugs (see lib/artists/demo-artists). */
+export type DemoEvent = Omit<EventSummary, "artists"> & { artists: string[] };
+type DemoInput = Omit<DemoEvent, "id" | "slug" | "isDemo" | "description"> & { key: string };
 
-function demo({ key, ...e }: DemoInput, index: number): EventSummary {
+function demo({ key, ...e }: DemoInput, index: number): DemoEvent {
   return { id: `demo-${index + 1}`, slug: `demo-${key}`, description: DESCRIPTION, isDemo: true, ...e };
 }
 
-export const DEMO_EVENTS: EventSummary[] = (
+export const DEMO_EVENTS: DemoEvent[] = (
   [
     {
       key: "deep-hours",

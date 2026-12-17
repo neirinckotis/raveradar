@@ -2,7 +2,7 @@ import { Tag } from "@/components/ui/tag";
 
 /** Shown wherever demo events are listed (masterprompt §19). */
 export function DemoNotice({
-  text = "Dit zijn fictieve demo-events om het ontwerp te tonen. Echte events verschijnen zodra de evenementendatabase live is.",
+  text = "Dit zijn fictieve demo-events om het ontwerp te tonen. Echte events verschijnen hier zodra organisatoren ze toevoegen.",
 }: {
   text?: string;
 }) {
