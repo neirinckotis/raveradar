@@ -43,7 +43,7 @@ function OrgFields({ org, folder }: { org?: Org; folder: string }) {
       {org && <input type="hidden" name="id" value={org.id} />}
       <TextField label="Naam" name="name" id={k("name")} defaultValue={org?.name} maxLength={120} required />
       <TextArea label="Beschrijving" name="description" id={k("description")} optional defaultValue={org?.description ?? ""} maxLength={5000} />
-      <ImageUpload name="logo_url" folder={folder} label="Logo" defaultUrl={org?.logo_url ?? ""} shape="square" />
+      <ImageUpload name="logo_url" folder={folder} label="Logo" defaultUrl={org?.logo_url ?? ""} shape="square" crop="circle" hint="Na het kiezen plaats je de afbeelding zelf in de cirkel zoals ze op de kaart en de clubpagina komt." />
       <div className="grid gap-4 sm:grid-cols-3">
         <TextField label="Website" name="website_url" id={k("website_url")} optional defaultValue={org?.website_url ?? ""} />
         <TextField label="Instagram" name="instagram" id={k("instagram")} optional defaultValue={org?.instagram ?? ""} />

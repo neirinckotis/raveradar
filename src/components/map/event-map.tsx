@@ -14,6 +14,7 @@ import { PillSelect } from "@/components/feed/pill-select";
 import { ArrowRightIcon, ChevronRightIcon, ClockIcon, MapPinIcon, NavigationIcon, SearchIcon, TagIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { ClubMap, type ClubPin } from "./club-map";
+import { isRoundLogo } from "@/lib/logo";
 
 const TIMES = TIME_FILTERS.filter((t) => t.value !== "eigen");
 
@@ -296,8 +297,8 @@ function ClubCard({ club, open, onToggle }: { club: Club; open: boolean; onToggl
   return (
     <li data-club={club.key} className={cn("overflow-hidden rounded-lg border bg-surface transition-colors", open ? "border-lime" : "border-line hover:border-line-strong")}>
       <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-start gap-4 p-4 text-left">
-        <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-midnight text-lg font-bold text-lime">
-          {club.logoUrl ? <Image src={club.logoUrl} alt="" fill sizes="56px" className="object-contain p-1.5" /> : club.initials}
+        <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-lime bg-midnight text-lg font-bold text-lime">
+          {club.logoUrl ? <Image src={club.logoUrl} alt="" fill sizes="56px" className={isRoundLogo(club.logoUrl) ? "object-cover" : "object-contain p-2"} /> : club.initials}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-xl font-bold tracking-tight">{club.venue}</span>

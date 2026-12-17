@@ -47,7 +47,7 @@ function ArtistFields({ a, genres, folder }: { a?: Artist; genres: GenreOption[]
         <TextField label="Stad" name="city" id={k("city")} optional defaultValue={a?.city ?? ""} maxLength={60} />
       </div>
       <TextArea label="Bio" name="bio" id={k("bio")} optional defaultValue={a?.bio ?? ""} maxLength={5000} />
-      <ImageUpload name="photo_url" folder={folder} label="Foto" defaultUrl={a?.photo_url ?? ""} shape="square" />
+      <ImageUpload name="photo_url" folder={folder} label="Foto" defaultUrl={a?.photo_url ?? ""} shape="square" crop="circle" hint="Na het kiezen plaats je de foto zelf in de cirkel, zoals ze op de DJ-pagina komt." />
       <CheckboxChips
         legend="Genres"
         name="genres"

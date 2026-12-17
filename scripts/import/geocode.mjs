@@ -19,6 +19,7 @@ async function db(path, init = {}) {
 // Clubs whose imported location has no street: their public address, so the geocoder lands on the right building.
 const KNOWN_ADDRESSES = {
   "fuse|brussel": { street: "Blaesstraat 208", postal_code: "1000" },
+  "kompass klub|gent": { street: "Nieuwevaart 51", postal_code: "9000" },
   "club vaag|antwerpen": { street: "Rijnkaai 4", postal_code: "2000" },
   "central station antwerp|antwerpen": { street: "Koningin Astridplein 27", postal_code: "2018" },
   "ampere|antwerpen": { street: "Simonsstraat 21", postal_code: "2018" },

@@ -92,30 +92,40 @@
   }
 }
 
-/* ---- Club map (MapLibre + OpenFreeMap) ---- */
-.rr-map {
+/* ---- Club map (Leaflet + OpenStreetMap) ---- */
+.rr-map.leaflet-container {
+  background: #15151c;
   font-family: var(--font-sans);
 }
-.rr-map .maplibregl-ctrl-group {
-  background: var(--color-midnight);
-  border: 1px solid var(--color-line-strong);
-  box-shadow: none;
+/* Dark version of the standard OSM tiles, toned down so the pins stand out. */
+.rr-map .rr-tiles {
+  filter: invert(1) hue-rotate(180deg) brightness(0.78) contrast(0.85) saturate(0.25);
 }
-.rr-map .maplibregl-ctrl-group button + button {
-  border-top-color: var(--color-line-strong);
-}
-.rr-map .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
-  filter: invert(1);
-}
-.rr-map .maplibregl-ctrl-attrib {
+.rr-map.leaflet-container .leaflet-control-attribution {
   background: rgb(11 11 15 / 0.75);
   color: var(--color-silver);
 }
-.rr-map .maplibregl-ctrl-attrib a {
+.rr-map.leaflet-container .leaflet-control-attribution a {
   color: var(--color-white);
 }
-.rr-map .maplibregl-ctrl-attrib-button {
-  filter: invert(1);
+.rr-map .leaflet-bar {
+  border: 1px solid var(--color-line-strong);
+}
+.rr-map .leaflet-bar a {
+  background: var(--color-midnight);
+  color: var(--color-white);
+  border-color: var(--color-line-strong);
+}
+.rr-map .leaflet-bar a:hover {
+  background: var(--color-surface-raised);
+}
+.leaflet-marker-icon .rr-club-pin {
+  position: absolute;
+  transform: translate(-50%, -22px);
+}
+.leaflet-marker-icon .rr-me {
+  position: absolute;
+  transform: translate(-50%, -50%);
 }
 .rr-club-pin {
   display: flex;
@@ -149,6 +159,10 @@
   object-fit: contain;
   padding: 5px;
 }
+.rr-club-pin__disc img.is-round {
+  object-fit: cover;
+  padding: 0;
+}
 .rr-club-pin__chip {
   white-space: nowrap;
   border-radius: 9999px;
@@ -174,8 +188,6 @@
 .rr-club-pin:hover .rr-club-pin__disc,
 .rr-club-pin[data-selected="true"] .rr-club-pin__disc {
   transform: scale(1.15);
-  background: var(--color-lime);
-  color: var(--color-midnight);
   box-shadow: 0 0 0 6px rgb(183 255 53 / 0.35), 0 8px 18px rgb(0 0 0 / 0.6);
 }
 @keyframes rr-pulse {

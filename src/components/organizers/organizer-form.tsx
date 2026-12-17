@@ -44,7 +44,7 @@ export function OrganizerForm({
         maxLength={5000}
         hint="Wie zijn jullie, welke events organiseren jullie, waar?"
       />
-      {logoFolder && <ImageUpload name="logo_url" folder={logoFolder} label="Logo" defaultUrl={initial.logo_url} shape="square" />}
+      {logoFolder && <ImageUpload name="logo_url" folder={logoFolder} label="Logo" defaultUrl={initial.logo_url} shape="square" crop="circle" hint="Na het kiezen plaats je de afbeelding zelf in de cirkel zoals ze op de kaart en de clubpagina komt." />}
       <TextField label="Website" name="website_url" optional defaultValue={initial.website_url} placeholder="https://" />
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField label="Instagram" name="instagram" optional defaultValue={initial.instagram} placeholder="link of @naam" />
