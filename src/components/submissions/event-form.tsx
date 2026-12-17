@@ -1,0 +1,164 @@
+"use client";
+
+import { useActionState } from "react";
+import type { EventFormValues, FieldErrors } from "@/lib/submissions/payload";
+import { EVENT_TYPES, PROVINCES } from "@/lib/taxonomy";
+import { CheckboxChips, FormSection, SelectField, TextArea, TextField } from "@/components/forms/fields";
+import { ImageUpload } from "@/components/forms/image-upload";
+import { FormMessage, SubmitButton } from "@/components/auth/ui";
+
+export type EventFormState = { errors?: FieldErrors; values?: EventFormValues; attempt?: number };
+
+type Props = {
+  action: (state: EventFormState, form: FormData) => Promise<EventFormState>;
+  initial: EventFormValues;
+  genres: { slug: string; name: string }[];
+  /** Organizers to pick from. */
+  organizers: { id: string; name: string }[];
+  /** Admins may also type any other organizer name; organizers can only pick their own. */
+  allowOtherOrganizer?: boolean;
+  uploadFolder: string;
+  submitLabel: string;
+  /** Extra hidden fields (e.g. the event being changed). */
+  hidden?: Record<string, string>;
+  /** Shown above the submit button. */
+  footnote?: string;
+};
+
+export function EventForm({ action, initial, genres, organizers, allowOtherOrganizer = false, uploadFolder, submitLabel, hidden, footnote }: Props) {
+  const [state, formAction, pending] = useActionState(action, {});
+  const v = state.values ?? initial;
+  const e = state.errors ?? {};
+
+  return (
+    // key: re-mount after a failed attempt so the fields show what was sent (React resets forms after an action).
+    <form key={state.attempt ?? 0} action={formAction} className="flex flex-col gap-6" noValidate>
+      {hidden && Object.entries(hidden).map(([k, val]) => <input key={k} type="hidden" name={k} value={val} />)}
+      {e.form && <FormMessage>{e.form}</FormMessage>}
+
+      <FormSection title="Het event">
+        <TextField label="Naam van het event" name="name" defaultValue={v.name} error={e.name} maxLength={140} required />
+        <SelectField
+          label="Soort event"
+          name="type"
+          defaultValue={v.type}
+          error={e.type}
+          options={EVENT_TYPES.map((t) => ({ value: t, label: t }))}
+        />
+        <TextArea
+          label="Beschrijving"
+          name="description"
+          optional
+          defaultValue={v.description}
+          maxLength={10000}
+          hint="Wat mogen bezoekers verwachten? Sfeer, area's, praktische info."
+        />
+        <CheckboxChips
+          legend="Muziekgenres"
+          name="genres"
+          options={genres.map((g) => ({ value: g.slug, label: g.name }))}
+          defaultValue={v.genres}
+          hint="Kies er één of meer."
+        />
+        <TextArea
+          label="Line-up"
+          name="lineup"
+          optional
+          defaultValue={v.lineup}
+          className="[&_textarea]:min-h-28"
+          hint="Eén DJ per lijn, in speelvolgorde. Nieuwe namen komen na goedkeuring bij de DJ's."
+        />
+        <ImageUpload name="cover_url" folder={uploadFolder} label="Coverfoto" defaultUrl={v.cover_url} error={e.cover_url} />
+      </FormSection>
+
+      <FormSection title="Wanneer">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField label="Datum" name="date" type="date" defaultValue={v.date} error={e.date} required />
+          <TextField label="Startuur" name="start" type="time" defaultValue={v.start} error={e.start} required />
+          <TextField
+            label="Einduur"
+            name="end"
+            type="time"
+            optional
+            defaultValue={v.end}
+            error={e.end}
+            hint="Eindigt het na middernacht? Dan rekenen we automatisch met de volgende dag."
+          />
+          <TextField
+            label="Einddatum"
+            name="end_date"
+            type="date"
+            optional
+            defaultValue={v.end_date}
+            error={e.end_date}
+            hint="Enkel nodig voor events van meerdere dagen."
+          />
+        </div>
+      </FormSection>
+
+      <FormSection title="Waar">
+        <TextField label="Locatie" name="venue" defaultValue={v.venue} error={e.venue} placeholder="bv. Club Vaag" maxLength={120} />
+        <TextField label="Straat en huisnummer" name="street" optional defaultValue={v.street} error={e.street} maxLength={120} />
+        <div className="grid gap-5 sm:grid-cols-[10rem_1fr]">
+          <TextField label="Postcode" name="postal_code" optional inputMode="numeric" defaultValue={v.postal_code} error={e.postal_code} maxLength={4} />
+          <TextField label="Stad of gemeente" name="city" defaultValue={v.city} error={e.city} maxLength={60} />
+        </div>
+        <SelectField
+          label="Provincie"
+          name="province"
+          defaultValue={v.province}
+          error={e.province}
+          placeholder="Kies een provincie"
+          options={PROVINCES.map((p) => ({ value: p, label: p }))}
+        />
+      </FormSection>
+
+      <FormSection title="Organisator en tickets">
+        {!allowOtherOrganizer ? (
+          <SelectField
+            label="Organisator"
+            name="organizer_id"
+            defaultValue={v.organizer_id || organizers[0]?.id}
+            error={e.organizer_name}
+            options={organizers.map((o) => ({ value: o.id, label: o.name }))}
+          />
+        ) : organizers.length > 0 ? (
+          <>
+            <SelectField
+              label="Organisator"
+              name="organizer_id"
+              defaultValue={v.organizer_id}
+              placeholder="Andere organisator (vul hieronder in)"
+              options={organizers.map((o) => ({ value: o.id, label: o.name }))}
+            />
+            <TextField
+              label="Andere organisator"
+              name="organizer_name"
+              defaultValue={v.organizer_name}
+              error={e.organizer_name}
+              maxLength={120}
+              hint="Enkel invullen als je hierboven niets kiest."
+            />
+          </>
+        ) : (
+          <TextField label="Organisator" name="organizer_name" defaultValue={v.organizer_name} error={e.organizer_name} maxLength={120} />
+        )}
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField label="Ticketprijs vanaf (€)" name="price_from" optional inputMode="decimal" defaultValue={v.price_from} error={e.price_from} placeholder="bv. 15" />
+          <TextField label="Minimumleeftijd" name="min_age" optional inputMode="numeric" defaultValue={v.min_age} error={e.min_age} placeholder="bv. 18" />
+        </div>
+        <TextField label="Ticketlink" name="ticket_url" optional type="url" defaultValue={v.ticket_url} error={e.ticket_url} placeholder="https://" />
+        <TextField label="Website" name="website_url" optional type="url" defaultValue={v.website_url} error={e.website_url} placeholder="https://" />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField label="Instagram" name="instagram" optional defaultValue={v.instagram} error={e.instagram} placeholder="link of @naam" />
+          <TextField label="Facebook" name="facebook" optional defaultValue={v.facebook} error={e.facebook} placeholder="link naar event of pagina" />
+        </div>
+      </FormSection>
+
+      {footnote && <p className="text-sm text-silver">{footnote}</p>}
+      <SubmitButton pending={pending} className="sm:w-auto sm:self-start">
+        {submitLabel}
+      </SubmitButton>
+    </form>
+  );
+}

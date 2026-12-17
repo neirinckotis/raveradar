@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { EventSummary, Organizer } from "@/lib/events/types";
 import { filterEvents, SORT_OPTIONS, TIME_FILTERS, toDayValue, type SortOption, type TimeFilter } from "@/lib/events/filters";
 import { CITIES, findCity } from "@/lib/locations";
-import { EVENT_TYPES, GENRES, PROVINCES, slugify } from "@/lib/taxonomy";
+import { EVENT_TYPES, PROVINCES, slugify } from "@/lib/taxonomy";
 import { useQueryState } from "@/lib/hooks/use-query-state";
 import { ColumnToggle, EventGrid } from "@/components/events/event-grid";
 import { DemoNotice } from "@/components/sections/demo-notice";
@@ -29,7 +29,7 @@ const find = <T extends string>(list: readonly T[], slug: string) => list.find((
  * (presets or own range), city, province, genre, event type and organizer,
  * sorted by date or popularity. All state lives in the URL.
  */
-export function DiscoverSearch({ events, organizers }: { events: EventSummary[]; organizers: Organizer[] }) {
+export function DiscoverSearch({ events, organizers, genres }: { events: EventSummary[]; organizers: Organizer[]; genres: string[] }) {
   const { params, update, clear } = useQueryState();
 
   const urlQ = params.get("q") ?? "";
@@ -46,7 +46,7 @@ export function DiscoverSearch({ events, organizers }: { events: EventSummary[];
 
   const city = findCity(citySlug);
   const province = find(PROVINCES, provinceSlug);
-  const genre = find(GENRES, genreSlug);
+  const genre = find(genres, genreSlug);
   const type = find(EVENT_TYPES, typeSlug);
   const organizer = organizers.find((o) => o.slug === organizerSlug);
 
@@ -189,7 +189,7 @@ export function DiscoverSearch({ events, organizers }: { events: EventSummary[];
           onChange={(v) => update({ genre: v || null })}
         >
           <option value="">Alle genres</option>
-          {GENRES.map((g) => (
+          {genres.map((g) => (
             <option key={g} value={slugify(g)}>
               {g}
             </option>

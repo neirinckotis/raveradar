@@ -39,3 +39,10 @@ export function formatBadge(iso: string) {
   const d = new Date(iso);
   return { day: dayNumFmt.format(d), month: monthFmt.format(d).replace(".", "") };
 }
+
+const dateTimeFmt = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TIME_ZONE });
+
+/** "16 jan. 2027, 23:00" in Belgian time. */
+export function formatDateTime(iso: string) {
+  return dateTimeFmt.format(new Date(iso));
+}

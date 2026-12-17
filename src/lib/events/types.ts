@@ -48,6 +48,8 @@ export type EventSummary = {
   coverUrl?: string;
   /** Views in the last 7 days; used for "populair" sorting. */
   popularity: number;
+  /** Picked by an admin to be highlighted. */
+  featured?: boolean;
   /** Demo content must always be labelled as such in the UI. */
   isDemo: boolean;
 };

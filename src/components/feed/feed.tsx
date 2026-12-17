@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import type { EventSummary } from "@/lib/events/types";
 import { filterEvents, TIME_FILTERS, type TimeFilter } from "@/lib/events/filters";
 import { CITIES, findCity } from "@/lib/locations";
-import { GENRES, PROVINCES, slugify } from "@/lib/taxonomy";
+import { PROVINCES, slugify } from "@/lib/taxonomy";
 import { useFavoriteIds } from "@/lib/favorites";
 import { useFollowedIds } from "@/lib/following";
 import { ColumnToggle, EventGrid } from "@/components/events/event-grid";
@@ -24,7 +24,7 @@ import { PillSelect } from "./pill-select";
 
 const FEED_TIMES = TIME_FILTERS.filter((t) => t.value !== "eigen");
 
-export function Feed({ events }: { events: EventSummary[] }) {
+export function Feed({ events, genres }: { events: EventSummary[]; genres: string[] }) {
   const { params, update, clear } = useQueryState();
   const favoriteIds = useFavoriteIds();
   const followedIds = useFollowedIds();
@@ -52,7 +52,7 @@ export function Feed({ events }: { events: EventSummary[] }) {
     [events, q, city, citySlug, genre, time, savedOnly, favoriteIds, followedOnly, followedIds],
   );
 
-  const genreLabel = GENRES.find((g) => slugify(g) === genre);
+  const genreLabel = genres.find((g) => slugify(g) === genre);
   const timeLabel = TIME_FILTERS.find((t) => t.value === time)?.label ?? "Aankomend";
   // Carry the current choices over to the full search page.
   const moreFilters = new URLSearchParams();
@@ -122,7 +122,7 @@ export function Feed({ events }: { events: EventSummary[] }) {
             onChange={(v) => update({ genre: v || null })}
           >
             <option value="">Alle genres</option>
-            {GENRES.map((g) => (
+            {genres.map((g) => (
               <option key={g} value={slugify(g)}>
                 {g}
               </option>
@@ -202,6 +202,7 @@ export function Feed({ events }: { events: EventSummary[] }) {
       </p>
 
       {events.some((e) => e.isDemo) && <DemoNotice />}
+
 
       {results.length > 0 ? (
         <EventGrid events={results} />
