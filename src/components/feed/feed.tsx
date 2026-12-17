@@ -74,8 +74,7 @@ export function Feed({ events }: { events: EventSummary[] }) {
     <div className="px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
       {/* City header */}
       <header className="flex flex-col items-center text-center">
-        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-lime">Alle raves op datum</p>
-        <h1 className="mt-2 text-5xl font-bold tracking-tight sm:text-6xl">{city ? city.name : "Heel België"}</h1>
+        <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">Alle raves in {city ? city.name : "België"}</h1>
         <PillSelect
           label="Kies een stad"
           display={city ? "Andere stad" : "Kies je stad"}
@@ -96,7 +95,7 @@ export function Feed({ events }: { events: EventSummary[] }) {
 
       {/* Filters and search: one row (search drops below the pills on phones) */}
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <div className="-mx-4 flex shrink-0 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] max-sm:justify-center sm:mx-0 sm:justify-center sm:px-0">
+        <div className="flex shrink-0 flex-wrap justify-center gap-2">
           <PillSelect
             label="Wanneer"
             display={timeLabel}
