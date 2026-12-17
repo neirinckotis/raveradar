@@ -61,7 +61,9 @@ let found = 0;
 for (const l of rows) {
   // Imported streets sometimes carry the city on a second line.
   const known = KNOWN_ADDRESSES[`${norm(l.name)}|${norm(l.city)}`];
-  const street = (l.street ?? "").split("\n")[0].trim() || known?.street || "";
+  const stored = (l.street ?? "").split("\n")[0].trim();
+  // A known address with a house number beats a stored street without one.
+  const street = (/\d/.test(stored) ? stored : known?.street) || stored || "";
   const postal = l.postal_code || known?.postal_code || "";
   const place = [postal, l.city].filter(Boolean).join(" ");
   const tries = [street && `${street}, ${place}`, `${l.name}, ${place}`, `${l.name}, ${l.city}`].filter(Boolean);
@@ -83,7 +85,7 @@ for (const l of rows) {
     lat: hit.lat,
     lng: hit.lng,
     // Fill in (or tidy) the address too, from what OpenStreetMap says is at that spot.
-    ...(hit.street ? { street: hit.street } : street && street !== l.street ? { street } : {}),
+    ...(hit.street && /\d/.test(hit.street) ? { street: hit.street } : street && street !== l.street ? { street } : {}),
     ...(/^\d{4}$/.test(hit.postcode ?? "") ? { postal_code: hit.postcode } : !l.postal_code && /^\d{4}$/.test(postal) ? { postal_code: postal } : {}),
   }) });
   found++;
