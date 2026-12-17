@@ -54,3 +54,14 @@ The secret / service_role key is not used by the app and must never be committed
 Auth > URL Configuration must list the site and preview URLs as redirect URLs, otherwise links in
 confirmation and password e-mails fail. Supabase's built-in e-mail sender only delivers to project
 team members and is heavily rate limited: set up custom SMTP before opening registration to the public.
+
+## Automatic import (`20261217040000_import.sql`)
+- `import_sources`: agenda pages of organizers / clubs (admin page `/admin/bronnen`).
+- Every night the GitHub Action `.github/workflows/import-events.yml` runs `scripts/import/run.mjs`. It reads each
+  active source (schema.org JSON-LD, detail pages, microdata, dates in the text, WordPress agenda, .ics), respects
+  robots.txt and waits between requests, then calls `import_submit_events` (service role only).
+- Imported events become `event_submissions` with `source = 'import'`, `submitted_by = null`, `external_id`
+  (unique, so nothing is imported twice). Events that already exist on the same night are stored as rejected
+  ("Automatisch overgeslagen") so they are not checked again.
+- `admin_approve_imports()` approves every open import without a possible duplicate in one go.
+- Needs the GitHub secret `SUPABASE_SECRET_KEY` (Supabase > Project Settings > API Keys > secret key).

@@ -5,7 +5,7 @@ import { ActionForm, Submit } from "@/components/admin/action-form";
 import { StatusTag } from "@/components/ui/status-tag";
 import { getAdmin } from "@/lib/auth/server";
 import { getGenres } from "@/lib/genres/queries";
-import { reviewSubmission } from "@/lib/actions/admin";
+import { approveAllImports, reviewSubmission } from "@/lib/actions/admin";
 import type { EventPayload } from "@/lib/submissions/payload";
 import { formatDateTime, formatPrice, formatTimeRange } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -14,7 +14,10 @@ export const metadata: Metadata = { title: "Inzendingen" };
 
 export default function SubmissionsPage({ searchParams }: PageProps<"/admin/inzendingen">) {
   return (
-    <AdminPage title="Inzendingen" intro="Events die bezoekers en organisatoren instuurden. Pas na goedkeuring staan ze online.">
+    <AdminPage
+      title="Inzendingen"
+      intro="Events die organisatoren instuurden of die automatisch van hun websites gehaald werden. Pas na goedkeuring staan ze online."
+    >
       <Submissions searchParams={searchParams} />
     </AdminPage>
   );
@@ -26,6 +29,8 @@ type Row = {
   created_at: string;
   review_note: string | null;
   source: string;
+  source_url: string | null;
+  import_source: { name: string } | null;
   payload: EventPayload;
   target_event_id: string | null;
   submitter: { display_name: string | null } | null;
@@ -51,7 +56,8 @@ async function Submissions({ searchParams }: { searchParams: PageProps<"/admin/i
   const { data, error } = await admin.supabase
     .from("event_submissions")
     .select(
-      `id, status, created_at, review_note, source, payload, target_event_id,
+      `id, status, created_at, review_note, source, source_url, payload, target_event_id,
+       import_source:import_sources ( name ),
        submitter:profiles!event_submissions_submitted_by_fkey ( display_name ),
        organizer:organizers ( name, status ),
        target:events!event_submissions_target_event_id_fkey ( slug, name ),
@@ -98,6 +104,15 @@ async function Submissions({ searchParams }: { searchParams: PageProps<"/admin/i
         ))}
       </div>
 
+      {status === "pending" && rows.some((r) => r.source === "import") && (
+        <ActionForm action={approveAllImports} className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface p-4 text-sm">
+          <span className="flex-1 basis-64 text-silver">
+            Keur in één keer alle geïmporteerde events goed waarvoor geen mogelijke dubbel gevonden werd. De rest blijft hier staan.
+          </span>
+          <Submit variant="outline">Alle imports zonder dubbel goedkeuren</Submit>
+        </ActionForm>
+      )}
+
       {rows.length === 0 ? (
         <Empty>{status === "pending" ? "Niets te keuren. Alles is bij!" : "Geen inzendingen."}</Empty>
       ) : (
@@ -124,7 +139,25 @@ async function Submissions({ searchParams }: { searchParams: PageProps<"/admin/i
                         </span>
                       )}
                       <span className="text-xs text-silver">
-                        Ingediend {formatDateTime(r.created_at)} door {r.submitter?.display_name ?? "onbekend"}
+                        {r.source === "import" ? (
+                          <>
+                            Automatisch geïmporteerd {formatDateTime(r.created_at)} van {r.import_source?.name ?? "een website"}
+                            {r.source_url && (
+                              <>
+                                {" "}
+                                (
+                                <a href={r.source_url} target="_blank" rel="noopener noreferrer nofollow" className="underline">
+                                  bekijk de bron
+                                </a>
+                                )
+                              </>
+                            )}
+                          </>
+                        ) : (
+                          <>
+                            Ingediend {formatDateTime(r.created_at)} door {r.submitter?.display_name ?? "onbekend"}
+                          </>
+                        )}
                       </span>
                     </div>
                     <h2 className="mt-2 text-2xl font-bold tracking-tight">{p.name}</h2>

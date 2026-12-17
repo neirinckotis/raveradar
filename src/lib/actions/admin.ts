@@ -217,3 +217,59 @@ export async function deleteGenre(f: FormData) {
   await supabase.from("genres").delete().eq("id", Number(id(f)));
   publicDataChanged("genres", "artists");
 }
+
+// ---------- import sources ----------
+const PROVINCE_FOR_CITY: Record<string, string> = { Antwerpen: "Antwerpen", Gent: "Oost-Vlaanderen", Brussel: "Brussel" };
+
+export async function saveImportSource(state: ActionResult, f: FormData): Promise<ActionResult> {
+  const attempt = (state.attempt ?? 0) + 1;
+  const supabase = await admin();
+  const name = text(f, "name", 120);
+  const url = text(f, "url", 500);
+  const city = text(f, "city", 60);
+  if (!name) return { error: "Geef een naam.", attempt };
+  try {
+    const u = new URL(url);
+    if (!/^https?:$/.test(u.protocol)) throw new Error();
+  } catch {
+    return { error: "Geef het volledige adres van de agendapagina, beginnend met https://", attempt };
+  }
+  const genres = f.getAll("genres").map(String).filter(Boolean);
+  const row = {
+    name,
+    url,
+    organizer_name: text(f, "organizer_name", 120) || null,
+    venue: text(f, "venue", 120) || null,
+    city: city || null,
+    province: PROVINCE_FOR_CITY[city] ?? null,
+    genres,
+  };
+  const sourceId = id(f);
+  const { error } = sourceId
+    ? await supabase.from("import_sources").update(row).eq("id", sourceId)
+    : await supabase.from("import_sources").insert(row);
+  if (error) return { error: error.code === "23505" ? "Deze naam of dit adres staat al in de lijst." : dbError(error), attempt };
+  refresh();
+  return { ok: sourceId ? "Opgeslagen." : "Toegevoegd. Vannacht wordt deze bron voor het eerst gelezen.", attempt };
+}
+
+export async function toggleImportSource(f: FormData) {
+  const supabase = await admin();
+  await supabase.from("import_sources").update({ active: f.get("active") === "true" }).eq("id", id(f));
+  refresh();
+}
+
+export async function deleteImportSource(f: FormData) {
+  const supabase = await admin();
+  await supabase.from("import_sources").delete().eq("id", id(f));
+  refresh();
+}
+
+export async function approveAllImports(): Promise<ActionResult> {
+  const supabase = await admin();
+  const { data, error } = await supabase.rpc("admin_approve_imports");
+  if (error) return { error: dbError(error) };
+  publicDataChanged("artists", "organizers");
+  const n = Number(data ?? 0);
+  return { ok: n ? `${n} events goedgekeurd en online gezet.` : "Er was niets zonder mogelijke dubbel om goed te keuren." };
+}
