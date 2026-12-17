@@ -9,7 +9,7 @@ const PAGE = 400; // the API's maximum
 const MAX_PAGES = 25;
 const CLUBBING = 57; // category "Clubbing"
 const DANCE_TEXT = /\b(techno|house|drum ?(&|and|n) ?bass|dnb|jungle|trance|hardstyle|hardcore|gabber|rave|dj'?s?|dj[- ]?set|b2b|clubnacht|club ?night|soirée électro|electronic|électronique|elektronisch|disco|afro ?house|amapiano|garage)\b/i;
-const NOT_A_RAVE = /\b(afterwork|30\+|dinner|diner|gala|cours|les(sen)?|lesson|workshop|atelier|initiation|kids|enfants|kinder|senior|salsa|bachata|tango|kizomba|swing|bal folk|line ?dance|thé dansant|tea ?dance|yoga|karaoke|quiz|blind test)\b/i;
+const NOT_A_RAVE = /\b(afterwork|30\+|dinner|diner|gala|nieuwjaars\w*|receptie|r[ée]ception|ap[ée]ro|singles|munch|twerk|cours|les(sen)?|lesson|workshop|atelier|initiation|kids|enfants|kinder|senior|salsa|bachata|tango|kizomba|swing|bal folk|line ?dance|thé dansant|tea ?dance|yoga|karaoke|quiz|blind test)\b/i;
 
 export const isAgendaBrussels = (source) => /agenda\.brussels/i.test(source.url ?? "");
 
