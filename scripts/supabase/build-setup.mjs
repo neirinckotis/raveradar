@@ -34,4 +34,4 @@ const setup = [
   seed,
 ].join("\n");
 writeFileSync(join(root, "supabase/setup.sql"), setup);
-console.log(`seed.sql + setup.sql written (${migrations.length} migration(s), ${DEMO_EVENTS.length} demo events)`);
+console.log(`seed.sql + setup.sql written (${migrations.length} migration(s))`);
