@@ -12,7 +12,7 @@ const groupOf = new Map<string, string>(GENRE_GROUPS.flatMap((grp) => grp.genres
 const builtIn = (): GenreOption[] =>
   GENRE_GROUPS.flatMap((grp) => grp.genres.map((name) => ({ slug: slugify(name), name, group: grp.name as string })));
 
-/** Genres in display order. Managed by admins in the database (built-in list without one). */
+/** Genres in display order, each with its category. Managed by admins in Beheer > Genres. */
 export async function getGenres(): Promise<GenreOption[]> {
   "use cache";
   cacheLife("minutes");
@@ -27,5 +27,26 @@ export async function getGenres(): Promise<GenreOption[]> {
     error = old.error;
   }
   if (error || !data) return failOrFallback(error!, builtIn, "getGenres");
-  return data.length ? data.map((g) => ({ slug: g.slug, name: g.name, group: g.group_name ?? null })) : builtIn();
+  if (!data.length) return builtIn();
+  const order = new Map((await getGenreGroups()).map((g, i) => [g.name, i]));
+  return data.map((g) => ({
+    slug: g.slug,
+    name: g.name,
+    group: g.group_name ?? null,
+    groupOrder: g.group_name ? order.get(g.group_name) : undefined,
+  }));
+}
+
+export type GenreGroupRow = { id: number | null; name: string; sort_order: number };
+
+/** The genre categories in order (built-in list when the table does not exist yet). */
+export async function getGenreGroups(): Promise<GenreGroupRow[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("genres");
+  const builtInGroups = () => GENRE_GROUPS.map((g, i) => ({ id: null, name: g.name as string, sort_order: i }));
+  if (!hasDatabase) return builtInGroups();
+  const { data, error } = await createPublicClient().from("genre_groups").select("id, name, sort_order").order("sort_order").order("name");
+  if (error) return builtInGroups(); // table not created yet
+  return data.length ? data : builtInGroups();
 }
