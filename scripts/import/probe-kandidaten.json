@@ -1,116 +1,13 @@
 [
  {
   "name": "Fuse",
-  "url": "https://www.fuse.be/",
-  "city": "Brussel",
-  "province": "Brussel",
-  "venue": "Fuse"
- },
- {
-  "name": "Madame Moustache",
-  "url": "https://www.madamemoustache.be/agenda",
-  "city": "Brussel",
-  "province": "Brussel",
-  "venue": "Madame Moustache"
- },
- {
-  "name": "Recyclart",
-  "url": "https://www.recyclart.be/",
-  "city": "Brussel",
-  "province": "Brussel",
-  "venue": "Recyclart"
- },
- {
-  "name": "Kiosk Radio",
-  "url": "https://kioskradio.com/events",
+  "url": "https://www.fuse.be/events",
+  "venue": "Fuse",
   "city": "Brussel",
   "province": "Brussel"
- },
- {
-  "name": "Bonnefooi",
-  "url": "https://bonnefooi.be/",
-  "city": "Brussel",
-  "province": "Brussel",
-  "venue": "Bonnefooi"
- },
- {
-  "name": "Kompass Klub",
-  "url": "https://kompassklub.com/event-list/",
-  "city": "Gent",
-  "province": "Oost-Vlaanderen",
-  "venue": "Kompass Klub"
- },
- {
-  "name": "Club Wintercircus",
-  "url": "https://www.wintercircus.be/nl/agenda",
-  "city": "Gent",
-  "province": "Oost-Vlaanderen",
-  "venue": "Wintercircus"
- },
- {
-  "name": "Viernulvier",
-  "url": "https://www.viernulvier.gent/",
-  "city": "Gent",
-  "province": "Oost-Vlaanderen"
- },
- {
-  "name": "Chinastraat",
-  "url": "https://chinastraat.be/agenda",
-  "city": "Gent",
-  "province": "Oost-Vlaanderen",
-  "venue": "Chinastraat"
- },
- {
-  "name": "Ampere b",
-  "url": "https://www.ampere-antwerp.be/",
-  "city": "Antwerpen",
-  "province": "Antwerpen",
-  "venue": "Ampere"
- },
- {
-  "name": "Club Vaag",
-  "url": "https://www.clubvaag.be/",
-  "city": "Antwerpen",
-  "province": "Antwerpen",
-  "venue": "Club Vaag"
- },
- {
-  "name": "De Studio",
-  "url": "https://www.destudio.com/nl/programma/grid/all",
-  "city": "Antwerpen",
-  "province": "Antwerpen",
-  "venue": "De Studio"
- },
- {
-  "name": "Trix",
-  "url": "https://www.trix.be/",
-  "city": "Antwerpen",
-  "province": "Antwerpen",
-  "venue": "Trix"
- },
- {
-  "name": "Carre",
-  "url": "https://carre.be/agenda/",
-  "city": "Willebroek",
-  "province": "Antwerpen",
-  "venue": "Carré"
- },
- {
-  "name": "Kokorico",
-  "url": "https://kokorico.be/calender/",
-  "city": "Lievegem",
-  "province": "Oost-Vlaanderen",
-  "venue": "Kokorico"
  },
  {
   "name": "C12",
-  "url": "https://www.c12.be/",
-  "venue": "C12",
-  "city": "Brussel",
-  "province": "Brussel"
- },
- {
-  "name": "C12 space",
   "url": "https://c12.space/",
   "venue": "C12",
   "city": "Brussel",
@@ -118,93 +15,58 @@
  },
  {
   "name": "Mirano",
-  "url": "https://www.mirano.be/",
-  "venue": "Mirano",
-  "city": "Brussel",
-  "province": "Brussel"
- },
- {
-  "name": "Mirano club",
   "url": "https://mirano.club/",
   "venue": "Mirano",
   "city": "Brussel",
   "province": "Brussel"
  },
  {
-  "name": "Charlatan",
-  "url": "https://www.charlatan.be/agenda",
-  "venue": "Charlatan",
+  "name": "Madame Moustache",
+  "url": "https://www.madamemoustache.be/agenda",
+  "venue": "Madame Moustache",
+  "city": "Brussel",
+  "province": "Brussel"
+ },
+ {
+  "name": "Recyclart",
+  "url": "https://www.recyclart.be/",
+  "venue": "Recyclart",
+  "city": "Brussel",
+  "province": "Brussel"
+ },
+ {
+  "name": "Kompass Klub",
+  "url": "https://kompassklub.com/event-list/",
+  "venue": "Kompass Klub",
   "city": "Gent",
   "province": "Oost-Vlaanderen"
  },
  {
-  "name": "Decadance",
-  "url": "https://www.decadance.be/agenda",
-  "venue": "Decadance",
-  "city": "Gent",
-  "province": "Oost-Vlaanderen"
- },
- {
-  "name": "TRAUM",
-  "url": "https://traum-antwerp.be/",
-  "venue": "TRAUM",
-  "city": "Antwerpen",
-  "province": "Antwerpen"
- },
- {
-  "name": "TRAUM2",
-  "url": "https://www.traumantwerp.com/",
-  "venue": "TRAUM2",
-  "city": "Antwerpen",
-  "province": "Antwerpen"
- },
- {
-  "name": "IKON",
-  "url": "https://ikonantwerp.com/",
-  "venue": "IKON",
-  "city": "Antwerpen",
-  "province": "Antwerpen"
- },
- {
-  "name": "IKON2",
-  "url": "https://www.ikon.be/",
-  "venue": "IKON2",
-  "city": "Antwerpen",
-  "province": "Antwerpen"
- },
- {
-  "name": "Cafe d'Anvers",
-  "url": "https://www.cafe-d-anvers.com/",
-  "venue": "Café d'Anvers",
+  "name": "Club Vaag",
+  "url": "https://www.clubvaag.be/",
+  "venue": "Club Vaag",
   "city": "Antwerpen",
   "province": "Antwerpen"
  },
  {
   "name": "Ampere",
-  "url": "https://ampere-antwerp.be/agenda",
+  "url": "https://ampere-antwerp.com/program/",
   "venue": "Ampere",
   "city": "Antwerpen",
   "province": "Antwerpen"
  },
  {
-  "name": "Kiosk events",
-  "url": "https://kioskradio.com/events",
-  "venue": "Kiosk",
-  "city": "Brussel",
-  "province": "Brussel"
+  "name": "IKON",
+  "url": "https://www.ikonantwerp.com/agenda/",
+  "venue": "IKON",
+  "city": "Antwerpen",
+  "province": "Antwerpen"
  },
  {
-  "name": "Fuse events",
-  "url": "https://www.fuse.be/events",
-  "venue": "Fuse",
-  "city": "Brussel",
-  "province": "Brussel"
- },
- {
-  "name": "Kompass event-list",
-  "url": "https://kompassklub.com/line-up/",
-  "venue": "Kompass",
-  "city": "Gent",
-  "province": "Oost-Vlaanderen"
+  "name": "Club Carré",
+  "url": "https://carre.be/agenda/",
+  "venue": "Carré",
+  "city": "Willebroek",
+  "province": "Antwerpen"
  }
 ]

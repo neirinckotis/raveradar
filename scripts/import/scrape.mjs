@@ -500,7 +500,15 @@ function inferYear(month, day, now = new Date()) {
 }
 
 /** Finds the event date (and start time) written in the text. Returns a local "YYYY-MM-DDTHH:MM" or null. */
-export function dateFromText(text) {
+export function dateFromText(fullText, title = "") {
+  // Look right around the event's own title, and not at "other upcoming events" further down.
+  let text = fullText;
+  const head = title.trim().slice(0, 30).toLowerCase();
+  const at = head.length >= 4 ? text.toLowerCase().indexOf(head) : -1;
+  if (at > 0) text = text.slice(Math.max(0, at - 80));
+  const stop = text.slice(60).search(/other upcoming|upcoming (events|shows)|more events|andere events|meer events|binnenkort|ook leuk|you may also like|autres événements|prochains événements|show all events/i);
+  if (stop > -1) text = text.slice(0, stop + 60);
+  text = text.slice(0, 1500);
   const found = [];
   const add = (idx, len, y, m, d) => {
     if (m < 1 || m > 12 || d < 1 || d > 31) return;
@@ -523,7 +531,7 @@ export function dateFromText(text) {
   if (distinct.size > 3) return null;
   const pick = future[0];
   const after = text.slice(pick.end, pick.end + 160);
-  const t = after.match(/\b([01]?\d|2[0-3])[:hu.]([0-5]\d)\b/) ?? after.match(/\b([01]?\d|2[0-3])\s?(?:u|h)\b/);
+  const t = after.match(/\b([01]?\d|2[0-3])[:hu.]([0-5]\d)\b/) ?? after.match(/\b(1[89]|2[0-3])\s?-\s?\d{1,2}\s?(?:u|h)\b/) ?? after.match(/\b([01]?\d|2[0-3])\s?(?:u|h)\b/);
   const time = t ? `${t[1].padStart(2, "0")}:${t[2] ?? "00"}` : "22:00";
   return `${pick.key}T${time}`;
 }
@@ -533,10 +541,12 @@ export function heuristicEvent(html) {
   const itemStart = html.match(/itemprop=["']startDate["'][^>]*(?:content|datetime)=["']([^"']+)["']/i)?.[1]
     ?? html.match(/(?:content|datetime)=["']([^"']+)["'][^>]*itemprop=["']startDate["']/i)?.[1];
   const times = [...new Set([...html.matchAll(/<time[^>]+datetime=["'](\d{4}-\d{2}-\d{2}(?:[T ][0-9:]{5,8}[^"']*)?)["']/gi)].map((m) => m[1]))];
-  const start = itemStart ?? meta(html, "event:start_time") ?? (times.length >= 1 && times.length <= 2 ? times[0] : null) ?? dateFromText(mainText(html));
-  if (!start) return null;
-  const name = meta(html, "og:title") ?? stripHtml(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? "");
+  const structured = itemStart ?? meta(html, "event:start_time") ?? (times.length >= 1 && times.length <= 2 ? times[0] : null);
+  const h1 = stripHtml(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? "");
+  const name = meta(html, "og:title") ?? h1;
   if (!name) return null;
+  const start = structured ?? dateFromText(mainText(html), h1 || name);
+  if (!start) return null;
   const end = html.match(/itemprop=["']endDate["'][^>]*(?:content|datetime)=["']([^"']+)["']/i)?.[1] ?? meta(html, "event:end_time") ?? (times.length === 2 ? times[1] : null);
   return {
     "@type": "Event",
@@ -545,7 +555,6 @@ export function heuristicEvent(html) {
     endDate: end,
     description: meta(html, "og:description") ?? meta(html, "description"),
     image: meta(html, "og:image"),
-    url: meta(html, "og:url"),
   };
 }
 
