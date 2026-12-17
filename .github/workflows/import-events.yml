@@ -8,6 +8,9 @@ on:
       only:
         description: "Enkel deze bron (deel van de naam, leeg = alle)"
         required: false
+      opnieuw:
+        description: "Deze locaties opnieuw op de kaart zetten (namen, komma-gescheiden)"
+        required: false
 
 permissions:
   contents: read
@@ -34,6 +37,7 @@ jobs:
         if: always()
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          GEOCODE_AGAIN: ${{ inputs.opnieuw }}
         run: node scripts/import/geocode.mjs
       - name: Clublogo's zoeken
         if: always()

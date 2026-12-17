@@ -38,7 +38,9 @@ async function search(q) {
   const res = await fetch(url, { headers: { "user-agent": UA, "accept-language": "nl" } });
   if (!res.ok) throw new Error(`nominatim ${res.status}`);
   const [hit] = await res.json();
-  return hit ? { lat: Number(hit.lat), lng: Number(hit.lon), name: hit.display_name } : null;
+  // A whole street (no house number in OpenStreetMap) is too vague to find the building: try the next query.
+  if (!hit || hit.category === "highway" || hit.category === "boundary" || hit.category === "place") return null;
+  return { lat: Number(hit.lat), lng: Number(hit.lon), name: hit.display_name };
 }
 
 if (!KEY) {
@@ -46,7 +48,13 @@ if (!KEY) {
   process.exit(0);
 }
 
+// GEOCODE_AGAIN="Kompass Klub,Fuse": look these up again even if they already have coordinates.
+const again = (process.env.GEOCODE_AGAIN ?? "").split(",").map((n) => n.trim()).filter(Boolean);
 const rows = await db("locations?select=id,name,street,postal_code,city&lat=is.null&limit=60");
+if (again.length) {
+  const more = await db(`locations?select=id,name,street,postal_code,city&name=in.(${again.map((n) => `"${n.replace(/"/g, "")}"`).join(",")})`);
+  for (const r of more) if (!rows.some((x) => x.id === r.id)) rows.push(r);
+}
 console.log(`${rows.length} locaties zonder coördinaten.`);
 let found = 0;
 for (const l of rows) {
@@ -55,7 +63,7 @@ for (const l of rows) {
   const street = (l.street ?? "").split("\n")[0].trim() || known?.street || "";
   const postal = l.postal_code || known?.postal_code || "";
   const place = [postal, l.city].filter(Boolean).join(" ");
-  const tries = [street && `${street}, ${place}`, `${l.name}, ${place}`].filter(Boolean);
+  const tries = [street && `${street}, ${place}`, `${l.name}, ${place}`, `${l.name}, ${l.city}`].filter(Boolean);
   let hit = null;
   for (const q of tries) {
     try {
