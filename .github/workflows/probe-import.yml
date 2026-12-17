@@ -13,10 +13,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: >
-          node scripts/import/dump-pages.mjs
-          https://www.fuse.be/events/fuse-presents-weval-dj-set-ross-from-friends
-          https://www.clubvaag.be/agenda/amai-1
-          https://kompassklub.com/line-up/adam-beyer-kevin-de-vries-at-kompass/
-          https://garageklub.be/line-up/verknipt-nye/
-          https://chinastraat.be/
+      - run: node scripts/import/run.mjs --probe scripts/import/probe-kandidaten.json

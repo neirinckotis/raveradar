@@ -79,6 +79,37 @@ async function backfillImages() {
   if (fixed) console.log(`Afbeeldingen overgezet: ${fixed}`);
 }
 
+/** Earlier imports (waiting or already on the site) without a line-up get the one found now. */
+let importedEvents = null;
+async function backfillLineups(source, found) {
+  const byUrl = new Map(found.filter((e) => e.payload.lineup?.length).map((e) => [e.source_url, e]));
+  const byId = new Map(found.filter((e) => e.payload.lineup?.length).map((e) => [e.external_id, e]));
+  if (!byId.size) return 0;
+  let n = 0;
+  const subs = await db(`event_submissions?select=id,external_id,payload&status=eq.pending&import_source_id=eq.${source.id}&limit=500`);
+  for (const s of subs) {
+    const hit = byId.get(s.external_id);
+    if (!hit || s.payload?.lineup?.length) continue;
+    await db(`event_submissions?id=eq.${s.id}`, {
+      method: "PATCH",
+      headers: { prefer: "return=minimal" },
+      body: JSON.stringify({ payload: { ...s.payload, lineup: hit.payload.lineup } }),
+    });
+    n++;
+  }
+  importedEvents ??= await db("events?select=id,website_url,event_artists(count)&source=eq.import&limit=2000");
+  for (const e of importedEvents) {
+    const hit = byUrl.get(e.website_url);
+    if (!hit || (e.event_artists?.[0]?.count ?? 0) > 0) continue;
+    const added = await db("rpc/import_set_lineup", { method: "POST", body: JSON.stringify({ p_event: e.id, p_names: hit.payload.lineup }) });
+    if (added) {
+      e.event_artists = [{ count: added }];
+      n++;
+    }
+  }
+  return n;
+}
+
 async function main() {
   const probeIdx = process.argv.indexOf("--probe");
   const probe = probeIdx > -1;
@@ -115,12 +146,20 @@ async function main() {
         error = `opslaan mislukt: ${e.message}`;
       }
     }
+    if (!probe && r.events.length) {
+      try {
+        const n = await backfillLineups(source, r.events);
+        if (n) r.log.push(`line-up aangevuld bij ${n} events`);
+      } catch (e) {
+        console.log(`${source.name}: line-up aanvullen mislukt: ${e.message}`);
+      }
+    }
     totalNew += result.new ?? 0;
     const line = probe
       ? `${r.events.length} events (${r.method ?? "geen"}, ${r.pages} pagina's, ${secs}s)${error ? ` FOUT: ${error}` : ""} | ${r.log.join(" | ")}`
       : `${r.events.length} gevonden, ${result.new} nieuw, ${result.known} al bekend, ${result.duplicates} dubbel${error ? ` | FOUT: ${error}` : ""}`;
     note(error && !r.events.length ? "warning" : "notice", source.name, line);
-    if (probe) for (const e of r.events.slice(0, 3)) console.log(`   - ${e.payload.starts_at} ${e.payload.name} @ ${e.payload.venue}, ${e.payload.city} [${e.payload.lineup.slice(0, 4).join(", ")}]`);
+    if (probe) for (const e of r.events) console.log(`   - ${e.payload.starts_at} ${e.payload.name} @ ${e.payload.venue}, ${e.payload.city} [${e.payload.lineup.join(", ")}]`);
     summary.push(`| ${source.name} | ${r.events.length} | ${probe ? r.method ?? "–" : result.new} | ${error ?? ""} |`);
   }
 
