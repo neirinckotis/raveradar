@@ -31,6 +31,7 @@ jobs:
       - name: Importeer naar Inzendingen
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
           ONLY_SOURCE: ${{ inputs.only }}
         run: node scripts/import/run.mjs
       - name: Locaties op de kaart zetten

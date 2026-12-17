@@ -8,6 +8,7 @@
 import { readFile, appendFile } from "node:fs/promises";
 import { pageImage, politeGet, scrapeSource } from "./scrape.mjs";
 import { isOwnImage, mirrorImage } from "./images.mjs";
+import { isTicketmaster, ticketmasterEvents } from "./ticketmaster.mjs";
 
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://xnhpuxfkuzzedrbayqnj.supabase.co";
 const KEY = process.env.SUPABASE_SECRET_KEY || "";
@@ -97,7 +98,7 @@ async function main() {
   let totalNew = 0;
   for (const source of sources) {
     const started = Date.now();
-    const r = await scrapeSource(source);
+    const r = isTicketmaster(source) ? await ticketmasterEvents(source) : await scrapeSource(source);
     const secs = ((Date.now() - started) / 1000).toFixed(0);
     let result = { new: 0, known: 0, duplicates: 0 };
     let error = r.error;
