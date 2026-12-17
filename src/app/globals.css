@@ -82,7 +82,6 @@
 }
 
 .eq-bar {
-  height: var(--eq-h);
   animation: eq-bounce var(--eq-speed, 0.9s) ease-in-out infinite;
   animation-delay: var(--eq-delay, 0s);
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Logo } from "@/components/brand/logo";
+import { AnimatedLogo } from "@/components/brand/animated-logo";
 import { LoginIcon, UserIcon } from "@/components/ui/icons";
 import { useAuth } from "@/components/auth/auth-provider";
 import { MAIN_NAV, PERSONAL_NAV, isActive } from "@/lib/navigation";
@@ -14,7 +14,7 @@ export function MobileTopBar() {
   return (
     <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-midnight/90 px-4 backdrop-blur-md lg:hidden">
       <Link href="/" aria-label="Raves.be, naar de feed" className="rounded-sm">
-        <Logo className="h-6 w-auto" title="" />
+        <AnimatedLogo height={24} />
       </Link>
       <Link
         href={account ? "/account" : "/inloggen"}

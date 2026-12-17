@@ -20,6 +20,7 @@ export function LogoLoader({
   label = "Laden…",
   className,
   tone = "lime",
+  playing = true,
 }: {
   /** Height in pixels. */
   size?: number;
@@ -27,6 +28,8 @@ export function LogoLoader({
   label?: string;
   className?: string;
   tone?: "lime" | "current";
+  /** false shows the still logo bars. */
+  playing?: boolean;
 }) {
   const unit = size / 74;
   return (
@@ -35,10 +38,11 @@ export function LogoLoader({
         <span
           key={i}
           aria-hidden="true"
-          className={cn("eq-bar block rounded-full", tone === "lime" ? "bg-lime" : "bg-current")}
+          className={cn("block rounded-full", playing && "eq-bar", tone === "lime" ? "bg-lime" : "bg-current")}
           style={
             {
               width: unit * 13,
+              height: unit * bar.h,
               "--eq-h": `${unit * bar.h}px`,
               "--eq-speed": bar.speed,
               "--eq-delay": bar.delay,
