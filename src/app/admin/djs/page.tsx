@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { GenrePicker } from "@/components/forms/genre-picker";
 import Link from "next/link";
 import { AdminPage, Empty, NoAccess } from "@/components/admin/admin-page";
 import { ActionForm, ConfirmSubmit, Submit } from "@/components/admin/action-form";
 import { Tag } from "@/components/ui/tag";
 import { buttonClasses } from "@/components/ui/button";
-import { CheckboxChips, TextArea, TextField } from "@/components/forms/fields";
+import { TextArea, TextField } from "@/components/forms/fields";
 import { ImageUpload } from "@/components/forms/image-upload";
 import { ArtistAvatar } from "@/components/artists/artist-avatar";
 import { getAdmin } from "@/lib/auth/server";
@@ -48,10 +49,10 @@ function ArtistFields({ a, genres, folder }: { a?: Artist; genres: GenreOption[]
       </div>
       <TextArea label="Bio" name="bio" id={k("bio")} optional defaultValue={a?.bio ?? ""} maxLength={5000} />
       <ImageUpload name="photo_url" folder={folder} label="Foto" defaultUrl={a?.photo_url ?? ""} shape="square" crop="circle" hint="Na het kiezen plaats je de foto zelf in de cirkel, zoals ze op de DJ-pagina komt." />
-      <CheckboxChips
+      <GenrePicker
         legend="Genres"
         name="genres"
-        options={genres.map((g) => ({ value: g.slug, label: g.name }))}
+        genres={genres}
         defaultValue={a?.artist_genres.flatMap((g) => (g.genre ? [g.genre.slug] : [])) ?? []}
       />
       <div className="grid gap-4 sm:grid-cols-3">

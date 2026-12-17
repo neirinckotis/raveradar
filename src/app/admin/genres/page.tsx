@@ -70,16 +70,27 @@ async function Genres() {
                     <ActionForm action={deleteGenreGroup} className="flex flex-wrap items-center gap-2">
                       <input type="hidden" name="id" value={grp.id ?? ""} />
                       <input type="hidden" name="name" value={grp.name} />
-                      {n > 0 && others.length > 0 && (
-                        <select name="move_to" defaultValue={others.at(-1)} aria-label={`Genres van ${grp.name} verplaatsen naar`} className={`${input} w-40`}>
-                          {others.map((o) => (
-                            <option key={o} value={o}>
-                              Genres naar {o}
-                            </option>
-                          ))}
-                        </select>
-                      )}
-                      <ConfirmSubmit confirmLabel={n ? `Ja, ${n} genres verplaatsen` : "Ja, zeker"}>Verwijderen</ConfirmSubmit>
+                      <ConfirmSubmit
+                        confirmLabel={n ? "Verwijderen en verhuizen" : "Ja, verwijderen"}
+                        question={
+                          n > 0 && others.length > 0 ? (
+                            <label className="flex flex-wrap items-center gap-2 text-sm">
+                              <span>Naar welke categorie moeten de {n} genres van {grp.name} verhuizen?</span>
+                              <select name="move_to" defaultValue={others.at(-1)} className={`${input} w-56`}>
+                                {others.map((o) => (
+                                  <option key={o} value={o}>
+                                    {o}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          ) : (
+                            <span className="text-sm">{grp.name} verwijderen?</span>
+                          )
+                        }
+                      >
+                        Verwijderen
+                      </ConfirmSubmit>
                     </ActionForm>
                   </li>
                 );

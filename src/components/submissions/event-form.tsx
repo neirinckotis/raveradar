@@ -1,9 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
+import type { GenreOption } from "@/lib/genres/groups";
+import { GenrePicker } from "@/components/forms/genre-picker";
 import type { EventFormValues, FieldErrors } from "@/lib/submissions/payload";
 import { EVENT_TYPES, PROVINCES } from "@/lib/taxonomy";
-import { CheckboxChips, FormSection, SelectField, TextArea, TextField } from "@/components/forms/fields";
+import { FormSection, SelectField, TextArea, TextField } from "@/components/forms/fields";
 import { ImageUpload } from "@/components/forms/image-upload";
 import { FormMessage, SubmitButton } from "@/components/auth/ui";
 
@@ -12,7 +14,7 @@ export type EventFormState = { errors?: FieldErrors; values?: EventFormValues; a
 type Props = {
   action: (state: EventFormState, form: FormData) => Promise<EventFormState>;
   initial: EventFormValues;
-  genres: { slug: string; name: string }[];
+  genres: GenreOption[];
   /** Organizers to pick from. */
   organizers: { id: string; name: string }[];
   /** Admins may also type any other organizer name; organizers can only pick their own. */
@@ -53,10 +55,10 @@ export function EventForm({ action, initial, genres, organizers, allowOtherOrgan
           maxLength={10000}
           hint="Wat mogen bezoekers verwachten? Sfeer, area's, praktische info."
         />
-        <CheckboxChips
+        <GenrePicker
           legend="Muziekgenres"
           name="genres"
-          options={genres.map((g) => ({ value: g.slug, label: g.name }))}
+          genres={genres}
           defaultValue={v.genres}
           hint="Kies er één of meer."
         />
