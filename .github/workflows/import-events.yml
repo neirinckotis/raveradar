@@ -8,9 +8,6 @@ on:
       only:
         description: "Enkel deze bron (deel van de naam, leeg = alle)"
         required: false
-  push:
-    branches: [claude/project-thread-si3s6n]
-    paths: [scripts/import/**, .github/workflows/import-events.yml]
 
 permissions:
   contents: read
@@ -28,13 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Test de bronnen (zonder iets op te slaan)
-        if: github.event_name == 'push'
-        env:
-          DUMP_TEXT: "1"
-        run: node scripts/import/run.mjs --probe scripts/import/probe-kandidaten.json
       - name: Importeer naar Inzendingen
-        if: github.event_name != 'push'
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           ONLY_SOURCE: ${{ inputs.only }}

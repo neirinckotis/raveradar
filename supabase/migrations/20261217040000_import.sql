@@ -168,4 +168,15 @@ revoke execute on function public.admin_approve_imports() from public, anon;
 grant execute on function public.admin_approve_imports() to authenticated;
 
 -- Starter list of sources (Otis can switch them off or add more in /admin/bronnen).
--- SOURCES_SEED
+insert into public.import_sources (name, url, organizer_name, venue, city, province, genres, active) values
+  ('Fuse', 'https://www.fuse.be/events', 'Fuse', 'Fuse', 'Brussel', 'Brussel', '{techno,house}', true),
+  ('Recyclart', 'https://www.recyclart.be/', 'Recyclart', 'Recyclart', 'Brussel', 'Brussel', '{}', true),
+  ('Kompass Klub', 'https://kompassklub.com/event-list/', 'Kompass Klub', 'Kompass Klub', 'Gent', 'Oost-Vlaanderen', '{techno}', true),
+  ('Club Vaag', 'https://www.clubvaag.be/', 'Club Vaag', 'Club Vaag', 'Antwerpen', 'Antwerpen', '{}', true),
+  ('Club Carré', 'https://carre.be/agenda/', 'Club Carré', 'Carré', 'Willebroek', 'Antwerpen', '{}', true),
+  -- These sites build their agenda with JavaScript or block automatic reading: they need custom work first.
+  ('Ampere', 'https://ampere-antwerp.com/program/', 'Ampere', 'Ampere', 'Antwerpen', 'Antwerpen', '{techno}', false),
+  ('IKON', 'https://www.ikonantwerp.com/agenda/', 'IKON', 'IKON', 'Antwerpen', 'Antwerpen', '{}', false),
+  ('C12', 'https://c12.space/', 'C12', 'C12', 'Brussel', 'Brussel', '{techno}', false),
+  ('Mirano', 'https://mirano.club/', 'Mirano', 'Mirano', 'Brussel', 'Brussel', '{}', false)
+on conflict (name) do nothing;
