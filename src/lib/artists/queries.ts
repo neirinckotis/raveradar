@@ -10,6 +10,9 @@ const ARTIST_SELECT =
   "id, slug, name, city, country, origin, artist_types, bio, photo_url, photo_credit, photo_source_url, instagram, soundcloud, website_url, " +
   "spotify_url, youtube_url, facebook_url, tiktok_url, bandcamp_url, resident_advisor_url, other_links, verification_status, last_verified_at, is_demo, " +
   "primary_genre:genres!artists_primary_genre_id_fkey ( name ), artist_genres ( genre:genres ( name, sort_order ) )";
+/** Columns from before the DJ-profile migration: used until the new SQL has run, so the site keeps working. */
+const LEGACY_SELECT = "id, slug, name, city, bio, photo_url, instagram, soundcloud, website_url, other_links, is_demo, artist_genres ( genre:genres ( name, sort_order ) )";
+const isOldSchema = (code?: string) => code === "42703" || code === "PGRST200";
 
 type ArtistRow = {
   id: string;
@@ -27,7 +30,7 @@ type ArtistRow = {
   verification_status: string | null;
   last_verified_at: string | null;
   is_demo: boolean;
-  primary_genre: { name: string } | null;
+  primary_genre?: { name: string } | null;
   artist_genres: { genre: { name: string; sort_order: number } | null }[];
 };
 
@@ -84,7 +87,9 @@ export async function getArtists(): Promise<Artist[]> {
   cacheLife("minutes");
   cacheTag("artists");
   if (!hasDatabase) return [];
-  const { data, error } = await createPublicClient().from("artists").select(ARTIST_SELECT).eq("is_demo", false).order("name").limit(2000);
+  const list = (columns: string) => createPublicClient().from("artists").select(columns).eq("is_demo", false).order("name").limit(2000);
+  let { data, error } = await list(ARTIST_SELECT);
+  if (isOldSchema(error?.code)) ({ data, error } = await list(LEGACY_SELECT));
   if (error) return failOrFallback(error, () => [], "getArtists");
   return (data as unknown as ArtistRow[]).map(toArtist);
 }
@@ -94,7 +99,9 @@ export async function getArtist(slug: string): Promise<Artist | undefined> {
   cacheLife("minutes");
   cacheTag("artists", `artist:${slug}`);
   if (!hasDatabase) return undefined;
-  const { data, error } = await createPublicClient().from("artists").select(ARTIST_SELECT).eq("is_demo", false).eq("slug", slug).maybeSingle();
+  const one = (columns: string) => createPublicClient().from("artists").select(columns).eq("is_demo", false).eq("slug", slug).maybeSingle();
+  let { data, error } = await one(ARTIST_SELECT);
+  if (isOldSchema(error?.code)) ({ data, error } = await one(LEGACY_SELECT));
   if (error) return failOrFallback(error, () => undefined, "getArtist");
   return data ? toArtist(data as unknown as ArtistRow) : undefined;
 }

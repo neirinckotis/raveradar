@@ -203,6 +203,8 @@ async function Djs({ searchParams }: { searchParams: PageProps<"/admin/djs">["se
     getGenres(),
     admin.supabase.from("genres").select("name, group_name, created_at").not("created_at", "is", null).order("created_at", { ascending: false }).limit(30),
   ]);
+  if (error?.code === "42703" || error?.code === "PGRST200")
+    return <p className="text-danger">De nieuwe DJ-velden bestaan nog niet in de database. Plak eerst raves-dj-profielen.sql in de Supabase SQL Editor.</p>;
   if (error) return <p className="text-danger">Laden lukte niet: {error.message}</p>;
   const all = (data as unknown as Row[]).map(score);
 
