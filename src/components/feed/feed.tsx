@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { EventSummary } from "@/lib/events/types";
 import { filterEvents, TIME_FILTERS, type TimeFilter } from "@/lib/events/filters";
 import { FEED_CITIES, findFeedCity } from "@/lib/locations";
@@ -9,7 +9,7 @@ import { useFollowedIds } from "@/lib/following";
 import { ColumnToggle, EventGrid } from "@/components/events/event-grid";
 import { useQueryState } from "@/lib/hooks/use-query-state";
 import { DemoNotice } from "@/components/sections/demo-notice";
-import { ClockIcon, HeadphonesIcon, MapPinIcon, TagIcon } from "@/components/ui/icons";
+import { ClockIcon, HeadphonesIcon, MapPinIcon, SearchIcon, TagIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { PillSelect } from "./pill-select";
 
@@ -20,7 +20,7 @@ const FEED_TIMES = TIME_FILTERS.filter((t) => t.value !== "eigen");
 
 /**
  * The feed is the one list of every rave, always sorted by date. Kept simple
- * on purpose (Otis): city at the top, then only Wanneer, Genre and Gevolgde DJ's.
+ * on purpose (Otis): city at the top, then only Wanneer, Genre, Gevolgde DJ's and search.
  */
 export function Feed({ events }: { events: EventSummary[] }) {
   const { params, update, clear } = useQueryState();
@@ -32,22 +32,43 @@ export function Feed({ events }: { events: EventSummary[] }) {
   const time: TimeFilter = timeParam && FEED_TIMES.some((t) => t.value === timeParam) ? timeParam : "alles";
   const genre = params.get("genre") ?? "";
   const followedOnly = params.get("gevolgd") === "1";
+  const urlQ = params.get("q") ?? "";
+
+  // Results update on every keystroke; the URL follows after a short pause.
+  const [query, setQuery] = useState(urlQ);
+  const [syncedQ, setSyncedQ] = useState(urlQ);
+  if (urlQ !== syncedQ) {
+    // URL changed elsewhere (filters wissen, back button): adopt it.
+    setSyncedQ(urlQ);
+    setQuery(urlQ);
+  }
+  const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(pending.current), []);
+  function onQueryChange(value: string) {
+    setQuery(value);
+    clearTimeout(pending.current);
+    pending.current = setTimeout(() => {
+      setSyncedQ(value.trim());
+      update({ q: value.trim() || null });
+    }, 350);
+  }
 
   const results = useMemo(
     () =>
       filterEvents(events, {
+        q: query,
         city: city ? citySlug : undefined,
         genre: genre || undefined,
         time,
         sort: "datum",
         artistSlugs: followedOnly ? new Set(followedIds) : undefined,
       }),
-    [events, city, citySlug, genre, time, followedOnly, followedIds],
+    [events, query, city, citySlug, genre, time, followedOnly, followedIds],
   );
 
   const genreLabel = GENRES.find((g) => slugify(g) === genre);
   const timeLabel = FEED_TIMES.find((t) => t.value === time)?.label ?? "Aankomend";
-  const hasFilters = Boolean(city || genre || time !== "alles" || followedOnly);
+  const hasFilters = Boolean(query || city || genre || time !== "alles" || followedOnly);
 
   return (
     <div className="px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
@@ -73,9 +94,9 @@ export function Feed({ events }: { events: EventSummary[] }) {
         </PillSelect>
       </header>
 
-      {/* Filters: one row */}
-      <div className="mt-8 flex items-center gap-3">
-        <div className="-mx-4 flex flex-1 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] max-sm:justify-center sm:mx-0 sm:justify-center sm:px-0">
+      {/* Filters and search: one row (search drops below the pills on phones) */}
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="-mx-4 flex shrink-0 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] max-sm:justify-center sm:mx-0 sm:justify-center sm:px-0">
           <PillSelect
             label="Wanneer"
             display={timeLabel}
@@ -120,6 +141,22 @@ export function Feed({ events }: { events: EventSummary[] }) {
             <HeadphonesIcon className="size-[18px] max-sm:size-4" /> Gevolgde DJ&apos;s
           </button>
         </div>
+        <form role="search" className="relative flex-1 sm:min-w-64" onSubmit={(e) => e.preventDefault()}>
+          <label htmlFor="feed-q" className="sr-only">
+            Zoek op event, DJ of locatie
+          </label>
+          <SearchIcon className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-silver" />
+          <input
+            id="feed-q"
+            type="search"
+            value={query}
+            onChange={(e) => onQueryChange(e.target.value)}
+            placeholder="Zoek event, DJ of locatie"
+            autoComplete="off"
+            enterKeyHint="search"
+            className="h-11 w-full rounded-full border border-line-strong bg-transparent pl-11 pr-4 text-sm text-white placeholder:text-silver/80 hover:border-silver focus:border-lime focus:outline-none max-sm:h-10"
+          />
+        </form>
         <ColumnToggle />
       </div>
 
@@ -128,7 +165,14 @@ export function Feed({ events }: { events: EventSummary[] }) {
         {hasFilters && (
           <>
             {" · "}
-            <button type="button" onClick={clear} className="text-white underline-offset-4 hover:underline">
+            <button
+              type="button"
+              onClick={() => {
+                clearTimeout(pending.current);
+                setQuery("");
+                clear();
+              }}
+              className="text-white underline-offset-4 hover:underline">
               Filters wissen
             </button>
           </>
@@ -145,7 +189,7 @@ export function Feed({ events }: { events: EventSummary[] }) {
           <p className="mt-2 text-silver">
             {followedOnly && followedIds.length === 0
               ? "Je volgt nog geen DJ's. Volg DJ's op de pagina DJ's om hun events hier te zien."
-              : "Probeer een andere stad, periode of genre."}
+              : "Probeer een andere stad, periode, genre of zoekterm."}
           </p>
         </div>
       )}
