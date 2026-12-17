@@ -1,31 +1,39 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Container } from "@/components/ui/container";
-import { SearchForm } from "@/components/layout/search-form";
+import { DiscoverSearch } from "@/components/discover/discover-search";
+import { getEvents, getOrganizers } from "@/lib/events/queries";
 import { SectionHeader } from "@/components/sections/section-header";
 import { GENRES, PROVINCES, slugify } from "@/lib/taxonomy";
 import { CITIES } from "@/lib/locations";
 
 export const metadata: Metadata = {
   title: "Ontdekken",
-  description: "Ontdek elektronische muziekevenementen per genre en per stad in België.",
+  description: "Zoek en filter elektronische muziekevenementen in België op datum, stad, provincie, genre, type en organisator.",
 };
 
 export default function DiscoverPage() {
+  const events = getEvents();
   return (
     <Container className="py-10 sm:py-14">
       <p className="text-sm font-semibold uppercase tracking-[0.3em] text-lime">Find your next rave.</p>
       <h1 className="mt-2 text-5xl font-bold tracking-tight sm:text-6xl">Ontdekken</h1>
-      <p className="mt-3 max-w-xl text-lg text-silver">De beste elektronische muziekevenementen in België, per genre of per stad.</p>
-      <SearchForm size="lg" className="mt-8 max-w-2xl" />
+      <p className="mt-3 max-w-xl text-lg text-silver">Zoek en combineer filters om precies jouw volgende rave te vinden.</p>
 
-      <section className="mt-14">
-        <SectionHeader title="Per genre" />
+      <div className="mt-8">
+        <Suspense fallback={<DiscoverSkeleton />}>
+          <DiscoverSearch events={events} organizers={getOrganizers(events)} />
+        </Suspense>
+      </div>
+
+      <section className="mt-16">
+        <SectionHeader title="Snel per genre" />
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {GENRES.map((genre) => (
             <li key={genre}>
               <Link
-                href={`/?genre=${slugify(genre)}`}
+                href={`/ontdekken?genre=${slugify(genre)}`}
                 className="flex h-24 items-end rounded-md border border-line bg-surface p-4 text-lg font-semibold tracking-tight transition-colors hover:border-lime hover:text-lime"
               >
                 {genre}
@@ -36,7 +44,7 @@ export default function DiscoverPage() {
       </section>
 
       <section className="mt-14">
-        <SectionHeader title="Per stad" />
+        <SectionHeader title="Snel per stad" />
         <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
           {PROVINCES.map((p) => {
             const cities = CITIES.filter((c) => c.province === p);
@@ -48,7 +56,7 @@ export default function DiscoverPage() {
                   {cities.map((c) => (
                     <li key={c.name}>
                       <Link
-                        href={`/?stad=${slugify(c.name)}`}
+                        href={`/ontdekken?stad=${slugify(c.name)}`}
                         className="inline-flex h-10 items-center rounded-full border border-line-strong px-4 text-sm font-medium hover:border-lime hover:text-lime"
                       >
                         {c.name}
@@ -75,5 +83,23 @@ export default function DiscoverPage() {
         </Link>
       </section>
     </Container>
+  );
+}
+
+function DiscoverSkeleton() {
+  return (
+    <div aria-hidden="true">
+      <div className="h-14 animate-pulse rounded-md bg-surface" />
+      <div className="mt-4 flex gap-2">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className="h-11 w-28 shrink-0 animate-pulse rounded-full bg-surface" />
+        ))}
+      </div>
+      <div className="mt-16 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className="h-96 animate-pulse rounded-lg bg-surface" />
+        ))}
+      </div>
+    </div>
   );
 }
