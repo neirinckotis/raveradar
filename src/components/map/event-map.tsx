@@ -50,8 +50,7 @@ function initials(name: string) {
 
 /**
  * Map page in the spirit of Studentenfeesten's "Spots": a list of clubs on the
- * left (search, city pills with counts, cards) and a 3D map on the right where
- * every club's building lights up in lime.
+ * left (search, city pills with counts, cards) and the club map on the right.
  */
 export function EventMap({ events, genres }: { events: EventSummary[]; genres: string[] }) {
   const { params, update } = useQueryState();

@@ -92,211 +92,220 @@
   }
 }
 
-/* ---- Club map (Leaflet + OpenStreetMap tiles) ---- */
-/* Night map: OSM recoloured to calm navy with glowing blue streets, lime bubbles that pop in and glow. */
-.rr-map.leaflet-container {
-  background: #101024;
+/* ---- Club map (MapLibre + OpenFreeMap, own dark style in components/map/map-style.ts) ---- */
+.rr-map {
+  background: #121216;
   font-family: var(--font-sans);
 }
-.rr-map .rr-tiles {
-  filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(0.72) contrast(1.35) sepia(1) hue-rotate(195deg) saturate(3);
-}
-.rr-map.leaflet-container .leaflet-control-attribution {
-  background: rgb(11 11 15 / 0.75);
-  color: var(--color-silver);
-  border-radius: 9999px 0 0 0;
-  padding: 0 8px;
-}
-.rr-map.leaflet-container .leaflet-control-attribution a {
-  color: var(--color-white);
-}
-.rr-map .leaflet-bar {
-  border: 0;
-  border-radius: 9999px;
-  overflow: hidden;
-  box-shadow: 0 8px 20px rgb(0 0 0 / 0.5);
-}
-.rr-map .leaflet-bar a {
-  width: 40px;
-  height: 40px;
-  line-height: 40px;
+.rr-map .maplibregl-ctrl-group {
   background: var(--color-midnight);
-  color: var(--color-white);
-  border-color: var(--color-line-strong);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.45);
 }
-.rr-map .leaflet-bar a:hover {
+.rr-map .maplibregl-ctrl-group button {
+  width: 38px;
+  height: 38px;
+}
+.rr-map .maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--color-line-strong);
+}
+.rr-map .maplibregl-ctrl-group button:hover {
   background: var(--color-surface-raised);
 }
-.leaflet-marker-icon .rr-club-pin {
-  position: absolute;
-  transform: translate(-50%, -27px);
+.rr-map .maplibregl-ctrl-icon {
+  filter: invert(1);
 }
-.leaflet-marker-icon .rr-me,
-.leaflet-marker-icon .rr-heat {
-  position: absolute;
-  transform: translate(-50%, -50%);
+.rr-map .maplibregl-ctrl-attrib {
+  background: rgb(11 11 15 / 0.8);
+  color: var(--color-silver);
+  font-size: 10px;
 }
-
-/* Glow under a club, bigger with more events; it breathes when something is on tonight. */
-.rr-heat {
-  display: block;
-  width: var(--s, 90px);
-  height: var(--s, 90px);
-  border-radius: 9999px;
-  background: radial-gradient(circle, rgb(183 255 53 / 0.45) 0%, rgb(183 255 53 / 0.18) 40%, rgb(183 255 53 / 0) 70%);
-  pointer-events: none;
+.rr-map .maplibregl-ctrl-attrib a {
+  color: var(--color-silver);
 }
-.rr-heat[data-tonight="true"] {
-  animation: rr-breathe 2.4s ease-in-out infinite;
+.rr-map .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+  background-color: transparent;
 }
-@keyframes rr-breathe {
-  0%,
-  100% {
-    opacity: 0.7;
-    scale: 0.9;
-  }
-  50% {
-    opacity: 1;
-    scale: 1.1;
-  }
+.rr-map .maplibregl-ctrl-attrib.maplibregl-compact {
+  background: var(--color-midnight);
 }
 
-.rr-club-pin {
+/* Club marker: logo in a circle with a thin lime ring, name underneath. */
+.rr-pin {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   cursor: pointer;
   background: none;
   border: 0;
   padding: 0;
 }
-.rr-club-pin[data-pop="true"] {
-  animation: rr-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  animation-delay: calc(var(--i, 0) * 45ms);
-}
-@keyframes rr-pop {
-  0% {
-    opacity: 0;
-    scale: 0.2;
-    translate: 0 14px;
-  }
-  100% {
-    opacity: 1;
-    scale: 1;
-    translate: 0 0;
-  }
-}
-.rr-club-pin__disc {
+.rr-pin__disc {
   position: relative;
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
+  width: 48px;
+  height: 48px;
   overflow: hidden;
   border-radius: 9999px;
-  background: radial-gradient(circle at 35% 30%, #2a2a38, var(--color-midnight) 70%);
-  color: var(--color-lime);
-  font-weight: 700;
-  font-size: 16px;
-  letter-spacing: 0.02em;
-  border: 3px solid var(--color-lime);
-  box-shadow:
-    0 0 0 3px rgb(11 11 15 / 0.9),
-    0 10px 22px rgb(0 0 0 / 0.55);
+  background: #1a1a22;
+  border: 2px solid rgb(183 255 53 / 0.75);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.55);
   transition:
-    scale 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 0.2s;
+    transform 0.18s ease,
+    border-color 0.18s ease;
 }
-.rr-club-pin__logo {
+.rr-pin__logo {
   position: absolute;
-  inset: 6px;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: contain;
+  inset: 5px;
+  background: center / contain no-repeat;
 }
-.rr-club-pin__logo.is-round {
+.rr-pin__logo.is-round {
   inset: 0;
   background-size: cover;
 }
-.rr-club-pin__label {
+.rr-pin__initials {
+  color: var(--color-lime);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+/* Events tonight: a small lime dot with one quiet ring. */
+.rr-pin__live {
+  position: absolute;
+  top: 0;
+  left: calc(50% + 14px);
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--color-lime);
+  border: 2px solid var(--color-midnight);
+}
+.rr-pin__live::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid rgb(183 255 53 / 0.6);
+  animation: rr-live 2.2s ease-out infinite;
+}
+@keyframes rr-live {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+.rr-pin__label {
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: 150px;
-  border-radius: 12px;
-  padding: 3px 10px 4px;
-  background: var(--color-midnight);
+  max-width: 160px;
+  padding: 3px 9px 4px;
+  border-radius: 8px;
+  background: rgb(11 11 15 / 0.92);
   border: 1px solid var(--color-line-strong);
-  box-shadow: 0 6px 14px rgb(0 0 0 / 0.55);
-  line-height: 1.2;
+  line-height: 1.25;
   white-space: nowrap;
 }
-.rr-club-pin__label b {
-  max-width: 130px;
+.rr-pin__label b {
+  max-width: 140px;
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: 12px;
   font-weight: 700;
   color: var(--color-white);
 }
-.rr-club-pin__label i {
+.rr-pin__label i {
   font-style: normal;
   font-size: 11px;
-  font-weight: 600;
   color: var(--color-silver);
 }
-.rr-club-pin[data-tonight="true"] .rr-club-pin__label {
-  background: var(--color-lime);
-  border-color: var(--color-lime);
+.rr-pin[data-tonight="true"] .rr-pin__label i {
+  color: var(--color-lime);
 }
-.rr-club-pin[data-tonight="true"] .rr-club-pin__label b,
-.rr-club-pin[data-tonight="true"] .rr-club-pin__label i {
-  color: var(--color-midnight);
-}
-.rr-club-pin[data-tonight="true"] .rr-club-pin__disc {
-  animation: rr-pulse 2s ease-out infinite;
-}
-.rr-club-pin[data-approx="true"] .rr-club-pin__disc {
+.rr-pin[data-approx="true"] .rr-pin__disc {
   border-style: dashed;
 }
-.rr-club-pin:hover .rr-club-pin__disc,
-.rr-club-pin[data-selected="true"] .rr-club-pin__disc {
-  scale: 1.18;
-  box-shadow:
-    0 0 0 3px rgb(11 11 15 / 0.9),
-    0 0 0 9px rgb(183 255 53 / 0.35),
-    0 12px 26px rgb(0 0 0 / 0.6);
+.rr-pin:hover .rr-pin__disc {
+  transform: scale(1.08);
+  border-color: var(--color-lime);
 }
-@keyframes rr-pulse {
-  0% {
-    box-shadow:
-      0 0 0 3px rgb(11 11 15 / 0.9),
-      0 0 0 3px rgb(183 255 53 / 0.6),
-      0 10px 22px rgb(0 0 0 / 0.55);
-  }
-  100% {
-    box-shadow:
-      0 0 0 3px rgb(11 11 15 / 0.9),
-      0 0 0 20px rgb(183 255 53 / 0),
-      0 10px 22px rgb(0 0 0 / 0.55);
-  }
+.rr-pin[data-selected="true"] .rr-pin__disc {
+  transform: scale(1.15);
+  border: 3px solid var(--color-lime);
 }
-@media (prefers-reduced-motion: reduce) {
-  .rr-club-pin[data-tonight="true"] .rr-club-pin__disc,
-  .rr-club-pin[data-pop="true"],
-  .rr-heat[data-tonight="true"] {
-    animation: none;
-  }
+.rr-pin[data-selected="true"] .rr-pin__label {
+  border-color: var(--color-lime);
 }
-/* Zoomed out: only the bubbles, no labels (they would overlap). */
-.rr-map[data-far="true"] .rr-club-pin__label {
+.rr-pin:focus-visible {
+  outline: none;
+}
+.rr-pin:focus-visible .rr-pin__disc {
+  outline: 2px solid var(--color-white);
+  outline-offset: 3px;
+}
+/* Zoomed out: only the circles (labels would overlap), except the selected one. */
+.rr-map[data-far="true"] .rr-pin:not([data-selected="true"]) .rr-pin__label {
   display: none;
 }
-.rr-map[data-far="true"] .rr-club-pin__disc {
-  width: 42px;
-  height: 42px;
-  font-size: 13px;
+.rr-map[data-far="true"] .rr-pin__disc {
+  width: 40px;
+  height: 40px;
+}
+
+/* Cluster: stacked logos of the clubs inside + count. */
+.rr-cluster {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 9999px;
+  background: var(--color-midnight);
+  border: 2px solid rgb(183 255 53 / 0.75);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.55);
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+.rr-cluster:hover {
+  transform: scale(1.06);
+}
+.rr-cluster__logos {
+  display: flex;
+}
+.rr-cluster__logos span {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: #1a1a22 center / 78% no-repeat;
+  border: 2px solid var(--color-midnight);
+}
+.rr-cluster__logos span + span {
+  margin-left: -12px;
+}
+.rr-cluster__count {
+  min-width: 14px;
+  color: var(--color-lime);
+  font-weight: 700;
+  font-size: 15px;
+}
+.rr-cluster__logos:empty + .rr-cluster__count {
+  padding-left: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-pin__live::after {
+    animation: none;
+  }
 }
 .rr-me {
   display: block;
