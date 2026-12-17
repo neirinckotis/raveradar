@@ -297,7 +297,7 @@ function ClubCard({ club, open, onToggle }: { club: Club; open: boolean; onToggl
     <li data-club={club.key} className={cn("overflow-hidden rounded-lg border bg-surface transition-colors", open ? "border-lime" : "border-line hover:border-line-strong")}>
       <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-start gap-4 p-4 text-left">
         <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-midnight text-lg font-bold text-lime">
-          {club.logoUrl ? <Image src={club.logoUrl} alt="" fill sizes="56px" className="object-cover" /> : club.initials}
+          {club.logoUrl ? <Image src={club.logoUrl} alt="" fill sizes="56px" className="object-contain p-1.5" /> : club.initials}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-xl font-bold tracking-tight">{club.venue}</span>

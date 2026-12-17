@@ -146,7 +146,8 @@
 .rr-club-pin__disc img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 5px;
 }
 .rr-club-pin__chip {
   white-space: nowrap;

@@ -81,7 +81,7 @@ export default async function ClubPage({ params }: PageProps<"/clubs/[slug]">) {
 
         <header className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
           <span className="relative grid size-28 shrink-0 place-items-center overflow-hidden rounded-full border-[3px] border-lime bg-midnight text-3xl font-bold text-lime shadow-[0_0_0_8px_rgb(183_255_53/0.15)]">
-            {logo ? <Image src={logo} alt="" fill sizes="112px" className="object-cover" /> : initials}
+            {logo ? <Image src={logo} alt="" fill sizes="112px" className="object-contain p-4" /> : initials}
           </span>
           <div className="flex flex-col items-center gap-2 sm:items-start">
             <p className="text-sm font-semibold uppercase tracking-[0.3em] text-lime">Club</p>
