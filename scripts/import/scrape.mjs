@@ -402,6 +402,7 @@ export function toPayload(o, pageUrl, source) {
   const name = cleanTitle(str(o.name, 200), source);
   const starts = normalizeDate(o.startDate ?? o.startdate);
   if (!name || !starts) return { skip: "geen naam of datum" };
+  if (/^(agenda|events?|evenementen|programma|program(me)?|kalender|calendar|tickets|line-?up|home)$/i.test(name)) return { skip: "geen echt event" };
   const now = Date.now();
   const start = new Date(starts).getTime();
   if (start < now - 6 * 3600e3) return { skip: "voorbij" };
@@ -472,12 +473,67 @@ const meta = (html, key) => {
   return tag ? decodeEntities(tag.match(/content=["']([^"']*)["']/i)?.[1] ?? "") || null : null;
 };
 
+
+// Dates written out in the page text (nl / en / fr), for sites without structured data.
+const MONTHS = {
+  jan: 1, janv: 1, januari: 1, january: 1, janvier: 1, feb: 2, februari: 2, february: 2, fevrier: 2, février: 2, fév: 2, fev: 2, févr: 2, fevr: 2,
+  mrt: 3, maa: 3, maart: 3, mar: 3, march: 3, mars: 3, apr: 4, april: 4, avril: 4, avr: 4, mei: 5, may: 5, mai: 5,
+  jun: 6, juni: 6, june: 6, juin: 6, jul: 7, juli: 7, july: 7, juillet: 7, juil: 7, aug: 8, augustus: 8, august: 8, août: 8, aout: 8,
+  sep: 9, sept: 9, september: 9, septembre: 9, okt: 10, oct: 10, oktober: 10, october: 10, octobre: 10,
+  nov: 11, november: 11, novembre: 11, dec: 12, december: 12, décembre: 12, decembre: 12, déc: 12,
+};
+const MONTH_RE = Object.keys(MONTHS).sort((a, b) => b.length - a.length).join("|");
+
+/** Visible text of the main part of a page (no scripts, menus or footers). */
+export function mainText(html) {
+  let h = html.replace(/<(script|style|noscript|svg|template)[\s\S]*?<\/\1>/gi, " ");
+  const main = h.match(/<main[\s\S]*?<\/main>/i)?.[0] ?? h.match(/<article[\s\S]*?<\/article>/i)?.[0];
+  if (main) h = main;
+  else h = h.replace(/<(nav|header|footer)[\s\S]*?<\/\1>/gi, " ");
+  return stripHtml(h).replace(/\s+/g, " ");
+}
+
+function inferYear(month, day, now = new Date()) {
+  const y = now.getFullYear();
+  const candidate = new Date(Date.UTC(y, month - 1, day));
+  return candidate.getTime() < now.getTime() - 7 * 86400e3 ? y + 1 : y;
+}
+
+/** Finds the event date (and start time) written in the text. Returns a local "YYYY-MM-DDTHH:MM" or null. */
+export function dateFromText(text) {
+  const found = [];
+  const add = (idx, len, y, m, d) => {
+    if (m < 1 || m > 12 || d < 1 || d > 31) return;
+    const year = y ? (y < 100 ? 2000 + y : y) : inferYear(m, d);
+    found.push({ idx, end: idx + len, key: `${year}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}` });
+  };
+  for (const x of text.matchAll(/\b(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2,4}))?\b/g)) {
+    if (!x[3] && !/\b(za|zo|vr|do|wo|di|ma|sat|sun|fri|thu|wed|tue|mon|sa|di|ve|je|me|lu)[a-z]*\.?\s*$/i.test(text.slice(Math.max(0, x.index - 12), x.index))) continue;
+    add(x.index, x[0].length, Number(x[3]), Number(x[2]), Number(x[1]));
+  }
+  const re = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th|e|er)?\\.?\\s+(${MONTH_RE})\\.?(?:\\s+(\\d{4}))?\\b`, "gi");
+  for (const x of text.matchAll(re)) add(x.index, x[0].length, Number(x[3]), MONTHS[x[2].toLowerCase()], Number(x[1]));
+  const re2 = new RegExp(`\\b(${MONTH_RE})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?(?:\\s+(\\d{4}))?\\b`, "gi");
+  for (const x of text.matchAll(re2)) add(x.index, x[0].length, Number(x[3]), MONTHS[x[1].toLowerCase()], Number(x[2]));
+  const now = Date.now() - 86400e3;
+  const future = found.filter((f) => new Date(f.key).getTime() >= now).sort((a, b) => a.idx - b.idx);
+  if (!future.length) return null;
+  // The first future date in the text, if the page is not a list of many different dates.
+  const distinct = new Set(future.map((f) => f.key));
+  if (distinct.size > 3) return null;
+  const pick = future[0];
+  const after = text.slice(pick.end, pick.end + 160);
+  const t = after.match(/\b([01]?\d|2[0-3])[:hu.]([0-5]\d)\b/) ?? after.match(/\b([01]?\d|2[0-3])\s?(?:u|h)\b/);
+  const time = t ? `${t[1].padStart(2, "0")}:${t[2] ?? "00"}` : "22:00";
+  return `${pick.key}T${time}`;
+}
+
 /** Microdata (itemprop="startDate"), Facebook event tags or a single <time datetime> on a detail page. */
 export function heuristicEvent(html) {
   const itemStart = html.match(/itemprop=["']startDate["'][^>]*(?:content|datetime)=["']([^"']+)["']/i)?.[1]
     ?? html.match(/(?:content|datetime)=["']([^"']+)["'][^>]*itemprop=["']startDate["']/i)?.[1];
   const times = [...new Set([...html.matchAll(/<time[^>]+datetime=["'](\d{4}-\d{2}-\d{2}(?:[T ][0-9:]{5,8}[^"']*)?)["']/gi)].map((m) => m[1]))];
-  const start = itemStart ?? meta(html, "event:start_time") ?? (times.length >= 1 && times.length <= 2 ? times[0] : null);
+  const start = itemStart ?? meta(html, "event:start_time") ?? (times.length >= 1 && times.length <= 2 ? times[0] : null) ?? dateFromText(mainText(html));
   if (!start) return null;
   const name = meta(html, "og:title") ?? stripHtml(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? "");
   if (!name) return null;
@@ -597,7 +653,10 @@ export async function scrapeSource(source) {
             if (!objs.length) {
               const h = heuristicEvent(p.text);
               if (h) objs = [h];
-              else if (hits === 0 && signals.length < 2) signals.push(`${new URL(link).pathname}: ${pageSignals(p.text) || "niets"}`);
+              else if (hits === 0 && signals.length < 2) {
+                signals.push(`${new URL(link).pathname}: ${pageSignals(p.text) || "niets"}`);
+                if (process.env.DUMP_TEXT && signals.length === 1) signals.push(`TEKST: ${mainText(p.text).slice(0, 700)}`);
+              }
             }
             if (objs.length) {
               hits++;
@@ -659,7 +718,12 @@ export async function scrapeSource(source) {
       }
     }
   } catch (e) {
-    const message = e instanceof Blocked ? e.message : e?.name === "TimeoutError" ? "site reageert niet" : String(e?.message ?? e);
+    const code = e?.cause?.code ?? "";
+    const message = e instanceof Blocked
+      ? e.message
+      : e?.name === "TimeoutError" ? "site reageert niet"
+      : code === "ENOTFOUND" ? "website-adres bestaat niet"
+      : code ? `site onbereikbaar (${code})` : String(e?.message ?? e);
     return { events: [...found.values()], log, method, pages, skipped, error: message };
   }
 

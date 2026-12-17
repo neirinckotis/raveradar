@@ -30,6 +30,8 @@ jobs:
           node-version: 22
       - name: Test de bronnen (zonder iets op te slaan)
         if: github.event_name == 'push'
+        env:
+          DUMP_TEXT: "1"
         run: node scripts/import/run.mjs --probe scripts/import/probe-kandidaten.json
       - name: Importeer naar Inzendingen
         if: github.event_name != 'push'
