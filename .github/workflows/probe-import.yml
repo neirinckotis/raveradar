@@ -1,0 +1,22 @@
+name: Bronnen testen
+on:
+  push:
+    branches: [claude/project-thread-si3s6n]
+    paths: [scripts/import/**, .github/workflows/probe-import.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: >
+          node scripts/import/dump-pages.mjs
+          https://www.fuse.be/events/fuse-presents-weval-dj-set-ross-from-friends
+          https://www.clubvaag.be/agenda/amai-1
+          https://kompassklub.com/line-up/adam-beyer-kevin-de-vries-at-kompass/
+          https://garageklub.be/line-up/verknipt-nye/
+          https://chinastraat.be/
