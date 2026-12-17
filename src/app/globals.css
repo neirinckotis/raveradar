@@ -92,49 +92,109 @@
   }
 }
 
-/* ---- Event map (Leaflet + OpenStreetMap) ---- */
-.rr-map.leaflet-container {
-  background: #1c1c24;
+/* ---- Club map (MapLibre + OpenFreeMap) ---- */
+.rr-map {
   font-family: var(--font-sans);
 }
-/* Dark version of the standard OSM tiles, so the map fits the brand. */
-.rr-map .rr-tiles {
-  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.35);
+.rr-map .maplibregl-ctrl-group {
+  background: var(--color-midnight);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: none;
 }
-.rr-map .leaflet-control-attribution {
+.rr-map .maplibregl-ctrl-group button + button {
+  border-top-color: var(--color-line-strong);
+}
+.rr-map .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+.rr-map .maplibregl-ctrl-attrib {
   background: rgb(11 11 15 / 0.75);
   color: var(--color-silver);
 }
-.rr-map .leaflet-control-attribution a {
+.rr-map .maplibregl-ctrl-attrib a {
   color: var(--color-white);
 }
-.rr-map .leaflet-bar a {
-  background: var(--color-midnight);
-  color: var(--color-white);
-  border-color: var(--color-line-strong);
+.rr-map .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
 }
-.rr-map .leaflet-bar a:hover {
-  background: var(--color-surface-raised);
+.rr-club-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
 }
-.rr-pin {
+.rr-club-pin__disc {
   display: grid;
   place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
   border-radius: 9999px;
-  background: var(--color-lime);
-  color: var(--color-midnight);
+  background: var(--color-midnight);
+  color: var(--color-lime);
   font-weight: 700;
   font-size: 14px;
-  border: 3px solid var(--color-midnight);
-  box-shadow: 0 0 0 2px rgb(183 255 53 / 0.35), 0 6px 16px rgb(0 0 0 / 0.5);
-  transition: transform 150ms var(--ease-out-soft);
-  cursor: pointer;
+  letter-spacing: 0.02em;
+  border: 2.5px solid var(--color-lime);
+  box-shadow: 0 0 0 4px rgb(183 255 53 / 0.18), 0 8px 18px rgb(0 0 0 / 0.6);
+  transition: transform 160ms var(--ease-out-soft), box-shadow 160ms var(--ease-out-soft);
 }
-.rr-pin:hover,
-.rr-pin--active {
-  transform: scale(1.15);
-  background: var(--color-white);
-  box-shadow: 0 0 0 4px rgb(183 255 53 / 0.6), 0 6px 16px rgb(0 0 0 / 0.5);
+.rr-club-pin__disc img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.rr-pin--approx {
+.rr-club-pin__chip {
+  white-space: nowrap;
+  border-radius: 9999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--color-midnight);
+  color: var(--color-white);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.5);
+}
+.rr-club-pin[data-tonight="true"] .rr-club-pin__chip {
+  background: var(--color-lime);
+  color: var(--color-midnight);
+  border-color: var(--color-lime);
+}
+.rr-club-pin[data-tonight="true"] .rr-club-pin__disc {
+  animation: rr-pulse 2s ease-out infinite;
+}
+.rr-club-pin[data-approx="true"] .rr-club-pin__disc {
   border-style: dashed;
+}
+.rr-club-pin:hover .rr-club-pin__disc,
+.rr-club-pin[data-selected="true"] .rr-club-pin__disc {
+  transform: scale(1.15);
+  background: var(--color-lime);
+  color: var(--color-midnight);
+  box-shadow: 0 0 0 6px rgb(183 255 53 / 0.35), 0 8px 18px rgb(0 0 0 / 0.6);
+}
+@keyframes rr-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(183 255 53 / 0.55), 0 8px 18px rgb(0 0 0 / 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 16px rgb(183 255 53 / 0), 0 8px 18px rgb(0 0 0 / 0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rr-club-pin[data-tonight="true"] .rr-club-pin__disc {
+    animation: none;
+  }
+}
+.rr-map[data-far="true"] .rr-club-pin__chip {
+  display: none;
+}
+.rr-map[data-far="true"] .rr-club-pin__disc {
+  width: 36px;
+  height: 36px;
+  font-size: 12px;
 }

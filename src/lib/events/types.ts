@@ -13,6 +13,7 @@ export type Organizer = {
   slug: string;
   websiteUrl?: string;
   instagram?: string;
+  logoUrl?: string;
 };
 
 /**

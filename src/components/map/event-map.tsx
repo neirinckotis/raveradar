@@ -1,149 +1,200 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { EventSummary } from "@/lib/events/types";
 import { filterEvents, TIME_FILTERS, type TimeFilter } from "@/lib/events/filters";
-import { FEED_CITIES, findFeedCity } from "@/lib/locations";
+import { FEED_CITIES } from "@/lib/locations";
 import { slugify } from "@/lib/taxonomy";
 import { eventPoint } from "@/lib/geo";
 import { formatDay, formatTimeRange } from "@/lib/format";
 import { useQueryState } from "@/lib/hooks/use-query-state";
-import { EventGrid } from "@/components/events/event-grid";
 import { PillSelect } from "@/components/feed/pill-select";
-import { ClockIcon, CloseIcon, FeedIcon, MapIcon, MapPinIcon, TagIcon } from "@/components/ui/icons";
+import { ChevronRightIcon, ClockIcon, MapPinIcon, SearchIcon, TagIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import { LeafletMap, type MapPin } from "./leaflet-map";
+import { ClubMap, type ClubPin } from "./club-map";
 
 const TIMES = TIME_FILTERS.filter((t) => t.value !== "eigen");
-const COMPACT = "max-sm:[&>svg:first-child]:hidden max-sm:h-10 max-sm:gap-1.5 max-sm:pl-3 max-sm:pr-7 max-sm:text-xs max-sm:tracking-normal";
 
-type Venue = MapPin & { venue: string; city: string; address: string; events: EventSummary[] };
+type Club = ClubPin & {
+  venue: string;
+  city: string;
+  address: string;
+  events: EventSummary[];
+};
 
-/** All events on a map: one pin per venue, filters shared with the feed (stad, tijd, genre). */
+// ---- "Vanavond 23:00" / "Morgen 22:00" / "Vr 18 dec" in Belgian time ----
+const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels", year: "numeric", month: "2-digit", day: "2-digit" });
+const timeOnly = new Intl.DateTimeFormat("nl-BE", { timeZone: "Europe/Brussels", hour: "2-digit", minute: "2-digit" });
+function when(iso: string, now: Date) {
+  const d = new Date(iso);
+  const today = dayKey.format(now);
+  const tomorrow = dayKey.format(new Date(now.getTime() + 86_400_000));
+  const k = dayKey.format(d);
+  // Started earlier but still going (e.g. since last night): it is on tonight.
+  if (k === today || d < now) return { label: `Vanavond ${timeOnly.format(d)}`, tonight: true };
+  if (k === tomorrow) return { label: `Morgen ${timeOnly.format(d)}`, tonight: false };
+  const s = formatDay(iso).replace(".", "");
+  return { label: s.charAt(0).toUpperCase() + s.slice(1), tonight: false };
+}
+
+function initials(name: string) {
+  const words = name.replace(/^(club|the)\s+/i, "").split(/\s+/).filter(Boolean);
+  return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? "?").slice(0, 2)).toUpperCase();
+}
+
+/**
+ * Map page in the spirit of Studentenfeesten's "Spots": a list of clubs on the
+ * left (search, city pills with counts, cards) and a 3D map on the right where
+ * every club's building lights up in lime.
+ */
 export function EventMap({ events, genres }: { events: EventSummary[]; genres: string[] }) {
-  const { params, update, clear } = useQueryState();
+  const { params, update } = useQueryState();
   const [selected, setSelected] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [now, setNow] = useState<Date | null>(null);
+  // Relative labels ("Vanavond") depend on the visitor's clock: set after hydration.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setNow(new Date()), []);
 
   const citySlug = params.get("stad") ?? "";
-  const city = findFeedCity(citySlug);
   const timeParam = params.get("tijd") as TimeFilter | null;
   const time: TimeFilter = timeParam && TIMES.some((t) => t.value === timeParam) ? timeParam : "alles";
   const genre = params.get("genre") ?? "";
-  const view = params.get("weergave") === "lijst" ? "lijst" : "kaart";
 
-  const results = useMemo(
-    () => filterEvents(events, { city: city ? citySlug : undefined, genre: genre || undefined, time, sort: "datum" }),
-    [events, city, citySlug, genre, time],
-  );
+  // Time + genre + search; the city is applied per pill so every pill can show its count.
+  const matching = useMemo(() => filterEvents(events, { q, genre: genre || undefined, time, sort: "datum" }), [events, q, genre, time]);
 
-  const { venues, unmapped } = useMemo(() => {
-    const byKey = new Map<string, Venue>();
-    let unmapped = 0;
-    for (const e of results) {
+  const allClubs = useMemo(() => {
+    const byKey = new Map<string, Club>();
+    for (const e of matching) {
       const point = eventPoint(e);
-      if (!point) {
-        unmapped++;
+      if (!point) continue;
+      const key = slugify(`${e.venue}-${e.city}`);
+      const c = byKey.get(key);
+      if (c) {
+        c.events.push(e);
         continue;
       }
-      const key = slugify(`${e.venue}-${e.city}`) || `${point.lat},${point.lng}`;
-      const v = byKey.get(key);
-      if (v) {
-        v.events.push(e);
-        v.count++;
-      } else {
-        byKey.set(key, {
-          key,
-          ...point,
-          count: 1,
-          label: `${e.venue}, ${e.city}`,
-          venue: e.venue,
-          city: e.city,
-          address: [e.street?.split("\n")[0], [e.postalCode, e.city].filter(Boolean).join(" ")].filter(Boolean).join(", "),
-          events: [e],
-        });
-      }
+      const v = slugify(e.venue);
+      const o = slugify(e.organizer.name);
+      const organizerIsVenue = Boolean(v && o && (o.includes(v) || v.includes(o)));
+      byKey.set(key, {
+        key,
+        ...point,
+        name: e.venue,
+        initials: initials(e.venue),
+        logoUrl: organizerIsVenue ? e.organizer.logoUrl : undefined,
+        venue: e.venue,
+        city: e.city,
+        address: [e.street?.split("\n")[0], [e.postalCode, e.city].filter(Boolean).join(" ")].filter(Boolean).join(", "),
+        events: [e],
+        tonight: false,
+      });
     }
-    // Venues whose exact spot is unknown share the city centre: spread them a little so every pin stays clickable.
+    const clubs = [...byKey.values()];
     const seen = new Map<string, number>();
-    for (const v of byKey.values()) {
-      const spot = `${v.lat.toFixed(4)},${v.lng.toFixed(4)}`;
+    for (const c of clubs) {
+      if (now) {
+        const w = when(c.events[0].startsAt, now);
+        c.chip = w.label;
+        c.tonight = w.tonight;
+      }
+      // Clubs with only a city (no exact spot yet) share its centre: fan them out a little.
+      if (!c.approximate) continue;
+      const spot = `${c.lat.toFixed(3)},${c.lng.toFixed(3)}`;
       const n = seen.get(spot) ?? 0;
       seen.set(spot, n + 1);
       if (n > 0) {
-        const angle = n * 2.4;
-        v.lat += Math.sin(angle) * 0.004 * Math.sqrt(n);
-        v.lng += Math.cos(angle) * 0.006 * Math.sqrt(n);
+        c.lat += Math.sin(n * 2.4) * 0.003 * Math.sqrt(n);
+        c.lng += Math.cos(n * 2.4) * 0.005 * Math.sqrt(n);
       }
     }
-    return { venues: [...byKey.values()], unmapped };
-  }, [results]);
+    // Tonight first, then by next event.
+    return clubs.sort((a, b) => Number(b.tonight) - Number(a.tonight) || Date.parse(a.events[0].startsAt) - Date.parse(b.events[0].startsAt));
+  }, [matching, now]);
 
-  const active = venues.find((v) => v.key === selected) ?? null;
+  const counts = useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const c of allClubs) m[slugify(c.city)] = (m[slugify(c.city)] ?? 0) + 1;
+    return m;
+  }, [allClubs]);
+  const city = FEED_CITIES.find((c) => slugify(c.name) === citySlug);
+  const clubs = useMemo(() => (city ? allClubs.filter((c) => slugify(c.city) === citySlug) : allClubs), [allClubs, city, citySlug]);
+  const totalEvents = clubs.reduce((n, c) => n + c.events.length, 0);
+
+  // Keep the selected card in view when a pin is clicked.
+  const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (!selected) return;
+    listRef.current?.querySelector(`[data-club="${selected}"]`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [selected]);
+
   const genreLabel = genres.find((g) => slugify(g) === genre);
   const timeLabel = TIMES.find((t) => t.value === time)?.label ?? "Aankomend";
-  const hasFilters = Boolean(city || genre || time !== "alles");
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
-      <header className="flex flex-col items-center text-center">
-        <h1>
-          <span className="block text-sm font-semibold uppercase tracking-[0.3em] text-lime">Raves op de kaart</span>
-          <span className="mt-2 block text-4xl font-bold tracking-tight sm:text-6xl">{city ? city.name : "België"}</span>
-        </h1>
-        <PillSelect
-          label="Kies een stad"
-          display={city ? "Andere stad" : "Kies je stad"}
-          icon={MapPinIcon}
-          value={city ? citySlug : ""}
-          onChange={(v) => {
-            setSelected(null);
-            update({ stad: v || null });
-          }}
-          caps={false}
-          className="mt-4 h-11 pl-5 text-base sm:mt-5 sm:h-12"
-        >
-          <option value="">Heel België</option>
-          {FEED_CITIES.map((c) => (
-            <option key={c.name} value={slugify(c.name)}>
-              {c.name}
-            </option>
-          ))}
-        </PillSelect>
-      </header>
+    <div className="flex flex-col lg:-mb-12 lg:h-dvh lg:flex-row">
+      {/* ---------- list ---------- */}
+      <section className="order-2 flex min-h-0 flex-col px-4 pb-8 pt-3 sm:px-6 lg:order-1 lg:w-[440px] lg:shrink-0 lg:overflow-y-auto lg:px-8 lg:py-10 xl:w-[480px]">
+        <h1 className="sr-only text-6xl font-bold tracking-tight lg:not-sr-only">Kaart</h1>
 
-      <div className="mt-6 flex items-center justify-between gap-2 sm:mt-8">
-        <div className="flex gap-2">
-          <PillSelect
-            label="Wanneer"
-            display={timeLabel}
-            icon={ClockIcon}
-            value={time}
-            active={time !== "alles"}
-            onChange={(v) => {
+        <form role="search" className="relative lg:mt-7" onSubmit={(e) => e.preventDefault()}>
+          <label htmlFor="map-q" className="sr-only">
+            Zoek een club, event of DJ
+          </label>
+          <SearchIcon className="pointer-events-none absolute left-5 top-1/2 size-5 -translate-y-1/2 text-silver" />
+          <input
+            id="map-q"
+            type="search"
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
               setSelected(null);
-              update({ tijd: v === "alles" ? null : v });
             }}
-            className={COMPACT}
-          >
+            placeholder="Zoek een club, event of DJ…"
+            autoComplete="off"
+            enterKeyHint="search"
+            className="h-14 w-full rounded-full border border-line-strong bg-surface pl-14 pr-5 text-white placeholder:text-silver/80 hover:border-silver focus:border-lime focus:outline-none"
+          />
+        </form>
+
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Stad">
+          <CityPill
+            active={!city}
+            label="Alles"
+            count={allClubs.length}
+            onClick={() => {
+              setSelected(null);
+              update({ stad: null });
+            }}
+          />
+          {FEED_CITIES.map((c) => {
+            const slug = slugify(c.name);
+            return (
+              <CityPill
+                key={slug}
+                active={citySlug === slug}
+                label={c.name}
+                count={counts[slug] ?? 0}
+                onClick={() => {
+                  setSelected(null);
+                  update({ stad: slug });
+                }}
+              />
+            );
+          })}
+        </div>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <PillSelect label="Wanneer" display={timeLabel} icon={ClockIcon} value={time} active={time !== "alles"} onChange={(v) => update({ tijd: v === "alles" ? null : v })} className="h-10 text-xs">
             {TIMES.map((t) => (
               <option key={t.value} value={t.value}>
                 {t.label}
               </option>
             ))}
           </PillSelect>
-          <PillSelect
-            label="Genre"
-            display={genreLabel ?? "Genre"}
-            icon={TagIcon}
-            value={genreLabel ? genre : ""}
-            active={Boolean(genreLabel)}
-            onChange={(v) => {
-              setSelected(null);
-              update({ genre: v || null });
-            }}
-            className={COMPACT}
-          >
+          <PillSelect label="Genre" display={genreLabel ?? "Genre"} icon={TagIcon} value={genreLabel ? genre : ""} active={Boolean(genreLabel)} onChange={(v) => update({ genre: v || null })} className="h-10 text-xs">
             <option value="">Alle genres</option>
             {genres.map((g) => (
               <option key={g} value={slugify(g)}>
@@ -152,119 +203,104 @@ export function EventMap({ events, genres }: { events: EventSummary[]; genres: s
             ))}
           </PillSelect>
         </div>
-        <div role="group" aria-label="Weergave" className="flex shrink-0 rounded-full border border-line-strong p-1">
-          {[
-            { v: "kaart", label: "Kaart", Icon: MapIcon },
-            { v: "lijst", label: "Lijst", Icon: FeedIcon },
-          ].map(({ v, label, Icon }) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={view === v}
-              aria-label={label}
-              onClick={() => update({ weergave: v === "kaart" ? null : v })}
-              className={cn(
-                "inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors max-sm:h-8 max-sm:px-2.5",
-                view === v ? "bg-lime text-midnight" : "text-silver hover:text-white",
-              )}
-            >
-              <Icon className="size-4" /> <span className="max-sm:hidden">{label}</span>
-            </button>
-          ))}
+
+        <p className="mb-4 mt-5 text-sm text-silver" aria-live="polite">
+          {clubs.length} {clubs.length === 1 ? "club" : "clubs"} · {totalEvents} {totalEvents === 1 ? "event" : "events"}
+        </p>
+
+        {clubs.length === 0 ? (
+          <div className="rounded-lg border border-line bg-surface px-6 py-12 text-center">
+            <p className="font-semibold">{events.length === 0 ? "Nog geen raves gepland" : "Niets gevonden"}</p>
+            <p className="mt-1 text-sm text-silver">{events.length === 0 ? "Kom snel terug!" : "Probeer een andere stad, periode of zoekterm."}</p>
+          </div>
+        ) : (
+          <ul ref={listRef} className="flex flex-col gap-3">
+            {clubs.map((c) => (
+              <ClubCard key={c.key} club={c} open={selected === c.key} onToggle={() => setSelected(selected === c.key ? null : c.key)} />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* ---------- map ---------- */}
+      <div className="order-1 p-3 sm:p-4 lg:order-2 lg:min-w-0 lg:flex-1 lg:py-6 lg:pl-0 lg:pr-6">
+        <div className="relative isolate h-[50dvh] min-h-[320px] overflow-hidden rounded-lg border border-line bg-midnight lg:h-full">
+          <ClubMap pins={clubs} selected={selected} onSelect={setSelected} />
         </div>
       </div>
+    </div>
+  );
+}
 
-      <p className="mb-4 mt-4 text-sm text-silver sm:mb-5 sm:mt-6" aria-live="polite">
-        {results.length} {results.length === 1 ? "event" : "events"}
-        {view === "kaart" && ` op ${venues.length} ${venues.length === 1 ? "locatie" : "locaties"}`}
-        {view === "kaart" && unmapped > 0 && ` · ${unmapped} zonder locatie`}
-        {hasFilters && (
-          <>
-            {" · "}
-            <button
-              type="button"
-              onClick={() => {
-                setSelected(null);
-                clear();
-              }}
-              className="text-white underline-offset-4 hover:underline"
-            >
-              Filters wissen
-            </button>
-          </>
-        )}
-      </p>
-
-      {view === "lijst" ? (
-        results.length > 0 ? (
-          <EventGrid events={results} />
-        ) : (
-          <Empty none={events.length === 0} />
-        )
-      ) : (
-        <div className="relative isolate h-[68dvh] min-h-[420px] sm:h-[calc(100dvh-20rem)] overflow-hidden rounded-lg border border-line bg-surface">
-          <LeafletMap pins={venues} selected={selected} onSelect={setSelected} />
-          {active && <VenuePanel venue={active} onClose={() => setSelected(null)} />}
-          {!active && venues.length > 0 && (
-            <p className="pointer-events-none absolute bottom-3 left-1/2 z-[500] -translate-x-1/2 whitespace-nowrap rounded-full bg-midnight/85 px-4 py-2 text-xs text-silver backdrop-blur-sm">
-              Tik op een pin om de events te zien
-            </p>
-          )}
-          {venues.length === 0 && (
-            <div className="absolute inset-0 z-[500] grid place-items-center bg-midnight/60 p-6">
-              <Empty none={events.length === 0} />
-            </div>
-          )}
-        </div>
+function CityPill({ active, label, count, onClick }: { active: boolean; label: string; count: number; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        "inline-flex h-10 items-center gap-2 rounded-full border px-4 text-xs font-semibold uppercase tracking-wide transition-colors",
+        active ? "border-lime bg-lime text-midnight" : "border-line-strong text-white hover:border-silver",
       )}
-    </div>
-  );
-}
-
-function Empty({ none }: { none: boolean }) {
-  return (
-    <div className="rounded-lg border border-line bg-surface px-6 py-16 text-center">
-      <p className="text-lg font-semibold">{none ? "Nog geen raves gepland" : "Geen events gevonden"}</p>
-      <p className="mt-2 text-silver">{none ? "De agenda wordt elke dag aangevuld. Kom snel terug!" : "Probeer een andere stad, periode of genre."}</p>
-    </div>
-  );
-}
-
-function VenuePanel({ venue, onClose }: { venue: Venue; onClose: () => void }) {
-  return (
-    <section
-      aria-label={`Events in ${venue.venue}`}
-      className="absolute inset-x-2 bottom-2 z-[500] flex max-h-[60%] flex-col overflow-hidden rounded-lg border border-line-strong bg-midnight/95 shadow-2xl backdrop-blur-md sm:inset-x-auto sm:left-3 sm:top-3 sm:bottom-3 sm:max-h-none sm:w-96"
     >
-      <header className="flex items-start gap-3 border-b border-line p-4">
-        <MapPinIcon className="mt-1 size-5 shrink-0 text-lime" />
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate text-lg font-bold">{venue.venue}</h2>
-          <p className="truncate text-sm text-silver">{venue.address || venue.city}</p>
-          {venue.approximate && <p className="mt-1 text-xs text-silver/80">Ligging bij benadering (centrum {venue.city})</p>}
-        </div>
-        <button type="button" onClick={onClose} aria-label="Sluiten" className="grid size-9 shrink-0 place-items-center rounded-full border border-line-strong hover:border-silver">
-          <CloseIcon className="size-4" />
-        </button>
-      </header>
-      <ul className="flex-1 divide-y divide-line overflow-y-auto">
-        {venue.events.map((e) => (
-          <li key={e.id}>
-            <Link href={`/events/${e.slug}`} className="flex gap-3 px-4 py-3 transition-colors hover:bg-surface-raised">
-              <span className="w-14 shrink-0 rounded-md bg-surface-raised px-1.5 py-1.5 text-center text-[11px] font-semibold uppercase leading-tight tracking-wide">
-                {formatDay(e.startsAt)}
+      {label}
+      <span className={active ? "text-midnight/60" : "text-silver"}>{count}</span>
+    </button>
+  );
+}
+
+function ClubCard({ club, open, onToggle }: { club: Club; open: boolean; onToggle: () => void }) {
+  return (
+    <li data-club={club.key} className={cn("overflow-hidden rounded-lg border bg-surface transition-colors", open ? "border-lime" : "border-line hover:border-line-strong")}>
+      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-start gap-4 p-4 text-left">
+        <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-midnight text-lg font-bold text-lime">
+          {club.logoUrl ? <Image src={club.logoUrl} alt="" fill sizes="56px" className="object-cover" /> : club.initials}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-xl font-bold tracking-tight">{club.venue}</span>
+          <span className="mt-0.5 flex items-center gap-1 text-sm text-silver">
+            <MapPinIcon className="size-3.5 shrink-0" />
+            <span className="truncate">{club.address || club.city}</span>
+          </span>
+          <span className="mt-2.5 flex flex-wrap gap-1.5">
+            {club.chip && (
+              <span
+                className={cn(
+                  "inline-flex h-7 items-center rounded-full px-3 text-xs font-semibold uppercase tracking-wide",
+                  club.tonight ? "bg-lime text-midnight" : "border border-line-strong text-white",
+                )}
+              >
+                {club.chip}
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="line-clamp-2 font-semibold leading-snug">{e.name}</span>
-                <span className="mt-0.5 block truncate text-xs text-silver">
-                  {formatTimeRange(e.startsAt, e.endsAt)}
-                  {e.genres.length > 0 && ` · ${e.genres.slice(0, 3).join(", ")}`}
+            )}
+            <span className="inline-flex h-7 items-center rounded-full border border-line-strong px-3 text-xs font-semibold uppercase tracking-wide text-silver">
+              {club.events.length} {club.events.length === 1 ? "event" : "events"}
+            </span>
+          </span>
+        </span>
+        <ChevronRightIcon className={cn("mt-1 size-5 shrink-0 text-silver transition-transform", open && "rotate-90 text-lime")} />
+      </button>
+      {open && (
+        <ul className="divide-y divide-line border-t border-line">
+          {club.events.map((e) => (
+            <li key={e.id}>
+              <Link href={`/events/${e.slug}`} className="flex gap-3 px-4 py-3 transition-colors hover:bg-surface-raised">
+                <span className="w-14 shrink-0 rounded-md bg-surface-raised px-1.5 py-1.5 text-center text-[11px] font-semibold uppercase leading-tight tracking-wide">
+                  {formatDay(e.startsAt)}
                 </span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+                <span className="min-w-0 flex-1">
+                  <span className="line-clamp-2 font-semibold leading-snug">{e.name}</span>
+                  <span className="mt-0.5 block truncate text-xs text-silver">
+                    {formatTimeRange(e.startsAt, e.endsAt)}
+                    {e.genres.length > 0 && ` · ${e.genres.slice(0, 3).join(", ")}`}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+          {club.approximate && <li className="px-4 py-2 text-xs text-silver">Plek op de kaart bij benadering (centrum {club.city}).</li>}
+        </ul>
+      )}
+    </li>
   );
 }

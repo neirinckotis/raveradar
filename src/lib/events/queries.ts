@@ -15,7 +15,7 @@ export const EVENT_SELECT = `
   id, slug, name, type, description, starts_at, ends_at, price_from, ticket_url, website_url,
   instagram, facebook, min_age, cover_url, popularity, featured, is_demo,
   location:locations ( name, street, postal_code, city, province, lat, lng ),
-  organizer:organizers ( name, slug, website_url, instagram ),
+  organizer:organizers ( name, slug, website_url, instagram, logo_url ),
   event_genres ( genre:genres ( name, sort_order ) ),
   event_artists ( position, artist:artists ( slug, name, photo_url, artist_genres ( genre:genres ( name ) ) ) )
 `;
@@ -39,7 +39,7 @@ export type EventRow = {
   featured: boolean;
   is_demo: boolean;
   location: { name: string; street: string | null; postal_code: string | null; city: string; province: string; lat: number | null; lng: number | null } | null;
-  organizer: { name: string; slug: string; website_url: string | null; instagram: string | null } | null;
+  organizer: { name: string; slug: string; website_url: string | null; instagram: string | null; logo_url: string | null } | null;
   event_genres: { genre: { name: string; sort_order: number } | null }[];
   event_artists: {
     position: number;
@@ -78,6 +78,7 @@ export function toEvent(r: EventRow): EventSummary {
       slug: r.organizer?.slug ?? "",
       websiteUrl: opt(r.organizer?.website_url ?? null),
       instagram: opt(r.organizer?.instagram ?? null),
+      logoUrl: opt(r.organizer?.logo_url ?? null),
     },
     description: opt(r.description),
     priceFrom: r.price_from === null ? undefined : Number(r.price_from),
