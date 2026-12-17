@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { cn } from "@/lib/cn";
+import { SUPABASE_URL } from "@/lib/supabase/config";
 
 /**
  * Event cover image. When no cover is available we draw a quiet,
@@ -21,7 +22,8 @@ export function EventCover({
   return (
     <div className={cn("relative aspect-[16/10] overflow-hidden bg-surface-raised", className)}>
       {src ? (
-        <Image src={src} alt="" fill sizes={sizes} className="object-cover" />
+        // Images from other sites (e.g. not yet copied by the importer) are shown as they are.
+        <Image src={src} alt="" fill sizes={sizes} unoptimized={!src.startsWith(`${SUPABASE_URL}/`)} className="object-cover" />
       ) : (
         <CoverPattern seed={seed} label={name} />
       )}

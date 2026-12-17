@@ -6,7 +6,8 @@
 // Needs SUPABASE_SECRET_KEY (GitHub secret) for the first form. Nothing is published:
 // every new event lands in Inzendingen, where an admin approves it.
 import { readFile, appendFile } from "node:fs/promises";
-import { scrapeSource } from "./scrape.mjs";
+import { pageImage, politeGet, scrapeSource } from "./scrape.mjs";
+import { isOwnImage, mirrorImage } from "./images.mjs";
 
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://xnhpuxfkuzzedrbayqnj.supabase.co";
 const KEY = process.env.SUPABASE_SECRET_KEY || "";
@@ -25,6 +26,56 @@ async function db(path, init = {}) {
   const body = await res.text();
   if (!res.ok) throw new Error(`database ${res.status}: ${body.slice(0, 300)}`);
   return body ? JSON.parse(body) : null;
+}
+
+/** Earlier imports (and events made from them) that still point at the organizer's own image. */
+async function backfillImages() {
+  const opts = { supabaseUrl: SUPABASE_URL, key: KEY };
+  let fixed = 0;
+  // Look up the picture again on the event's own page when the import found none.
+  const findImage = async (page) => {
+    if (!page) return null;
+    try {
+      const r = await politeGet(page);
+      if (r.status >= 400) return null;
+      const src = pageImage(r.text);
+      return src ? new URL(src, r.url).toString() : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const subs = await db("event_submissions?select=id,payload,source_url&source=eq.import&status=eq.pending&limit=500");
+  for (const s of subs) {
+    let url = s.payload?.cover_url;
+    if (!url && !s.payload?.image_checked) {
+      url = await findImage(s.source_url);
+      if (!url) {
+        await db(`event_submissions?id=eq.${s.id}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ payload: { ...s.payload, image_checked: true } }) });
+        continue;
+      }
+    }
+    if (!url || isOwnImage(url, SUPABASE_URL)) continue;
+    const mirrored = await mirrorImage(url, opts);
+    if (mirrored === s.payload?.cover_url) continue;
+    await db(`event_submissions?id=eq.${s.id}`, {
+      method: "PATCH",
+      headers: { prefer: "return=minimal" },
+      body: JSON.stringify({ payload: { ...s.payload, cover_url: mirrored } }),
+    });
+    fixed++;
+  }
+  const events = await db("events?select=id,cover_url,website_url&source=eq.import&limit=1000");
+  for (const e of events) {
+    if (isOwnImage(e.cover_url, SUPABASE_URL)) continue;
+    const original = e.cover_url ?? (await findImage(e.website_url));
+    if (!original) continue;
+    const mirrored = await mirrorImage(original, opts);
+    if (mirrored === e.cover_url) continue;
+    await db(`events?id=eq.${e.id}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ cover_url: mirrored }) });
+    fixed++;
+  }
+  if (fixed) console.log(`Afbeeldingen overgezet: ${fixed}`);
 }
 
 async function main() {
@@ -51,6 +102,9 @@ async function main() {
     let result = { new: 0, known: 0, duplicates: 0 };
     let error = r.error;
     if (!probe) {
+      for (const e of r.events) {
+        if (e.payload.cover_url) e.payload.cover_url = await mirrorImage(e.payload.cover_url, { supabaseUrl: SUPABASE_URL, key: KEY });
+      }
       try {
         result = await db("rpc/import_submit_events", {
           method: "POST",
@@ -68,6 +122,8 @@ async function main() {
     if (probe) for (const e of r.events.slice(0, 3)) console.log(`   - ${e.payload.starts_at} ${e.payload.name} @ ${e.payload.venue}, ${e.payload.city} [${e.payload.lineup.slice(0, 4).join(", ")}]`);
     summary.push(`| ${source.name} | ${r.events.length} | ${probe ? r.method ?? "–" : result.new} | ${error ?? ""} |`);
   }
+
+  if (!probe) await backfillImages();
 
   if (process.env.GITHUB_STEP_SUMMARY) {
     await appendFile(
