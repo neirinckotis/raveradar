@@ -94,16 +94,6 @@ async function main() {
   const only = process.env.ONLY_SOURCE?.trim().toLowerCase();
   if (only) sources = sources.filter((s) => s.name.toLowerCase().includes(only));
 
-  if (probe && process.env.DUMP_HTML) {
-    const { politeGet } = await import("./scrape.mjs");
-    for (const s of sources) {
-      const r = await politeGet(s.url);
-      const i = r.text.search(/event-modal|Read more/i);
-      console.log(`HTML ${s.name} (${r.text.length} tekens, positie ${i}):`);
-      console.log(r.text.slice(Math.max(0, i - 2500), i + 2500).replace(/\s+/g, " "));
-    }
-  }
-
   let totalNew = 0;
   for (const source of sources) {
     const started = Date.now();

@@ -633,6 +633,63 @@ export async function tribeEvents(origin) {
   }));
 }
 
+
+// ---------------------------------------------------------------------------
+// Site-specific readers, for agendas without any structured event data.
+// Each returns schema.org-like Event objects (see toPayload).
+// ---------------------------------------------------------------------------
+/** Unwraps Google / Facebook redirect links to the real ticket shop. */
+export function unwrapLink(href) {
+  try {
+    const u = new URL(decodeEntities(href));
+    const inner = (/google\.[a-z.]+$/.test(u.hostname) && u.pathname === "/url" && (u.searchParams.get("url") || u.searchParams.get("q")))
+      || (/(^|\.)facebook\.com$/.test(u.hostname) && u.pathname === "/l.php" && u.searchParams.get("u"));
+    if (!inner) return u.toString();
+    const clean = new URL(inner);
+    clean.searchParams.delete("fbclid");
+    return clean.toString();
+  } catch {
+    return null;
+  }
+}
+
+const CUSTOM = {
+  // Webflow agenda: cards with "18 . 12", a title, a ticket link and a picture.
+  "chinastraat.be": (html, pageUrl) => {
+    const out = [];
+    const cards = html.split(/(?=<div[^>]+role="listitem"[^>]*class="agenda_card-wrap)/i).slice(1);
+    for (const card of cards) {
+      const where = card.match(/data-filter-name="([^"]*)"/i)?.[1] ?? "";
+      if (where && !/chinastraat/i.test(where)) continue; // Bar Bricolage = the summer bar, no club nights
+      const parts = [...card.matchAll(/class="agenda_date_start[^"]*">([^<]*)</gi)].map((m) => m[1].trim()).filter((x) => /^\d+$/.test(x));
+      const name = stripHtml(card.match(/class="agenda_title[^"]*">([\s\S]*?)<\/div>/i)?.[1] ?? "");
+      if (parts.length < 2 || !name) continue;
+      const [d, m] = parts.map(Number);
+      const year = inferYear(m, d);
+      if (!year) continue;
+      const ticket = [...card.matchAll(/<a\b[^>]*href="([^"#][^"]*)"/gi)].map((x) => unwrapLink(x[1])).find(Boolean);
+      const img = card.match(/<img\b[^>]*class="agenda_image"[^>]*>/i)?.[0] ?? card.match(/<img\b[^>]*>/i)?.[0] ?? "";
+      const srcset = img.match(/srcset="([^"]+)"/i)?.[1];
+      const image = srcset ? srcset.split(",").map((x) => x.trim().split(/\s+/)).sort((a, b) => parseInt(b[1]) - parseInt(a[1]))[0][0] : img.match(/src="([^"]+)"/i)?.[1];
+      const slug = card.match(/data-modal-slug="([^"]+)"/i)?.[1];
+      out.push({
+        "@type": "Event",
+        name,
+        startDate: `${year}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`,
+        url: slug ? `${pageUrl.replace(/#.*$/, "").replace(/\/$/, "")}/#${slug}` : undefined,
+        offers: ticket ? { url: ticket } : undefined,
+        image: image ? decodeEntities(image) : undefined,
+      });
+    }
+    return out;
+  },
+};
+
+export function customEvents(html, pageUrl) {
+  const host = new URL(pageUrl).hostname.replace(/^www\./, "");
+  return CUSTOM[host]?.(html, pageUrl) ?? null;
+}
+
 // ---------------------------------------------------------------------------
 // One source
 // ---------------------------------------------------------------------------
@@ -673,7 +730,13 @@ export async function scrapeSource(source) {
       take(parseIcs(page.text, source.url), source.url);
       method = "ics";
     } else {
-      const objects = jsonLdObjects(page.text);
+      const custom = customEvents(page.text, page.url);
+      if (custom?.length) {
+        take(custom, page.url);
+        method = "maatwerk";
+        log.push(`maatwerk: ${custom.length} events`);
+      }
+      const objects = custom?.length ? [] : jsonLdObjects(page.text);
       const onPage = objects.filter(isEvent);
       take(objects, page.url);
       if (onPage.length) method = "json-ld";
@@ -681,7 +744,7 @@ export async function scrapeSource(source) {
 
       // Detail pages: when the agenda has no event data, or only thin data (no venue / line-up).
       const thin = onPage.length > 0 && onPage.every((o) => !o.location || !o.performer);
-      if (!onPage.length || thin) {
+      if (!custom?.length && (!onPage.length || thin)) {
         const links = eventLinks(page.text, page.url).slice(0, MAX_PAGES_PER_SOURCE);
         log.push(`${links.length} mogelijke eventpagina's gevonden`);
         let hits = 0;

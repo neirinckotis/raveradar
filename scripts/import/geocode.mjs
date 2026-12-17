@@ -24,6 +24,10 @@ const KNOWN_ADDRESSES = {
   "central station antwerp|antwerpen": { street: "Koningin Astridplein 27", postal_code: "2018" },
   "ampere|antwerpen": { street: "Simonsstraat 21", postal_code: "2018" },
   "mirano|brussel": { street: "Leuvensesteenweg 38", postal_code: "1210" },
+  "garage klub|antwerpen": { street: "Noorderlaan 72", postal_code: "2030" },
+  "chinastraat|gent": { street: "Chinastraat 1", postal_code: "9000" },
+  "umi|brussel": { street: "Kaasmarkt 10", postal_code: "1000" },
+  "decadance|gent": { street: "Overpoortstraat 76", postal_code: "9000" },
 };
 const norm = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
