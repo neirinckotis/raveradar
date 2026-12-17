@@ -500,7 +500,7 @@ export function cleanTitle(raw, source) {
 
 // Venues that also program bands, talks or exhibitions: only their DJ / club nights are kept.
 const DANCE_ONLY_HOSTS = /(^|\.)kinkystar\.com$/i;
-const DANCE_NIGHT = /\b(dj'?s?|dj-?set|techno|house|disco|club ?night|clubnacht|rave|dance|electro|drum ?(&|and|n) ?bass|dnb|jungle|garage|breaks?|trance|acid|ebm|darkwave|afterparty|party|fuif)\b/i;
+const DANCE_NIGHT = /\b(dj'?s?|dj-?set|b2b|techno|house|disco|club ?night|clubnacht|rave|dance|electro\w*|drum ?(&|and|n) ?bass|dnb|jungl\w*|garage|breaks?|trance|acid|ebm|afterparty|all night long)\b/i;
 const danceOnly = (source) => {
   try {
     return DANCE_ONLY_HOSTS.test(new URL(source.url).hostname);
@@ -511,7 +511,7 @@ const danceOnly = (source) => {
 
 export function toPayload(o, pageUrl, source) {
   const name = cleanTitle(str(o.name, 200), source);
-  if (name && danceOnly(source) && !DANCE_NIGHT.test(`${name} ${str(o.description, 1500) ?? ""}`)) return { skip: "geen DJ-avond" };
+  if (name && danceOnly(source) && !DANCE_NIGHT.test(`${name} ${str(o.description, 1500) ?? ""} ${o._pageText ?? ""}`)) return { skip: "geen DJ-avond" };
   const starts = normalizeDate(o.startDate ?? o.startdate);
   if (!name || !starts) return { skip: "geen naam of datum" };
   if (/^(agenda|events?|evenementen|programma|program(me)?|kalender|calendar|tickets|line-?up|home)$/i.test(name)) return { skip: "geen echt event" };
@@ -761,6 +761,30 @@ export function unwrapLink(href) {
 }
 
 const CUSTOM = {
+  // WordPress block theme: each event is a post in the list; the post date is the event date.
+  // Only the category "Nightlife" (the hall also hosts talks, concerts and listening sessions).
+  "clubwintercircus.be": (html) => {
+    const out = [];
+    const items = html.split(/(?=<li\b[^>]*class="[^"]*\bwp-block-post\b)/i).slice(1);
+    for (const item of items) {
+      const cls = item.match(/^<li\b[^>]*class="([^"]*)"/i)?.[1] ?? "";
+      if (!/\bcategory-nightlife\b/.test(cls)) continue;
+      const a = item.match(/<h2[^>]*>\s*<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i);
+      const when = item.match(/<time[^>]*datetime="([^"]+)"/i)?.[1];
+      if (!a || !when) continue;
+      const img = item.match(/<img\b[^>]*>/i)?.[0] ?? "";
+      const srcset = img.match(/srcset="([^"]+)"/i)?.[1];
+      const image = srcset ? srcset.split(",").map((x) => x.trim().split(/\s+/)).sort((x, y) => parseInt(y[1]) - parseInt(x[1]))[0][0] : img.match(/src="([^"]+)"/i)?.[1];
+      out.push({
+        "@type": "Event",
+        name: decodeEntities(stripHtml(a[2])),
+        startDate: when,
+        url: decodeEntities(a[1]),
+        image: image ? decodeEntities(image) : undefined,
+      });
+    }
+    return out;
+  },
   // Webflow agenda: cards with "18 . 12", a title, a ticket link and a picture.
   "chinastraat.be": (html, pageUrl) => {
     const out = [];
@@ -883,6 +907,7 @@ export async function scrapeSource(source) {
               hits++;
               // A detail page replaces the thin agenda entry for the same event.
               for (const o of objs) {
+                if (danceOnly(source)) o._pageText = mainText(p.text).slice(0, 3000);
                 if (!o.performer && !o.performers) {
                   const names = lineupFromHtml(p.text);
                   if (names.length) o.performer = names;
