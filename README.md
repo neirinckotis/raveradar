@@ -40,14 +40,14 @@ docs/PLAN.md           implementation plan for all phases
 
 ## Brand assets
 
-The logo is a vector reconstruction of the reference: exactly four rounded lime bars plus the
+The logo: five rounded lime bars (tallest in the middle, from Otis's icon) plus the
 wordmark "Raves.be" in Space Grotesk ("Raves" Bold, ".be" Regular), converted to outlines.
 
 | File | Use |
 | --- | --- |
 | `public/brand/raves-logo.svg` | Main logo on dark backgrounds |
 | `public/brand/raves-logo-white.svg` / `-black.svg` | One-color variants |
-| `public/brand/raves-icon.svg` (+ `-white`, `-black`) | Four-bar icon only |
+| `public/brand/raves-icon.svg` (+ `-white`, `-black`) | Five-bar icon only |
 | `public/brand/raves-app-icon.svg` / `-rounded.svg` | App icon (square / rounded) |
 | `public/brand/png/*` | PNG exports for social media and external platforms |
 

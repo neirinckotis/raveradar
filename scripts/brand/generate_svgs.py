@@ -26,11 +26,16 @@ LIME = "#B7FF35"
 WHITE = "#FFFFFF"
 BLACK = "#0B0B0F"
 
-# Four bars, reconstructed from the reference logo (units = reference pixels).
-# x, y, width, height. Rounded ends => rx = width / 2.
+# Five rounded bars (Otis's icon, 2026-12-17), measured from the supplied image
+# and scaled so the tallest bar fills the 74-unit icon height. Bars are centered
+# vertically. Heights keep the original's proportions (second bar slightly taller
+# than the fourth). Rounded ends => rx = width / 2.
 BAR_W = 13
-BARS = [(0, 35, 26), (19, 17, 57), (38, 0, 54), (57, 22, 42)]
-ICON_W, ICON_H = 70, 74
+BAR_PITCH = 22
+BAR_HEIGHTS = [23, 48, 74, 42, 23]
+ICON_H = 74
+ICON_W = BAR_PITCH * (len(BAR_HEIGHTS) - 1) + BAR_W
+BARS = [(i * BAR_PITCH, (ICON_H - h) / 2, h) for i, h in enumerate(BAR_HEIGHTS)]
 
 CAP_HEIGHT = 40  # wordmark cap height relative to icon height 74
 BASELINE = 55  # baseline y inside the icon box
@@ -126,9 +131,9 @@ def main():
         "raves-icon-black.svg": svg(ICON_W, ICON_H, f'<path fill="{BLACK}" d="{bars_path()}"/>', "Raves.be"),
     }
 
-    # App icon: square, Midnight Black background, bars centered at ~56% height.
+    # App icon: square, Midnight Black background, bars centered (max 68% wide, 56% high).
     size = 1024
-    icon_scale = size * 0.56 / ICON_H
+    icon_scale = min(size * 0.56 / ICON_H, size * 0.68 / ICON_W)
     ox = (size - ICON_W * icon_scale) / 2
     oy = (size - ICON_H * icon_scale) / 2
     app_body = (

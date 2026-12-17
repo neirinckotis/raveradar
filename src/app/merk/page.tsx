@@ -86,7 +86,7 @@ export default async function DesignSystemPage() {
           ))}
         </ul>
         <p className="mt-4 max-w-2xl text-sm text-silver">
-          Altijd exact vier balkjes met afgeronde uiteinden. Laat rond het logo minstens één balkbreedte vrije ruimte. Geen
+          Altijd vijf balkjes met afgeronde uiteinden, de hoogste in het midden. Laat rond het logo minstens één balkbreedte vrije ruimte. Geen
           radarillustraties of extra symbolen.
         </p>
       </Section>
