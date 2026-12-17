@@ -1,0 +1,569 @@
+// Reads upcoming events from an organizer's or club's own website.
+//
+// Order of attempts for one source (an agenda URL):
+//   1. Event data in the page itself (schema.org JSON-LD, the format sites add for Google).
+//   2. Event detail pages linked from the agenda, each read the same way.
+//   3. A calendar feed (.ics) the site offers.
+// Every request first checks robots.txt, and requests to one site are spaced out.
+// No dependencies: runs on Node 20+.
+
+export const USER_AGENT = "RavesBeBot/1.0 (+https://raveradar-two.vercel.app)";
+const MAX_PAGES_PER_SOURCE = 40;
+const DELAY_MS = 1500;
+const TIMEOUT_MS = 20000;
+
+const EVENT_TYPES = new Set([
+  "event", "musicevent", "danceevent", "festival", "socialevent", "theaterevent", "comedyevent",
+  "exhibitionevent", "businessevent", "childrensevent", "educationevent", "foodevent", "literaryevent",
+  "publicationevent", "saleevent", "screeningevent", "sportsevent", "visualartsevent", "eventseries",
+]);
+
+// ---------------------------------------------------------------------------
+// HTTP with robots.txt and politeness
+// ---------------------------------------------------------------------------
+const robotsCache = new Map();
+const lastHit = new Map();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function rawGet(url, accept = "text/html,application/xhtml+xml,text/calendar;q=0.9,*/*;q=0.8") {
+  const host = new URL(url).host;
+  const wait = (lastHit.get(host) ?? 0) + DELAY_MS - Date.now();
+  if (wait > 0) await sleep(wait);
+  lastHit.set(host, Date.now());
+  const res = await fetch(url, {
+    headers: { "user-agent": USER_AGENT, accept, "accept-language": "nl-BE,nl;q=0.9,en;q=0.8,fr;q=0.7" },
+    redirect: "follow",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  const text = await res.text();
+  return { status: res.status, url: res.url || url, text, type: res.headers.get("content-type") ?? "" };
+}
+
+/** Parses robots.txt into the rule group that applies to us. */
+export function parseRobots(txt) {
+  const groups = [];
+  let current = null;
+  let lastWasAgent = false;
+  for (const raw of txt.split(/\r?\n/)) {
+    const line = raw.replace(/#.*$/, "").trim();
+    const m = line.match(/^([a-z-]+)\s*:\s*(.*)$/i);
+    if (!m) continue;
+    const key = m[1].toLowerCase();
+    const value = m[2].trim();
+    if (key === "user-agent") {
+      if (!lastWasAgent) groups.push((current = { agents: [], rules: [], delay: 0 }));
+      current.agents.push(value.toLowerCase());
+      lastWasAgent = true;
+      continue;
+    }
+    lastWasAgent = false;
+    if (!current) continue;
+    if (key === "allow" || key === "disallow") current.rules.push({ allow: key === "allow", path: value });
+    if (key === "crawl-delay") current.delay = Number(value) || 0;
+  }
+  const mine = groups.find((g) => g.agents.some((a) => a !== "*" && "ravesbebot".includes(a)));
+  return mine ?? groups.find((g) => g.agents.includes("*")) ?? { agents: [], rules: [], delay: 0 };
+}
+
+function ruleMatches(rulePath, path) {
+  if (!rulePath) return false;
+  const anchored = rulePath.endsWith("$");
+  const pattern = rulePath.replace(/\$$/, "").split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*");
+  return new RegExp("^" + pattern + (anchored ? "$" : "")).test(path);
+}
+
+/** Longest matching rule wins; Allow wins a tie. An empty Disallow allows everything. */
+export function robotsAllows(group, path) {
+  let best = null;
+  for (const r of group.rules) {
+    if (!r.path && !r.allow) continue;
+    if (!ruleMatches(r.path, path)) continue;
+    if (!best || r.path.length > best.path.length || (r.path.length === best.path.length && r.allow)) best = r;
+  }
+  return !best || best.allow;
+}
+
+async function robotsFor(url) {
+  const { origin } = new URL(url);
+  if (!robotsCache.has(origin)) {
+    let group = { agents: [], rules: [], delay: 0 };
+    try {
+      const r = await rawGet(`${origin}/robots.txt`, "text/plain,*/*");
+      if (r.status >= 200 && r.status < 300 && !/<html/i.test(r.text.slice(0, 500))) group = parseRobots(r.text);
+    } catch {
+      // No robots.txt reachable: the usual convention is that everything is allowed.
+    }
+    robotsCache.set(origin, group);
+  }
+  return robotsCache.get(origin);
+}
+
+export class Blocked extends Error {}
+
+/** Fetches a page if robots.txt allows it. Throws Blocked when it does not. */
+export async function politeGet(url) {
+  const u = new URL(url);
+  const robots = await robotsFor(url);
+  if (!robotsAllows(robots, u.pathname + u.search)) throw new Blocked(`robots.txt verbiedt ${u.pathname}`);
+  if (robots.delay > DELAY_MS / 1000) {
+    const wait = (lastHit.get(u.host) ?? 0) + robots.delay * 1000 - Date.now();
+    if (wait > 0) await sleep(Math.min(wait, 30000));
+  }
+  return rawGet(url);
+}
+
+// ---------------------------------------------------------------------------
+// HTML helpers
+// ---------------------------------------------------------------------------
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "…", ndash: "–", mdash: "—", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", eacute: "é", egrave: "è", euml: "ë", agrave: "à", ccedil: "ç", ouml: "ö", uuml: "ü", iuml: "ï" };
+export function decodeEntities(s) {
+  return String(s ?? "").replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
+    if (e[0] === "#") {
+      const code = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return Number.isFinite(code) && code > 0 && code < 0x110000 ? String.fromCodePoint(code) : m;
+    }
+    return ENTITIES[e.toLowerCase()] ?? m;
+  });
+}
+
+export function stripHtml(s) {
+  return decodeEntities(String(s ?? "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n\n").replace(/<[^>]+>/g, ""))
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/** All JSON-LD objects on a page, flattened (@graph, arrays, ItemList entries). */
+export function jsonLdObjects(html) {
+  const out = [];
+  const re = /<script[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi;
+  let m;
+  while ((m = re.exec(html))) {
+    let data;
+    const body = m[1].trim().replace(/^<!--|-->$/g, "").replace(/^\s*\/\/<!\[CDATA\[|\/\/\]\]>\s*$/g, "");
+    try {
+      data = JSON.parse(body);
+    } catch {
+      try {
+        data = JSON.parse(body.replace(/[\u0000-\u001f]+/g, " "));
+      } catch {
+        continue;
+      }
+    }
+    const walk = (node, depth = 0) => {
+      if (!node || typeof node !== "object" || depth > 6) return;
+      if (Array.isArray(node)) return node.forEach((n) => walk(n, depth + 1));
+      out.push(node);
+      if (node["@graph"]) walk(node["@graph"], depth + 1);
+      if (node.itemListElement) walk([].concat(node.itemListElement).map((e) => e?.item ?? e), depth + 1);
+      if (node.subEvent) walk(node.subEvent, depth + 1);
+      if (node.event) walk(node.event, depth + 1);
+      if (node.events) walk(node.events, depth + 1);
+    };
+    walk(data);
+  }
+  return out;
+}
+
+const typesOf = (o) => [].concat(o?.["@type"] ?? []).map((t) => String(t).toLowerCase().replace(/^.*[/#]/, ""));
+export const isEvent = (o) => typesOf(o).some((t) => EVENT_TYPES.has(t)) && (o.startDate || o.startdate);
+
+/** Links on the page that look like event detail pages on the same site. */
+export function eventLinks(html, baseUrl) {
+  const base = new URL(baseUrl);
+  const seen = new Set();
+  const re = /<a\b[^>]*href\s*=\s*["']([^"'#]+)["']/gi;
+  let m;
+  while ((m = re.exec(html))) {
+    let u;
+    try {
+      u = new URL(decodeEntities(m[1]), base);
+    } catch {
+      continue;
+    }
+    if (!/^https?:$/.test(u.protocol)) continue;
+    if (u.host.replace(/^www\./, "") !== base.host.replace(/^www\./, "")) continue;
+    const path = u.pathname.toLowerCase();
+    if (path === base.pathname.toLowerCase() || /\.(jpe?g|png|gif|webp|pdf|svg|zip|mp3)$/.test(path)) continue;
+    // A detail page sits one level below a section like /events/, /agenda/, /programma/ ...
+    if (!/\/(events?|agenda|programm?a|program|line-?up|party|parties|feest|nights?|e|evenement(en)?|evenements?|kalender|calendar|tickets?|shows?)\/[^/]+/.test(path)) continue;
+    if (/\/(page|category|categorie|tag|tags|genre|feed|archive|archief|past|verleden)\//.test(path)) continue;
+    u.hash = "";
+    seen.add(u.toString());
+  }
+  return [...seen];
+}
+
+/** URL of an iCalendar feed offered by the page. */
+export function icsLink(html, baseUrl) {
+  const m =
+    html.match(/<link[^>]+type=["']text\/calendar["'][^>]*href=["']([^"']+)["']/i) ||
+    html.match(/<link[^>]+href=["']([^"']+)["'][^>]*type=["']text\/calendar["']/i) ||
+    html.match(/href=["']((?:webcal|https?):[^"']+\.ics[^"']*|\/[^"']+\.ics[^"']*|[^"':]+\?ical=1[^"']*)["']/i);
+  if (!m) return null;
+  try {
+    return new URL(decodeEntities(m[1]).replace(/^webcal:/i, "https:"), baseUrl).toString();
+  } catch {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// iCalendar
+// ---------------------------------------------------------------------------
+function icsDate(value, params) {
+  const m = value.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/);
+  if (!m) return null;
+  const [, y, mo, d, h, mi, s, z] = m;
+  const local = `${y}-${mo}-${d}T${h ?? "22"}:${mi ?? "00"}:${s ?? "00"}`;
+  if (z) return `${local}Z`;
+  const tz = params.match(/TZID=([^;:]+)/)?.[1];
+  return withBrusselsOffset(local, tz && !/brussels|amsterdam|paris|berlin|europe/i.test(tz) ? null : "Europe/Brussels");
+}
+
+export function parseIcs(text, sourceUrl) {
+  const lines = text.replace(/\r?\n[ \t]/g, "").split(/\r?\n/);
+  const events = [];
+  let ev = null;
+  for (const line of lines) {
+    if (line === "BEGIN:VEVENT") ev = {};
+    else if (line === "END:VEVENT") {
+      if (ev?.start && ev.name) events.push(ev);
+      ev = null;
+    } else if (ev) {
+      const m = line.match(/^([A-Z-]+)((?:;[^:]*)?):(.*)$/);
+      if (!m) continue;
+      const [, key, params, raw] = m;
+      const value = raw.replace(/\\n/gi, "\n").replace(/\\([,;\\])/g, "$1");
+      if (key === "SUMMARY") ev.name = value;
+      if (key === "DTSTART") ev.start = icsDate(raw, params);
+      if (key === "DTEND") ev.end = icsDate(raw, params);
+      if (key === "LOCATION") ev.location = value;
+      if (key === "DESCRIPTION") ev.description = value;
+      if (key === "URL") ev.url = value;
+      if (key === "UID") ev.uid = value;
+    }
+  }
+  return events.map((e) => ({
+    "@type": "Event",
+    name: e.name,
+    startDate: e.start,
+    endDate: e.end,
+    description: e.description,
+    url: e.url || undefined,
+    location: e.location ? { name: e.location.split(",")[0], address: e.location } : undefined,
+    _id: e.uid ? `${sourceUrl}#${e.uid}` : undefined,
+  }));
+}
+
+// ---------------------------------------------------------------------------
+// Dates (Belgian local time)
+// ---------------------------------------------------------------------------
+/** "2026-12-20T23:00:00" in Brussels time -> ISO with the right offset (winter/summer time). */
+export function withBrusselsOffset(local, tz = "Europe/Brussels") {
+  if (!tz) return null;
+  const asUtc = new Date(`${local}Z`);
+  if (Number.isNaN(asUtc.getTime())) return null;
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: tz, hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
+  }).formatToParts(asUtc);
+  const get = (t) => Number(parts.find((p) => p.type === t)?.value);
+  const shown = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour") % 24, get("minute"), get("second"));
+  const offsetMs = shown - asUtc.getTime();
+  return new Date(asUtc.getTime() - offsetMs).toISOString();
+}
+
+export function normalizeDate(value, fallbackHour = "22:00") {
+  if (!value) return null;
+  const s = String(value).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return withBrusselsOffset(`${s}T${fallbackHour}:00`);
+  const noZone = s.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2})?)(?:\.\d+)?$/);
+  if (noZone) return withBrusselsOffset(`${noZone[1]}T${noZone[2].length === 5 ? noZone[2] + ":00" : noZone[2]}`);
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
+// ---------------------------------------------------------------------------
+// Turning a schema.org Event into a Raves.be submission payload
+// ---------------------------------------------------------------------------
+const CITY_ALIASES = {
+  antwerp: "Antwerpen", anvers: "Antwerpen", antwerpen: "Antwerpen",
+  ghent: "Gent", gand: "Gent", gent: "Gent",
+  brussels: "Brussel", bruxelles: "Brussel", brussel: "Brussel", "brussels-capital": "Brussel",
+  "city of brussels": "Brussel", "ville de bruxelles": "Brussel", "stad brussel": "Brussel",
+  ixelles: "Elsene", elsene: "Elsene", anderlecht: "Anderlecht", "saint-gilles": "Sint-Gillis", "sint-gillis": "Sint-Gillis",
+  schaerbeek: "Schaarbeek", schaarbeek: "Schaarbeek", forest: "Vorst", vorst: "Vorst", molenbeek: "Molenbeek",
+  "sint-jans-molenbeek": "Molenbeek", "molenbeek-saint-jean": "Molenbeek", louvain: "Leuven", leuven: "Leuven",
+  liege: "Luik", "liège": "Luik", luik: "Luik", bruges: "Brugge", brugge: "Brugge", malines: "Mechelen", mechelen: "Mechelen",
+  courtrai: "Kortrijk", kortrijk: "Kortrijk", ostend: "Oostende", ostende: "Oostende", oostende: "Oostende", hasselt: "Hasselt",
+};
+
+export function normalizeCity(city) {
+  if (!city) return null;
+  const c = String(city).replace(/\s*\(.*\)\s*/g, "").replace(/^\d{4}\s+/, "").trim();
+  return CITY_ALIASES[c.toLowerCase()] ?? c;
+}
+
+export function provinceForPostalCode(pc) {
+  const n = Number(pc);
+  if (!Number.isInteger(n) || n < 1000 || n > 9999) return null;
+  if (n < 1300) return "Brussel";
+  if (n < 1500) return "Waals-Brabant";
+  if (n < 2000) return "Vlaams-Brabant";
+  if (n < 3000) return "Antwerpen";
+  if (n < 3500) return "Vlaams-Brabant";
+  if (n < 4000) return "Limburg";
+  if (n < 5000) return "Luik";
+  if (n < 6000) return "Namen";
+  if (n < 6600) return "Henegouwen";
+  if (n < 7000) return "Luxemburg";
+  if (n < 8000) return "Henegouwen";
+  if (n < 9000) return "West-Vlaanderen";
+  return "Oost-Vlaanderen";
+}
+
+const PROVINCE_FOR_CITY = { Antwerpen: "Antwerpen", Gent: "Oost-Vlaanderen", Brussel: "Brussel", Elsene: "Brussel", Anderlecht: "Brussel", "Sint-Gillis": "Brussel", Schaarbeek: "Brussel", Vorst: "Brussel", Molenbeek: "Brussel", Leuven: "Vlaams-Brabant", Mechelen: "Antwerpen", Brugge: "West-Vlaanderen", Kortrijk: "West-Vlaanderen", Oostende: "West-Vlaanderen", Hasselt: "Limburg", Luik: "Luik" };
+
+const first = (v) => (Array.isArray(v) ? v[0] : v);
+const str = (v, max = 500) => {
+  const s = typeof v === "string" ? stripHtml(v) : typeof v === "number" ? String(v) : "";
+  return s ? s.slice(0, max).trim() : null;
+};
+const absUrl = (v, base) => {
+  const raw = typeof v === "string" ? v : v?.url ?? v?.contentUrl ?? v?.["@id"];
+  if (!raw || typeof raw !== "string") return null;
+  try {
+    const u = new URL(decodeEntities(raw.trim()), base);
+    return /^https?:$/.test(u.protocol) ? u.toString() : null;
+  } catch {
+    return null;
+  }
+};
+
+function addressParts(loc) {
+  const place = first(loc) ?? {};
+  if (typeof place === "string") return { venue: str(place, 120) };
+  const addr = first(place.address) ?? {};
+  if (typeof addr === "string") {
+    const pc = addr.match(/\b(\d{4})\s+([A-Za-zÀ-ÿ' -]+)/);
+    return {
+      venue: str(place.name, 120),
+      street: str(addr.split(",")[0], 120),
+      postal_code: pc?.[1] ?? null,
+      city: pc ? pc[2].trim() : null,
+      country: /belgi|belgique|\bBE\b/i.test(addr) ? "BE" : null,
+    };
+  }
+  const country = first(addr.addressCountry);
+  return {
+    venue: str(place.name, 120),
+    street: str(addr.streetAddress, 120),
+    postal_code: String(addr.postalCode ?? "").match(/\d{4}/)?.[0] ?? null,
+    city: str(addr.addressLocality, 60),
+    country: str(typeof country === "object" ? country?.name ?? country?.identifier : country, 40),
+  };
+}
+
+function guessType(o, text) {
+  if (typesOf(o).includes("festival") || /\bfestival\b/i.test(text)) return "Festival";
+  if (/\bopen[ -]?air\b/i.test(text)) return "Open air";
+  if (/\bafter(party|movie)?\b/i.test(text) && !/aftermovie/i.test(text)) return "Afterparty";
+  if (/\bwarehouse\b/i.test(text)) return "Warehouse";
+  if (/\brave\b/i.test(text)) return "Rave";
+  return "Clubnacht";
+}
+
+function lowestPrice(offers) {
+  const list = [].concat(offers ?? []).flatMap((o) => [o, ...[].concat(o?.offers ?? [])]);
+  const prices = list
+    .flatMap((o) => [o?.lowPrice, o?.price, o?.priceSpecification?.price])
+    .map((p) => Number(String(p ?? "").replace(",", ".").replace(/[^0-9.]/g, "")))
+    .filter((p) => Number.isFinite(p) && p > 0 && p < 10000);
+  if (prices.length) return Math.min(...prices);
+  return list.some((o) => String(o?.price) === "0") ? 0 : null;
+}
+
+/**
+ * Turns one schema.org Event into the payload of a submission. Returns null when
+ * it is not usable (in the past, not in Belgium, no date or name).
+ * `source` supplies defaults: organizer_name, venue, city, province, genres.
+ */
+export function toPayload(o, pageUrl, source) {
+  const name = str(o.name, 140);
+  const starts = normalizeDate(o.startDate ?? o.startdate);
+  if (!name || !starts) return { skip: "geen naam of datum" };
+  const now = Date.now();
+  const start = new Date(starts).getTime();
+  if (start < now - 6 * 3600e3) return { skip: "voorbij" };
+  if (start > now + 400 * 86400e3) return { skip: "te ver in de toekomst" };
+  if (o.eventStatus && /cancel/i.test(String(o.eventStatus))) return { skip: "geannuleerd" };
+
+  let ends = normalizeDate(o.endDate ?? o.enddate, "06:00");
+  if (ends && new Date(ends).getTime() <= start) {
+    // An end time before the start usually means "the next morning".
+    const next = new Date(new Date(ends).getTime() + 86400e3);
+    ends = next.getTime() > start && next.getTime() - start < 36 * 3600e3 ? next.toISOString() : null;
+  }
+  if (ends && new Date(ends).getTime() - start > 5 * 86400e3) ends = null;
+
+  const addr = addressParts(o.location);
+  if (addr.country && !/^(be|bel|belgi|belgium|belgië|belgie|belgique)/i.test(addr.country)) return { skip: `buitenland (${addr.country})` };
+
+  const city = normalizeCity(addr.city) ?? source.city ?? null;
+  const venue = addr.venue && addr.venue.toLowerCase() !== String(city).toLowerCase() ? addr.venue : source.venue ?? addr.venue;
+  if (!venue || !city) return { skip: "locatie onbekend" };
+  const province = provinceForPostalCode(addr.postal_code) ?? PROVINCE_FOR_CITY[city] ?? source.province ?? null;
+  if (!province) return { skip: "provincie onbekend" };
+
+  const url = absUrl(o.url, pageUrl) ?? (o["@id"] && /^https?:/.test(o["@id"]) ? absUrl(o["@id"], pageUrl) : null) ?? pageUrl;
+  const offer = first([].concat(o.offers ?? []).filter(Boolean));
+  const ticket = absUrl(offer?.url, pageUrl);
+  const description = str(o.description, 3000);
+  const lineup = [...new Set([].concat(o.performer ?? [], o.performers ?? []).map((p) => str(typeof p === "string" ? p : p?.name, 120)).filter(Boolean))].slice(0, 40);
+  const age = String(o.typicalAgeRange ?? "").match(/(\d{2})/)?.[1];
+  const text = `${name} ${description ?? ""}`;
+
+  return {
+    external_id: o._id ?? url + (url === pageUrl ? `#${name}#${starts}` : ""),
+    source_url: url,
+    payload: {
+      name,
+      type: guessType(o, text),
+      description,
+      starts_at: starts,
+      ends_at: ends,
+      venue,
+      street: addr.street ?? null,
+      postal_code: addr.postal_code ?? null,
+      city,
+      province,
+      genres: source.genres ?? [],
+      lineup,
+      organizer_name: source.organizer_name ?? source.name,
+      ticket_url: ticket ?? (url !== pageUrl ? url : null),
+      website_url: url,
+      instagram: null,
+      facebook: null,
+      price_from: lowestPrice(o.offers),
+      min_age: age ? Math.min(99, Number(age)) : null,
+      cover_url: absUrl(first(o.image), pageUrl),
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// One source
+// ---------------------------------------------------------------------------
+/**
+ * Reads one source. Returns { events: [{external_id, source_url, payload}], log: string[], method }.
+ * Never throws for site problems; those end up in `log` and `error`.
+ */
+export async function scrapeSource(source) {
+  const log = [];
+  const found = new Map();
+  let pages = 0;
+  let method = null;
+  const skipped = {};
+
+  const take = (objects, pageUrl) => {
+    let n = 0;
+    for (const o of objects.filter(isEvent)) {
+      const r = toPayload(o, pageUrl, source);
+      if (r.skip) {
+        skipped[r.skip] = (skipped[r.skip] ?? 0) + 1;
+        continue;
+      }
+      if (!found.has(r.external_id)) {
+        found.set(r.external_id, r);
+        n++;
+      }
+    }
+    return n;
+  };
+
+  try {
+    const page = await politeGet(source.url);
+    pages++;
+    if (page.status >= 400) throw new Error(`pagina gaf fout ${page.status}`);
+
+    if (/text\/calendar/i.test(page.type) || /^BEGIN:VCALENDAR/.test(page.text.trim())) {
+      take(parseIcs(page.text, source.url), source.url);
+      method = "ics";
+    } else {
+      const objects = jsonLdObjects(page.text);
+      const onPage = objects.filter(isEvent);
+      take(objects, page.url);
+      if (onPage.length) method = "json-ld";
+      log.push(`agenda: ${onPage.length} events in de pagina`);
+
+      // Detail pages: when the agenda has no event data, or only thin data (no venue / line-up).
+      const thin = onPage.length > 0 && onPage.every((o) => !o.location || !o.performer);
+      if (!onPage.length || thin) {
+        const links = eventLinks(page.text, page.url).slice(0, MAX_PAGES_PER_SOURCE);
+        log.push(`${links.length} mogelijke eventpagina's gevonden`);
+        let hits = 0;
+        for (const link of links) {
+          if (pages >= MAX_PAGES_PER_SOURCE) break;
+          try {
+            const p = await politeGet(link);
+            pages++;
+            if (p.status >= 400) continue;
+            const objs = jsonLdObjects(p.text).filter(isEvent);
+            if (objs.length) {
+              hits++;
+              // A detail page replaces the thin agenda entry for the same event.
+              for (const o of objs) {
+                const r = toPayload(o, p.url, source);
+                if (r.skip) {
+                  skipped[r.skip] = (skipped[r.skip] ?? 0) + 1;
+                  continue;
+                }
+                for (const [k, v] of found) if (v.payload.name === r.payload.name && v.payload.starts_at === r.payload.starts_at) found.delete(k);
+                found.set(r.external_id, r);
+              }
+            }
+          } catch (e) {
+            if (e instanceof Blocked) {
+              log.push(`overgeslagen: ${e.message}`);
+              break;
+            }
+          }
+          if (hits === 0 && pages >= 6) break; // First pages hold no event data: stop early.
+        }
+        if (hits) method = method ? `${method}+detail` : "detail";
+      }
+
+      if (!found.size) {
+        const nav = [...page.text.matchAll(/<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]{0,80}?)<\/a>/gi)]
+          .filter((m) => /agenda|events?|program|kalender|calendar|tickets|line-?up/i.test(m[1] + m[2]))
+          .map((m) => m[1])
+          .filter((v, i, a) => a.indexOf(v) === i)
+          .slice(0, 8);
+        if (nav.length) log.push(`agenda-links: ${nav.join(" ")}`);
+        const ics = icsLink(page.text, page.url);
+        if (ics) {
+          log.push(`agenda-feed gevonden: ${ics}`);
+          const feed = await politeGet(ics);
+          pages++;
+          if (feed.status < 400) {
+            take(parseIcs(feed.text, ics), page.url);
+            method = "ics";
+          }
+        }
+      }
+    }
+  } catch (e) {
+    const message = e instanceof Blocked ? e.message : e?.name === "TimeoutError" ? "site reageert niet" : String(e?.message ?? e);
+    return { events: [...found.values()], log, method, pages, skipped, error: message };
+  }
+
+  if (Object.keys(skipped).length) log.push(`overgeslagen: ${Object.entries(skipped).map(([k, v]) => `${v}× ${k}`).join(", ")}`);
+  return {
+    events: [...found.values()],
+    log,
+    method,
+    pages,
+    skipped,
+    error: found.size || method ? null : "geen leesbare eventgegevens op deze pagina (maatwerk nodig)",
+  };
+}
