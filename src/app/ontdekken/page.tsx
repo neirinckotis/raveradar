@@ -6,7 +6,8 @@ import { PageLoader } from "@/components/ui/logo-loader";
 import { DiscoverSearch } from "@/components/discover/discover-search";
 import { getEvents, getOrganizers } from "@/lib/events/queries";
 import { SectionHeader } from "@/components/sections/section-header";
-import { GENRES, PROVINCES, slugify } from "@/lib/taxonomy";
+import { PROVINCES, slugify } from "@/lib/taxonomy";
+import { getGenres } from "@/lib/genres/queries";
 import { CITIES } from "@/lib/locations";
 
 export const metadata: Metadata = {
@@ -15,7 +16,8 @@ export const metadata: Metadata = {
 };
 
 export default async function DiscoverPage() {
-  const events = await getEvents();
+  const [events, genreList] = await Promise.all([getEvents(), getGenres()]);
+  const genres = genreList.map((g) => g.name);
   return (
     <Container className="py-10 sm:py-14">
       <p className="text-sm font-semibold uppercase tracking-[0.3em] text-lime">Find your next rave.</p>
@@ -24,14 +26,14 @@ export default async function DiscoverPage() {
 
       <div className="mt-8">
         <Suspense fallback={<DiscoverSkeleton />}>
-          <DiscoverSearch events={events} organizers={getOrganizers(events)} />
+          <DiscoverSearch events={events} organizers={getOrganizers(events)} genres={genres} />
         </Suspense>
       </div>
 
       <section className="mt-16">
         <SectionHeader title="Snel per genre" />
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {GENRES.map((genre) => (
+          {genres.map((genre) => (
             <li key={genre}>
               <Link
                 href={`/ontdekken?genre=${slugify(genre)}`}
@@ -77,7 +79,7 @@ export default async function DiscoverPage() {
           <p className="mt-2 max-w-lg text-silver">Zet je event op Raves.be en bereik ravers in heel België.</p>
         </div>
         <Link
-          href="/organisatoren"
+          href="/event-toevoegen"
           className="inline-flex h-13 items-center rounded-md bg-lime px-7 font-medium text-midnight hover:bg-lime-hover"
         >
           Event toevoegen

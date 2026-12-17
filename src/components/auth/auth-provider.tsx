@@ -6,7 +6,10 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { connectFavorites } from "@/lib/favorites";
 import { connectFollowing } from "@/lib/following";
 
-export type AuthState = { status: "loading" } | { status: "out" } | { status: "in"; userId: string; email?: string };
+export type AuthState =
+  | { status: "loading" }
+  | { status: "out" }
+  | { status: "in"; userId: string; email?: string; role?: "user" | "organizer" | "admin" };
 
 const AuthContext = createContext<AuthState>({ status: "loading" });
 
@@ -26,6 +29,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       current = user?.id ?? null;
       setState(user ? { status: "in", userId: user.id, email: user.email } : { status: "out" });
       const remote = user ? { client, userId: user.id } : null;
+      // Role (for the admin link in the menu); the server checks it again on every admin page.
+      if (user)
+        void client
+          .from("profiles")
+          .select("role")
+          .eq("id", user.id)
+          .maybeSingle()
+          .then(({ data: p }) => {
+            if (p && current === user.id) setState({ status: "in", userId: user.id, email: user.email, role: p.role });
+          });
       void connectFavorites(remote);
       void connectFollowing(remote);
     };

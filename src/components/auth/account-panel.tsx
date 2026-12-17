@@ -10,7 +10,7 @@ import { useFollowedIds } from "@/lib/following";
 import { ArtistAvatar } from "@/components/artists/artist-avatar";
 import { buttonClasses } from "@/components/ui/button";
 import { LogoLoader, PageLoader } from "@/components/ui/logo-loader";
-import { CheckIcon, HeadphonesIcon, HeartIcon, LogoutIcon } from "@/components/ui/icons";
+import { CheckIcon, HeadphonesIcon, HeartIcon, LogoutIcon, PlusIcon, ShieldIcon, UsersIcon } from "@/components/ui/icons";
 import { useAuth } from "./auth-provider";
 import { Field, FormMessage, SubmitButton, TextLink } from "./ui";
 
@@ -166,6 +166,40 @@ export function AccountPanel() {
             <span className="text-sm text-silver">{followed.length === 1 ? "1 DJ" : `${followed.length} DJ's`}</span>
           </span>
         </Link>
+      </section>
+
+      <section>
+        <h2 className="mb-4 text-xl font-semibold tracking-tight">Events organiseren</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Link href="/event-toevoegen" className="flex items-center gap-4 rounded-lg border border-line bg-surface p-5 hover:border-lime">
+            <PlusIcon className="size-7 text-lime" />
+            <span>
+              <span className="block text-lg font-semibold">Event toevoegen</span>
+              <span className="text-sm text-silver">Gratis, na een korte controle online</span>
+            </span>
+          </Link>
+          <Link href="/mijn-events" className="flex items-center gap-4 rounded-lg border border-line bg-surface p-5 hover:border-lime">
+            <UsersIcon className="size-7 text-lime" />
+            <span>
+              <span className="block text-lg font-semibold">Mijn events</span>
+              <span className="text-sm text-silver">{profile.role === "user" ? "Status van je inzendingen" : "Inzendingen en organisatorprofiel"}</span>
+            </span>
+          </Link>
+          {profile.role === "admin" && (
+            <Link href="/admin" className="flex items-center gap-4 rounded-lg border border-lime/50 bg-surface p-5 hover:border-lime sm:col-span-2">
+              <ShieldIcon className="size-7 text-lime" />
+              <span>
+                <span className="block text-lg font-semibold">Beheer</span>
+                <span className="text-sm text-silver">Inzendingen keuren, events, organisatoren, gebruikers en statistieken</span>
+              </span>
+            </Link>
+          )}
+        </div>
+        {profile.role === "user" && (
+          <p className="mt-3 text-sm text-silver">
+            Organiseer je zelf events? <TextLink href="/organisator-worden">Word organisator</TextLink> en krijg een eigen pagina.
+          </p>
+        )}
       </section>
 
       <section className="rounded-lg border border-line bg-surface p-6">

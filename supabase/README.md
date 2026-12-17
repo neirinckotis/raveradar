@@ -32,6 +32,16 @@ event_submissions · event_views.
 - Storage bucket `media` (public read, 5 MB, images only): `avatars/<user id>/` by that user,
   `organizers/<organizer id>/` by its approved owner, everything else by admins.
 
+## Phase 4: submissions and admin (`20261217020000_phase4.sql`)
+- Visitors with an account submit events (`event_submissions`, status pending). Approved organizers
+  can also send a change for their own event (`target_event_id`). Submitters may withdraw while pending.
+- `admin_approve_submission` turns the payload into a published event via `apply_event_payload`
+  (finds or creates the venue, organizer and DJ's). `admin_save_event` does the same for admins directly.
+- `find_event_duplicates` / `admin_duplicate_pairs`: same night (±20 h) and same venue or similar name (pg_trgm).
+- `admin_list_users` (with e-mail), `admin_stats`, `admin_update_organizer`; `set_user_role` refuses your own role.
+- Storage: `submissions/<user id>/` for cover photos of submissions.
+- All admin functions check `is_admin()` themselves and raise otherwise.
+
 ## Make someone admin
 SQL Editor: `update public.profiles set role = 'admin' where id = (select id from auth.users where email = '...');`
 
