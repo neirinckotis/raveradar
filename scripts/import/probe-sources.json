@@ -1,0 +1,9 @@
+[
+  { "name": "TRAUM", "url": "https://traumclub.com/", "organizer_name": "TRAUM", "venue": "TRAUM", "city": "Antwerpen", "province": "Antwerpen", "genres": [] },
+  { "name": "Club Wintercircus", "url": "https://www.clubwintercircus.be/", "organizer_name": "Club Wintercircus", "venue": "Club Wintercircus", "city": "Gent", "province": "Oost-Vlaanderen", "genres": [] },
+  { "name": "C12", "url": "https://c12space.com/agenda", "organizer_name": "C12", "venue": "C12", "city": "Brussel", "province": "Brussel", "genres": [] },
+  { "name": "Horst", "url": "https://horstartsandmusic.com/", "organizer_name": "Horst Arts & Music", "venue": "Asiat", "city": "Vilvoorde", "province": "Vlaams-Brabant", "genres": [] },
+  { "name": "Kinky Star", "url": "https://www.kinkystar.com/en", "organizer_name": "Kinky Star", "venue": "Kinky Star", "city": "Gent", "province": "Oost-Vlaanderen", "genres": [] },
+  { "name": "agenda.brussels", "url": "https://api.agenda.brussels/events", "organizer_name": null, "venue": null, "city": "Brussel", "province": "Brussel", "genres": [] },
+  { "name": "UiTdatabank", "url": "https://search.uitdatabank.be/events/", "organizer_name": null, "venue": null, "city": null, "province": null, "genres": [] }
+]

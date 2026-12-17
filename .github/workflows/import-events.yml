@@ -11,6 +11,10 @@ on:
       opnieuw:
         description: "Deze locaties opnieuw op de kaart zetten (namen, komma-gescheiden)"
         required: false
+      test:
+        description: "Enkel testen: lees de bronnen uit scripts/import/probe-sources.json, sla niets op"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,25 +32,34 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Bronnen testen (niets opslaan)
+        if: ${{ inputs.test }}
+        env:
+          UITDATABANK_CLIENT_ID: ${{ secrets.UITDATABANK_CLIENT_ID }}
+          ONLY_SOURCE: ${{ inputs.only }}
+          DUMP_TEXT: "1"
+        run: node scripts/import/run.mjs --probe scripts/import/probe-sources.json
       - name: Importeer naar Inzendingen
+        if: ${{ !inputs.test }}
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
+          UITDATABANK_CLIENT_ID: ${{ secrets.UITDATABANK_CLIENT_ID }}
           ONLY_SOURCE: ${{ inputs.only }}
         run: node scripts/import/run.mjs
       - name: Genres via de DJ's bepalen
-        if: always()
+        if: ${{ always() && !inputs.test }}
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: node scripts/import/genres.mjs
       - name: Locaties op de kaart zetten
-        if: always()
+        if: ${{ always() && !inputs.test }}
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           GEOCODE_AGAIN: ${{ inputs.opnieuw }}
         run: node scripts/import/geocode.mjs
       - name: Clublogo's zoeken
-        if: always()
+        if: ${{ always() && !inputs.test }}
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: node scripts/import/logos.mjs

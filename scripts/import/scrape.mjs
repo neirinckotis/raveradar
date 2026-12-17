@@ -498,8 +498,20 @@ export function cleanTitle(raw, source) {
   return t.trim().slice(0, 140) || null;
 }
 
+// Venues that also program bands, talks or exhibitions: only their DJ / club nights are kept.
+const DANCE_ONLY_HOSTS = /(^|\.)kinkystar\.com$/i;
+const DANCE_NIGHT = /\b(dj'?s?|dj-?set|techno|house|disco|club ?night|clubnacht|rave|dance|electro|drum ?(&|and|n) ?bass|dnb|jungle|garage|breaks?|trance|acid|ebm|darkwave|afterparty|party|fuif)\b/i;
+const danceOnly = (source) => {
+  try {
+    return DANCE_ONLY_HOSTS.test(new URL(source.url).hostname);
+  } catch {
+    return false;
+  }
+};
+
 export function toPayload(o, pageUrl, source) {
   const name = cleanTitle(str(o.name, 200), source);
+  if (name && danceOnly(source) && !DANCE_NIGHT.test(`${name} ${str(o.description, 1500) ?? ""}`)) return { skip: "geen DJ-avond" };
   const starts = normalizeDate(o.startDate ?? o.startdate);
   if (!name || !starts) return { skip: "geen naam of datum" };
   if (/^(agenda|events?|evenementen|programma|program(me)?|kalender|calendar|tickets|line-?up|home)$/i.test(name)) return { skip: "geen echt event" };
