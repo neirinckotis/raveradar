@@ -7,7 +7,7 @@
 // Every request first checks robots.txt, and requests to one site are spaced out.
 // No dependencies: runs on Node 20+.
 
-export const USER_AGENT = "RavesBeBot/1.0 (+https://raveradar-two.vercel.app)";
+export const USER_AGENT = "RavesBeBot/1.0 (+https://raves.be)";
 const MAX_PAGES_PER_SOURCE = 40;
 const DELAY_MS = 1500;
 const TIMEOUT_MS = 20000;

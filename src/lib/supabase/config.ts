@@ -17,4 +17,4 @@ export function mediaUrl(path: string) {
 }
 
 /** Production address, used when the request origin is unknown (e.g. in e-mails). */
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://raveradar-two.vercel.app";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://raves.be";
