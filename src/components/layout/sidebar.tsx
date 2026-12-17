@@ -33,9 +33,7 @@ export function Sidebar() {
   const account = auth.status === "in";
   return (
     <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col border-r border-line bg-midnight px-4 py-8 lg:flex">
-      <Link href="/" className="mb-10 self-start rounded-sm px-4" aria-label="Raves.be, naar de feed">
-        <AnimatedLogo height={32} />
-      </Link>
+      <AnimatedLogo height={32} className="mb-10 self-start rounded-sm px-4" />
 
       <nav aria-label="Hoofdmenu" className="flex flex-1 flex-col">
         <ul className="flex flex-col gap-1">
