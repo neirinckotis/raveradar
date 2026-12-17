@@ -8,7 +8,6 @@ import { slugify } from "@/lib/taxonomy";
 import { useFollowedIds } from "@/lib/following";
 import { ColumnToggle, EventGrid } from "@/components/events/event-grid";
 import { useQueryState } from "@/lib/hooks/use-query-state";
-import { DemoNotice } from "@/components/sections/demo-notice";
 import { ClockIcon, HeadphonesIcon, MapPinIcon, SearchIcon, TagIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { PillSelect } from "./pill-select";
@@ -178,17 +177,17 @@ export function Feed({ events, genres }: { events: EventSummary[]; genres: strin
         )}
       </p>
 
-      {events.some((e) => e.isDemo) && <DemoNotice />}
-
       {results.length > 0 ? (
         <EventGrid events={results} />
       ) : (
         <div className="rounded-lg border border-line bg-surface px-6 py-16 text-center">
-          <p className="text-lg font-semibold">Geen events gevonden</p>
+          <p className="text-lg font-semibold">{events.length === 0 ? "Nog geen raves gepland" : "Geen events gevonden"}</p>
           <p className="mt-2 text-silver">
-            {followedOnly && followedIds.length === 0
-              ? "Je volgt nog geen DJ's. Volg DJ's op de pagina DJ's om hun events hier te zien."
-              : "Probeer een andere stad, periode, genre of zoekterm."}
+            {events.length === 0
+              ? "De agenda wordt elke dag aangevuld. Kom snel terug!"
+              : followedOnly && followedIds.length === 0
+                ? "Je volgt nog geen DJ's. Volg DJ's op de pagina DJ's om hun events hier te zien."
+                : "Probeer een andere stad, periode, genre of zoekterm."}
           </p>
         </div>
       )}

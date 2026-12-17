@@ -3,14 +3,12 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { Genre, EventType, Province } from "@/lib/taxonomy";
 import { createPublicClient } from "@/lib/supabase/public";
 import { failOrFallback, hasDatabase } from "@/lib/data/source";
-import { DEMO_ARTISTS } from "@/lib/artists/demo-artists";
-import type { ArtistRef, EventSummary, Organizer } from "./types";
-import { DEMO_EVENTS, type DemoEvent } from "./demo-events";
+import type { EventSummary, Organizer } from "./types";
 
 /**
  * Data access for events. Reads published events from Supabase (Row Level
  * Security only exposes published ones to visitors) and caches them for a few
- * minutes. Falls back to the demo array when no database is set up.
+ * minutes. Without a database there are simply no events.
  */
 
 const EVENT_SELECT = `
@@ -93,29 +91,24 @@ function toEvent(r: EventRow): EventSummary {
   };
 }
 
-function demoArtist(slug: string): ArtistRef {
-  const a = DEMO_ARTISTS.find((x) => x.slug === slug);
-  return a ? { slug, name: a.name, genres: a.genres, photoUrl: a.photoUrl } : { slug, name: slug, genres: [] };
-}
-const fromDemo = (e: DemoEvent): EventSummary => ({ ...e, artists: e.artists.map(demoArtist) });
-const demoEvents = () => DEMO_EVENTS.map(fromDemo);
 
 /** Published events that have not ended more than a day ago, by start time. */
 export async function getEvents(): Promise<EventSummary[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag("events");
-  if (!hasDatabase) return demoEvents();
+  if (!hasDatabase) return [];
 
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const { data, error } = await createPublicClient()
     .from("events")
     .select(EVENT_SELECT)
     .eq("status", "published")
+    .eq("is_demo", false)
     .gte("starts_at", since)
     .order("starts_at")
     .limit(1000);
-  if (error) return failOrFallback(error, demoEvents, "getEvents");
+  if (error) return failOrFallback(error, () => [], "getEvents");
   return (data as unknown as EventRow[]).map(toEvent);
 }
 
@@ -123,16 +116,16 @@ export async function getEvent(slug: string): Promise<EventSummary | undefined> 
   "use cache";
   cacheLife("minutes");
   cacheTag("events", `event:${slug}`);
-  const demo = () => demoEvents().find((e) => e.slug === slug);
-  if (!hasDatabase) return demo();
+  if (!hasDatabase) return undefined;
 
   const { data, error } = await createPublicClient()
     .from("events")
     .select(EVENT_SELECT)
     .eq("status", "published")
+    .eq("is_demo", false)
     .eq("slug", slug)
     .maybeSingle();
-  if (error) return failOrFallback(error, demo, "getEvent");
+  if (error) return failOrFallback(error, () => undefined, "getEvent");
   return data ? toEvent(data as unknown as EventRow) : undefined;
 }
 
