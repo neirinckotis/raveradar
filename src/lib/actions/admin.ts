@@ -1,5 +1,6 @@
 "use server";
 
+import { ARTIST_TYPES, PLATFORMS, toCountryCode, toVerification, validLink, type Platform } from "@/lib/artists/profile";
 import { redirect } from "next/navigation";
 import { refresh, updateTag } from "next/cache";
 import { getAdmin } from "@/lib/auth/server";
@@ -158,21 +159,52 @@ export async function setUserRole(_: ActionResult, f: FormData): Promise<ActionR
 }
 
 // ---------- artists ----------
+/** Makes "@naam", "instagram.com/naam?hl=nl" … into the clean profile link, or undefined when it is not one. */
+function platformLink(platform: Platform, value: string): string | null | undefined {
+  let v = value.trim();
+  if (!v) return null;
+  const handle = v.replace(/^@/, "");
+  const social = platform === "instagram" || platform === "tiktok";
+  if (/^@?[A-Za-z0-9._-]+$/.test(v) && (social || !v.includes("."))) {
+    if (platform === "instagram") v = `https://www.instagram.com/${handle}`;
+    else if (platform === "tiktok") v = `https://www.tiktok.com/@${handle}`;
+    else if (platform === "soundcloud") v = `https://soundcloud.com/${handle}`;
+  }
+  if (!/^https?:\/\//i.test(v)) v = `https://${v}`;
+  if (platform !== "website") {
+    v = v.replace(/^http:/i, "https:").replace(/[?#].*$/, "").replace(/\/+$/, "");
+    if (platform === "spotify") v = v.replace(/\/intl-[a-z-]+\//i, "/");
+  }
+  return validLink(platform, v);
+}
+
 export async function saveArtist(state: ActionResult, f: FormData): Promise<ActionResult> {
   const attempt = (state.attempt ?? 0) + 1;
   const supabase = await admin();
   const name = text(f, "name", 120);
   if (name.length < 1 || !slugify(name)) return { error: "Geef een naam.", attempt };
-  const fields = {
+  const country = toCountryCode(text(f, "country", 60));
+  if (country === undefined) return { error: "Dat land herken ik niet. Schrijf bv. België of BE.", attempt };
+  const fields: Record<string, unknown> = {
     name,
+    real_name: text(f, "real_name", 120) || null,
     city: text(f, "city", 60) || null,
+    country,
+    origin: text(f, "origin", 120) || null,
+    artist_types: ARTIST_TYPES.map((t) => t.value).filter((t) => f.getAll("artist_types").includes(t)),
     bio: text(f, "bio", 5000) || null,
     photo_url: text(f, "photo_url") || null,
-    website_url: link(text(f, "website_url")),
-    instagram: link(text(f, "instagram")),
-    soundcloud: link(text(f, "soundcloud")),
+    photo_credit: text(f, "photo_credit", 300) || null,
+    photo_source_url: link(text(f, "photo_source_url")),
+    verification_status: toVerification(text(f, "verification_status")),
   };
-  if (Object.values(fields).some((v) => v === undefined)) return { error: "Een van de links klopt niet.", attempt };
+  if (fields.photo_source_url === undefined) return { error: "De bron van de foto is geen geldige link.", attempt };
+  for (const p of PLATFORMS) {
+    const v = platformLink(p.key, text(f, p.column));
+    if (v === undefined) return { error: `De ${p.label}-link klopt niet. Voorbeeld: ${p.example}`, attempt };
+    fields[p.column] = v;
+  }
+  if (f.get("checked_today")) fields.last_verified_at = new Date().toISOString();
   // Extra links, one per line: "https://…" or "Label https://…".
   const otherLinks = [];
   for (const line of text(f, "other_links", 2000).split(/\r?\n/)) {
@@ -181,7 +213,11 @@ export async function saveArtist(state: ActionResult, f: FormData): Promise<Acti
     if (!m) return { error: `Deze link klopt niet: ${line.trim().slice(0, 60)}`, attempt };
     otherLinks.push({ label: m[1].replace(/[:\-–]\s*$/, "").trim() || new URL(m[2]).hostname.replace(/^www\./, ""), url: m[2] });
   }
-  Object.assign(fields, { other_links: otherLinks.slice(0, 10) });
+  fields.other_links = otherLinks.slice(0, 10);
+  const slugs = f.getAll("genres").map(String);
+  const { data: genreRows } = await supabase.from("genres").select("id, slug").in("slug", slugs.length ? slugs : ["-"]);
+  const primarySlug = text(f, "primary_genre", 80);
+  fields.primary_genre_id = genreRows?.find((g) => g.slug === primarySlug)?.id ?? null;
   let artistId = id(f);
   if (artistId) {
     const { error } = await supabase.from("artists").update(fields).eq("id", artistId);
@@ -191,8 +227,6 @@ export async function saveArtist(state: ActionResult, f: FormData): Promise<Acti
     if (error) return { error: error.code === "23505" ? "Deze DJ bestaat al." : dbError(error), attempt };
     artistId = data.id;
   }
-  const slugs = f.getAll("genres").map(String);
-  const { data: genreRows } = await supabase.from("genres").select("id, slug").in("slug", slugs.length ? slugs : ["-"]);
   await supabase.from("artist_genres").delete().eq("artist_id", artistId);
   if (genreRows?.length) await supabase.from("artist_genres").insert(genreRows.map((g) => ({ artist_id: artistId, genre_id: g.id })));
   publicDataChanged("artists");

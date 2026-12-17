@@ -4,21 +4,30 @@ import type { Genre } from "@/lib/taxonomy";
 import { createPublicClient } from "@/lib/supabase/public";
 import { failOrFallback, hasDatabase } from "@/lib/data/source";
 import type { Artist } from "./types";
+import { PLATFORMS, toVerification, validLink, type ArtistLinks } from "./profile";
 
-const ARTIST_SELECT = "id, slug, name, city, bio, photo_url, instagram, soundcloud, website_url, other_links, is_demo, artist_genres ( genre:genres ( name, sort_order ) )";
+const ARTIST_SELECT =
+  "id, slug, name, city, country, origin, artist_types, bio, photo_url, photo_credit, photo_source_url, instagram, soundcloud, website_url, " +
+  "spotify_url, youtube_url, facebook_url, tiktok_url, bandcamp_url, resident_advisor_url, other_links, verification_status, last_verified_at, is_demo, " +
+  "primary_genre:genres!artists_primary_genre_id_fkey ( name ), artist_genres ( genre:genres ( name, sort_order ) )";
 
 type ArtistRow = {
   id: string;
   slug: string;
   name: string;
   city: string | null;
+  country: string | null;
+  origin: string | null;
+  artist_types: string[] | null;
   bio: string | null;
   photo_url: string | null;
-  instagram: string | null;
-  soundcloud: string | null;
-  website_url: string | null;
+  photo_credit: string | null;
+  photo_source_url: string | null;
   other_links: unknown;
+  verification_status: string | null;
+  last_verified_at: string | null;
   is_demo: boolean;
+  primary_genre: { name: string } | null;
   artist_genres: { genre: { name: string; sort_order: number } | null }[];
 };
 
@@ -34,22 +43,39 @@ function toLinks(value: unknown): { label: string; url: string }[] {
 }
 
 function toArtist(r: ArtistRow): Artist {
+  const row = r as unknown as Record<string, string | null>;
+  const links: ArtistLinks = {};
+  for (const p of PLATFORMS) {
+    const url = validLink(p.key, row[p.column]);
+    if (url) links[p.key] = url;
+  }
+  const genres = r.artist_genres
+    .flatMap((g) => (g.genre ? [g.genre] : []))
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((g) => g.name as Genre);
+  const primary = r.primary_genre?.name as Genre | undefined;
   return {
     id: r.id,
     slug: r.slug,
     name: r.name,
     city: r.city ?? undefined,
+    country: r.country ?? undefined,
+    origin: r.origin ?? undefined,
+    artistTypes: r.artist_types ?? [],
     bio: r.bio ?? undefined,
     photoUrl: r.photo_url ?? undefined,
-    instagram: r.instagram ?? undefined,
-    soundcloud: r.soundcloud ?? undefined,
-    websiteUrl: r.website_url ?? undefined,
+    photoCredit: r.photo_credit ?? undefined,
+    photoSourceUrl: r.photo_source_url ?? undefined,
+    links,
+    instagram: links.instagram,
+    soundcloud: links.soundcloud,
+    websiteUrl: links.website,
     otherLinks: toLinks(r.other_links),
+    verification: toVerification(r.verification_status),
+    lastVerifiedAt: r.last_verified_at ?? undefined,
     isDemo: r.is_demo,
-    genres: r.artist_genres
-      .flatMap((g) => (g.genre ? [g.genre] : []))
-      .sort((a, b) => a.sort_order - b.sort_order)
-      .map((g) => g.name as Genre),
+    primaryGenre: primary,
+    genres: primary ? [primary, ...genres.filter((g) => g !== primary)] : genres,
   };
 }
 

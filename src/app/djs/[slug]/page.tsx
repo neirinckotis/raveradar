@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
 import { Tag } from "@/components/ui/tag";
-import { ChevronRightIcon, GlobeIcon, InstagramIcon, LinkIcon, MapPinIcon, MusicIcon } from "@/components/ui/icons";
+import { ChevronRightIcon, MapPinIcon } from "@/components/ui/icons";
 import { ArtistAvatar } from "@/components/artists/artist-avatar";
+import { PlatformIcon } from "@/components/artists/platform-icon";
+import { PLATFORMS, artistTypeLabel, countryName, type Platform } from "@/lib/artists/profile";
 import { FollowButton } from "@/components/artists/follow-button";
 import { EventCard } from "@/components/events/event-card";
 import { ShareButton } from "@/components/events/share-button";
@@ -31,7 +33,7 @@ export async function generateMetadata({ params }: PageProps<"/djs/[slug]">): Pr
   if (!artist) return {};
   const description = describe(artist);
   return {
-    title: artist.isDemo ? `${artist.name} (demo)` : `${artist.name} · DJ`,
+    title: artist.isDemo ? `${artist.name} (demo)` : `${artist.name} · ${artistTypeLabel(artist.artistTypes)}`,
     description,
     alternates: { canonical: `/djs/${artist.slug}` },
     openGraph: { title: artist.name, description, type: "profile", images: artist.photoUrl ? [artist.photoUrl] : undefined },
@@ -41,7 +43,8 @@ export async function generateMetadata({ params }: PageProps<"/djs/[slug]">): Pr
 
 /** schema.org Person (as a DJ) with links to their profiles and upcoming gigs. */
 function artistJsonLd(artist: Artist, upcoming: EventSummary[]) {
-  const sameAs = [artist.instagram, artist.soundcloud, artist.websiteUrl, ...artist.otherLinks.map((l) => l.url)].filter(Boolean);
+  const sameAs = [...Object.values(artist.links), ...artist.otherLinks.map((l) => l.url)].filter(Boolean);
+  const country = countryName(artist.country);
   return {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -50,7 +53,7 @@ function artistJsonLd(artist: Artist, upcoming: EventSummary[]) {
     url: `${SITE_URL}/djs/${artist.slug}`,
     image: artist.photoUrl,
     description: artist.bio,
-    homeLocation: artist.city ? { "@type": "Place", name: artist.city } : undefined,
+    homeLocation: artist.city || country ? { "@type": "Place", name: [artist.city, country].filter(Boolean).join(", ") } : undefined,
     knowsAbout: artist.genres.length ? artist.genres : undefined,
     sameAs: sameAs.length ? sameAs : undefined,
     performerIn: upcoming.slice(0, 10).map((e) => ({
@@ -68,14 +71,13 @@ export default async function DjPage({ params }: PageProps<"/djs/[slug]">) {
   if (!artist) notFound();
   const [upcoming, past] = await Promise.all([getArtistEvents(artist.slug), getArtistPastEvents(artist.id)]);
 
-  const links = [
-    artist.instagram && { href: artist.instagram, label: "Instagram", Icon: InstagramIcon },
-    artist.soundcloud && { href: artist.soundcloud, label: "SoundCloud", Icon: MusicIcon },
-    artist.websiteUrl && { href: artist.websiteUrl, label: "Website", Icon: GlobeIcon },
-    ...artist.otherLinks.map((l) => ({ href: l.url, label: l.label, Icon: LinkIcon })),
-  ].filter(Boolean) as { href: string; label: string; Icon: typeof GlobeIcon }[];
-
+  const links: { href: string; label: string; platform: Platform | "other" }[] = [
+    ...PLATFORMS.flatMap((p) => (artist.links[p.key] ? [{ href: artist.links[p.key]!, label: p.label, platform: p.key }] : [])),
+    ...artist.otherLinks.map((l) => ({ href: l.url, label: l.label, platform: "other" as const })),
+  ];
   const cities = [...new Set(upcoming.map((e) => e.city))];
+  const country = countryName(artist.country);
+  const home = [artist.city, country].filter(Boolean).join(", ");
 
   return (
     <>
@@ -95,52 +97,98 @@ export default async function DjPage({ params }: PageProps<"/djs/[slug]">) {
           </ol>
         </nav>
 
-        <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:items-center sm:text-left">
-          <ArtistAvatar name={artist.name} photoUrl={artist.photoUrl} className="size-36 text-5xl sm:size-44" />
-          <div className="flex flex-col items-center gap-3 sm:items-start">
-            {artist.isDemo && <Tag tone="demo">DEMO</Tag>}
-            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-lime">DJ</p>
-            <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">{artist.name}</h1>
-            <div className="flex flex-wrap items-center justify-center gap-2 text-silver sm:justify-start">
-              {artist.city && (
-                <span className="flex items-center gap-1">
-                  <MapPinIcon className="size-4" /> {artist.city}
-                </span>
+        <section className="relative overflow-hidden rounded-xl border border-line bg-surface p-6 sm:p-10">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-lime/5 blur-3xl" />
+          <div className="relative flex flex-col items-center gap-8 text-center md:flex-row md:items-center md:text-left">
+            <figure className="flex shrink-0 flex-col items-center gap-2">
+              <ArtistAvatar name={artist.name} photoUrl={artist.photoUrl} className="size-44 text-6xl ring-2 ring-lime/30 ring-offset-4 ring-offset-surface sm:size-56" />
+              {artist.photoUrl && artist.photoCredit && (
+                <figcaption className="max-w-56 text-[11px] leading-snug text-silver/70">
+                  Foto:{" "}
+                  {artist.photoSourceUrl ? (
+                    <a href={artist.photoSourceUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">
+                      {artist.photoCredit}
+                    </a>
+                  ) : (
+                    artist.photoCredit
+                  )}
+                </figcaption>
               )}
-              {artist.genres.map((g) => (
-                <Tag key={g} className="uppercase">
-                  {g}
-                </Tag>
-              ))}
-            </div>
-            <div className="mt-2 flex items-center gap-2">
-              <FollowButton slug={artist.slug} name={artist.name} />
-              <ShareButton path={`/djs/${artist.slug}`} title={artist.name} />
+            </figure>
+            <div className="flex min-w-0 flex-col items-center gap-4 md:items-start">
+              {artist.isDemo && <Tag tone="demo">DEMO</Tag>}
+              <p className="text-sm font-semibold uppercase tracking-[0.3em] text-lime">{artistTypeLabel(artist.artistTypes)}</p>
+              <h1 className="max-w-full break-words text-5xl font-bold tracking-tight sm:text-6xl">{artist.name}</h1>
+              {(home || artist.origin) && (
+                <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-silver md:justify-start">
+                  {home && (
+                    <span className="flex items-center gap-1">
+                      <MapPinIcon className="size-4 text-lime" /> {home}
+                    </span>
+                  )}
+                  {artist.origin && <span className="text-sm">Afkomstig uit {artist.origin}</span>}
+                </p>
+              )}
+              {artist.genres.length > 0 && (
+                <ul className="flex flex-wrap justify-center gap-1.5 md:justify-start" aria-label="Genres">
+                  {artist.genres.map((g) => (
+                    <li key={g}>
+                      <Tag tone={g === artist.primaryGenre ? "accent" : "default"} className="uppercase">
+                        {g}
+                      </Tag>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="flex flex-wrap items-center justify-center gap-2 md:justify-start">
+                <FollowButton slug={artist.slug} name={artist.name} />
+                <ShareButton path={`/djs/${artist.slug}`} title={artist.name} />
+              </div>
+              {links.length > 0 && (
+                <ul className="flex flex-wrap justify-center gap-2 md:justify-start" aria-label={`${artist.name} online`}>
+                  {links.map(({ href, label, platform }) => (
+                    <li key={href}>
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={label}
+                        aria-label={`${artist.name} op ${label}`}
+                        className="grid size-11 place-items-center rounded-full border border-line-strong bg-midnight text-white transition-colors hover:border-lime hover:text-lime"
+                      >
+                        <PlatformIcon platform={platform} className="size-5" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
-        </div>
+        </section>
 
-        <dl className="mt-10 grid grid-cols-3 gap-3 sm:max-w-xl">
+        <dl className="mt-6 grid grid-cols-3 gap-3 sm:max-w-xl">
           <Fact label="Komende events" value={String(upcoming.length)} />
           <Fact label="Volgende" value={upcoming[0] ? formatDay(upcoming[0].startsAt) : "–"} />
           <Fact label="Steden" value={cities.length ? String(cities.length) : "–"} />
         </dl>
 
         {(artist.bio || links.length > 0) && (
-          <section className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <section className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             {artist.bio ? (
               <div>
                 <h2 className="mb-3 text-2xl font-semibold tracking-tight">Over {artist.name}</h2>
-                <p className="whitespace-pre-line leading-relaxed text-silver">{artist.bio}</p>
+                <p lang="en" className="max-w-prose whitespace-pre-line leading-relaxed text-silver">
+                  {artist.bio}
+                </p>
               </div>
             ) : (
               <div />
             )}
             {links.length > 0 && (
               <div>
-                <h2 className="mb-3 text-2xl font-semibold tracking-tight">Socials</h2>
+                <h2 className="mb-3 text-2xl font-semibold tracking-tight">Luisteren &amp; volgen</h2>
                 <ul className="flex flex-col gap-2">
-                  {links.map(({ href, label, Icon }) => (
+                  {links.map(({ href, label, platform }) => (
                     <li key={href}>
                       <a
                         href={href}
@@ -148,7 +196,7 @@ export default async function DjPage({ params }: PageProps<"/djs/[slug]">) {
                         rel="noopener noreferrer"
                         className="flex items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3 font-medium transition-colors hover:border-lime"
                       >
-                        <Icon className="size-5 text-lime" /> {label}
+                        <PlatformIcon platform={platform} className="size-5 text-lime" /> {label}
                       </a>
                     </li>
                   ))}
