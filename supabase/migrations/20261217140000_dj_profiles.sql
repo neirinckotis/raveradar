@@ -29,3 +29,12 @@ alter table public.artists
 -- Existing genres keep an empty date; everything added from now on gets the date it was made.
 alter table public.genres add column if not exists created_at timestamptz;
 alter table public.genres alter column created_at set default now();
+
+-- Category from Otis's own list for the free tekno scene (Tekno, Hardtek and new underground styles),
+-- placed just before "Overige elektronische stijlen".
+insert into public.genre_groups (name, sort_order)
+values ('Free Tek / Underground', coalesce((select sort_order from public.genre_groups where name = 'Overige elektronische stijlen'), 100))
+on conflict (name) do nothing;
+update public.genre_groups set sort_order = sort_order + 1
+where name = 'Overige elektronische stijlen'
+  and sort_order <= (select sort_order from public.genre_groups where name = 'Free Tek / Underground');

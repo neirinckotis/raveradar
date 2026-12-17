@@ -1,4 +1,8 @@
-/** Otis's genre categories (2026-12-17, second version): six categories, each with its genres, in display order. */
+/**
+ * Otis's genre categories (2026-12-17, second version), each with its genres, in display order.
+ * The live list is in the database (Beheer > Genres); this is the starting list for a new database.
+ * Added with the DJ enrichment: Free Tek / Underground (Tekno, Hardtek, Acidcore), Darkpsy, Bassline.
+ */
 export const GENRE_GROUPS = [
   {
     name: "Techno",
@@ -9,11 +13,12 @@ export const GENRE_GROUPS = [
     genres: ["Hardstyle", "Rawstyle", "Xtra Raw", "Euphoric Hardstyle", "Hardcore", "Uptempo", "Frenchcore", "Early Hardcore", "Gabber", "Industrial Hardcore"],
   },
   { name: "House", genres: ["House", "Tech House", "Deep House", "Afro House", "Melodic House", "Progressive House", "Minimal House", "Organic House", "Disco House"] },
-  { name: "Trance", genres: ["Trance", "Psytrance", "Progressive Trance", "Uplifting Trance", "Tech Trance", "Hard Trance", "Goa Trance"] },
+  { name: "Trance", genres: ["Trance", "Psytrance", "Progressive Trance", "Uplifting Trance", "Tech Trance", "Hard Trance", "Goa Trance", "Darkpsy"] },
   { name: "Drum & Bass", genres: ["Drum & Bass", "Liquid DnB", "Neurofunk", "Jump Up", "Jungle", "Dancefloor DnB"] },
+  { name: "Free Tek / Underground", genres: ["Tekno", "Hardtek", "Acidcore"] },
   {
     name: "Overige elektronische stijlen",
-    genres: ["Electro", "Breakbeat", "UK Garage", "Bass House", "Dubstep", "Acid", "Industrial", "EBM", "Ambient", "Downtempo", "Experimental Electronic"],
+    genres: ["Electro", "Breakbeat", "UK Garage", "Bassline", "Bass House", "Dubstep", "Acid", "Industrial", "EBM", "Ambient", "Downtempo", "Experimental Electronic"],
   },
 ] as const;
 
