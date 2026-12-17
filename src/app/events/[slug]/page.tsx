@@ -19,13 +19,12 @@ import {
   TicketIcon,
 } from "@/components/ui/icons";
 import { EventCover } from "@/components/events/event-cover";
-import { EventCard } from "@/components/events/event-card";
 import { FavoriteButton } from "@/components/events/favorite-button";
 import { ShareButton } from "@/components/events/share-button";
 import { ArtistAvatar } from "@/components/artists/artist-avatar";
 import { FollowButton } from "@/components/artists/follow-button";
 import { DemoNotice } from "@/components/sections/demo-notice";
-import { getEvent, getEvents, getOrganizerEvents, getSimilarEvents } from "@/lib/events/queries";
+import { getEvent, getEvents } from "@/lib/events/queries";
 import type { EventSummary } from "@/lib/events/types";
 import { formatBadge, formatDay, formatLongDay, formatPrice, formatTimeRange } from "@/lib/format";
 import { slugify } from "@/lib/taxonomy";
@@ -102,8 +101,6 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
   const address = fullAddress(event);
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
   const routeUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
-  const fromOrganizer = getOrganizerEvents(event);
-  const similar = getSimilarEvents(event, fromOrganizer);
   const badge = formatBadge(event.startsAt);
   const path = `/events/${event.slug}`;
 
@@ -341,12 +338,6 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
           </div>
         </div>
 
-        {fromOrganizer.length > 0 && (
-          <RelatedSection title={`Meer van ${event.organizer.name}`} events={fromOrganizer} href={`/ontdekken?organisator=${event.organizer.slug}`} />
-        )}
-        {similar.length > 0 && (
-          <RelatedSection title="Vergelijkbare events" events={similar} href={`/ontdekken?genre=${slugify(event.genres[0])}`} />
-        )}
       </Container>
 
       {/* Phones: price + ticket button always in reach, just above the tab bar. */}
@@ -394,24 +385,6 @@ function Section({ title, id, children }: { title: string; id?: string; children
         {title}
       </h2>
       {children}
-    </section>
-  );
-}
-
-function RelatedSection({ title, events, href }: { title: string; events: EventSummary[]; href: string }) {
-  return (
-    <section className="mt-16">
-      <div className="mb-5 flex items-end justify-between gap-4">
-        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h2>
-        <Link href={href} className="shrink-0 text-sm font-medium text-lime underline-offset-4 hover:underline">
-          Alles bekijken
-        </Link>
-      </div>
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        {events.map((e) => (
-          <EventCard key={e.id} event={e} />
-        ))}
-      </div>
     </section>
   );
 }

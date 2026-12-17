@@ -51,6 +51,7 @@ location, RLS per role, Supabase Storage bucket for covers and logos.
 - Past events are hidden everywhere in lists (client-side for now; a `starts_at >= now()` query in phase 3).
 - `/events/[slug]`: full detail page (type, genres, long date, times, address, description, line-up with follow,
   Google Maps + route, organizer, price, ticket button, website/socials when known, minimum age, share, save),
-  "Meer van organisator" + "Vergelijkbare events", schema.org Event JSON-LD, sticky action bar on phones.
+  schema.org Event JSON-LD, sticky action bar on phones. Otis asked to leave out "Meer van organisator" and
+  "Vergelijkbare events" on the event page.
 - Data access goes through `lib/events/queries.ts` so phase 3 only swaps the implementation for Supabase.
 - Demo events have no ticket/website/social links on purpose (no buttons to non-existing pages).
