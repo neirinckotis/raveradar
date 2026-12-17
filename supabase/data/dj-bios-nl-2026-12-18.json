@@ -1,0 +1,535 @@
+{
+  "checked": "2026-12-18",
+  "note": "Nederlandse bio's (nl-BE) voor de DJ-profielen. De 12 Engelse bio's van 17 december zijn vertaald (en waar nodig gecorrigeerd), de rest is nieuw. Alles komt uit de vermelde bron; wat niet te bevestigen was, staat er niet in.",
+  "artists": [
+    {
+      "slug": "adam-beyer",
+      "src": "https://en.wikipedia.org/wiki/Adam_Beyer",
+      "level": "verified",
+      "bio": "Adam Beyer is een Zweedse technodj en -producer, geboren in Stockholm in 1976. Midden jaren negentig richtte hij Drumcode op, dat uitgroeide tot een van de bepalende labels voor stevige peaktime-techno. Daarnaast runde hij de labels Truesoul en Code Red. Hij bracht de albums Decoded en Protechtion uit, en tracks als \"Teach Me\" en \"Space Date\" werden clubklassiekers. Met zijn wekelijkse radioshow Drumcode Live en zijn vaste plek op de grootste technofestivals ter wereld blijft hij een van de invloedrijkste namen in het genre."
+    },
+    {
+      "slug": "ben-klock",
+      "src": "https://en.wikipedia.org/wiki/Ben_Klock",
+      "level": "verified",
+      "bio": "Ben Klock is een technodj en -producer uit Berlijn en al jarenlang resident in Berghain. In 2006 richtte hij het label Klockworks op. Op Ostgut Ton verscheen zijn debuutalbum One. Hij mixte de compilatie Fabric 66 en nam een Essential Mix op voor BBC Radio 1. Zijn sets staan bekend om hypnotiserende, functionele techno, gemaakt voor lange nachten."
+    },
+    {
+      "slug": "blawan",
+      "src": "https://en.wikipedia.org/wiki/Blawan",
+      "level": "verified",
+      "bio": "Blawan is het alias van de Engelse producer en dj Jamie Roberts uit South Yorkshire. Hij brak door op Hessle Audio met rauwe, percussieve tracks zoals \"Why They Hide Their Bodies Under My Garage?\" en bracht later uit op R&S, XL Recordings en zijn eigen label Ternesc. Zijn albums Wet Will Always Dry en SickElixir duwen techno richting zware, industriële klanken. Samen met Pariah vormt hij ook het live-hardwareproject Karenn."
+    },
+    {
+      "slug": "kevin-de-vries",
+      "src": "https://linktr.ee/kevindevries",
+      "level": "likely",
+      "bio": "Kevin de Vries is een producer en dj van melodieuze techno en maakt sinds 2018 deel uit van de Afterlife-familie. Naast Afterlife bracht hij uit op Drumcode, Experts Only en Cocoon. Met zijn emotionele, voortstuwende producties speelde hij in clubs als Hï Ibiza en op festivals zoals Tomorrowland en Awakenings."
+    },
+    {
+      "slug": "len-faki",
+      "src": "https://triangleagency.com/len-faki",
+      "level": "verified",
+      "bio": "Len Faki is een Duitse technodj en -producer, geboren in Stuttgart en gevestigd in Berlijn, waar hij resident werd in Berghain. Hij runt de labels Figure en Podium. Zijn Ostgut Ton-release \"Mekong Delta\" en de mix Berghain 03 maakten van hem een van de grote namen van de Berlijnse sound. Zijn sets gaan van diepe, rollende grooves tot volle peaktime-techno."
+    },
+    {
+      "slug": "markus-suckut",
+      "src": "https://www.qobuz.com/be-nl/interpreter/markus-suckut/899125",
+      "level": "likely",
+      "origin": "Velbert, Duitsland",
+      "country": "DE",
+      "bio": "Markus Suckut is een Duitse technoproducer en dj, geboren in 1987 en opgegroeid in Velbert bij Düsseldorf, waar hij bewust bleef wonen in plaats van naar Berlijn te verhuizen. Hij staat bekend om sobere, hypnotiserende clubtracks. In 2012 startte hij zijn eigen vinyllabel SCKT. Zijn albums DNA (Figure SPC), Resist (Exile) en Heaven Is A State Of Mind (Rekids) verschenen tussen 2013 en 2018."
+    },
+    {
+      "slug": "speedy-j",
+      "src": "https://speedyj.com",
+      "level": "verified",
+      "bio": "Speedy J is het alias van de Rotterdamse producer Jochem Paap. Begin jaren negentig brak hij door met \"Pullover\" en het album Ginger, uit de Artificial Intelligence-reeks van Warp. Later bracht hij uit op Plus 8 en NovaMute. In 2008 richtte hij het label Electric Deluxe op. Hij staat bekend om compromisloze livesets en dj-sets vol harde, experimentele techno, onder meer in het project Multiples met Surgeon."
+    },
+    {
+      "slug": "steffi",
+      "src": "https://berghain.berlin/en/shop/releases/steffi-panorama-bar-05",
+      "level": "likely",
+      "bio": "Steffi is een Nederlandse dj en producer die nauw verbonden is met Ostgut Ton, het label achter Berghain en Panorama Bar. Ze mixte de compilatie Panorama Bar 05 (2013) en bracht meerdere platen uit op het label, onder meer samen met Virginia. Haar dj-sets verbinden techno, electro en deep house, met veel aandacht voor groove."
+    },
+    {
+      "slug": "tobias",
+      "src": "https://kompakt.fm/releases/leaning_over_backwards_do_lp",
+      "level": "likely",
+      "bio": "Tobias. is het technoalias van Tobias Freund, een ervaren studiotechnicus en producer. Op Ostgut Ton, het label van Berghain, verschenen zijn albums Leaning Over Backwards en A Series Of Shocks. Hij is vooral bekend om zijn liveoptredens: op hardware en met veel improvisatie maakt hij van uitgepuurde, diepe techno iets gespannens en fysieks."
+    },
+    {
+      "slug": "upsammy",
+      "src": "https://futura-artists.com/upsammy",
+      "level": "verified",
+      "bio": "Upsammy is de Amsterdamse producer, dj en liveartiest Thessa Torsing. Haar muziek mengt psychedelische elektronica, eigenzinnige techno en experimentele drum-and-bass, met synthetische en natuurlijke klanken door elkaar. Ze bracht uit op Nous'klaer Audio, Dekmantel en PAN, onder meer de albums Wild Chamber, Zoom en Germ in a Population of Buildings. Ze heeft residenties bij NTS en Garage Noord en treedt vaak live op met beeldkunstenaar Jonathan Castro."
+    },
+    {
+      "slug": "weval",
+      "src": "https://kompakt.fm/artists/weval",
+      "level": "likely",
+      "origin": "Amsterdam, Nederland",
+      "bio": "Weval is het Amsterdamse duo Harm Coolen en Merijn Scholte Albers. Na hun debuut-ep Half Age op Atomnation (2013) tekenden ze bij het Keulse label Kompakt. Daar verschenen hun titelloze debuutalbum (2016) en The Weight (2019), later gevolgd door CHOROPHOBIA. Hun melancholische elektronica zit tussen techno, breakbeat en pop. Live spelen ze met een volledige band, en in dj-sets kiezen ze voor warme, emotionele clubmuziek."
+    },
+    {
+      "slug": "yves-deruyter",
+      "src": "https://en.wikipedia.org/wiki/Yves_Deruyter",
+      "level": "verified",
+      "bio": "Yves Deruyter is een Belgische dj en producer, geboren in Antwerpen in 1970 en actief sinds midden jaren tachtig. Bij het legendarische Bonzai Records scoorde hij begin jaren negentig ravehits als \"Animals\", \"Rave City\" en \"Calling Earth\", gevolgd door zijn internationale doorbraak \"The Rebel\". Hij speelde op Mayday, de Love Parade en Tomorrowland. Vandaag runt hij zijn eigen label YDR Records en blijft hij hard trance en techno verbinden."
+    },
+
+    {
+      "slug": "klofama",
+      "src": "https://www.amsterdam-dance-event.nl/en/artists-speakers/klofama/2455441",
+      "level": "likely",
+      "bio": "KLOFAMA is een Nederlandse hardtechno-dj. Ze is een vertrouwde naam op de grote Nederlandse hardtechnofeesten en stond tijdens ADE 2026 op de affiche van Free Your Mind x Teletech en de Verknipt Special Sunday in AFAS Live."
+    },
+    {
+      "slug": "clara-cuve",
+      "src": "https://dgtl-festival.com/en/artists/clara-cuve/",
+      "level": "likely",
+      "bio": "Clara Cuvé begon op haar vierde met klassieke piano en bouwde later een grote platencollectie op. In haar sets mengt ze techno met breakbeat, jungle en hardcore, altijd met de groove centraal. Ze groeide op in de scene rond het Münchense label Stock5 en de feesten in Rote Sonne, werd daarna resident van Mess in OHM in Berlijn en begon internationaal te touren. Haar debuuttrack \"Control\" verscheen in 2020 op de compilatie Sektion 1 van R-Label Group. Ze speelde onder meer op Awakenings, Melt!, Blackworks, EXHALE, Pollerwiesen en Teletech.",
+      "addGenres": ["breakbeat", "jungle"]
+    },
+    {
+      "slug": "kruelty",
+      "src": "https://shotgun.live/en/artists/krueltyofficial",
+      "level": "likely",
+      "country": "NL",
+      "fixLinks": { "instagram": { "from": "https://www.instagram.com/krueltyjphc/", "to": "https://www.instagram.com/krueltyofficial/" } },
+      "bio": "Kruelty is een Nederlandse act op de grens van hardstyle en hard techno, die bewust anoniem blijft. Het debuutalbum Bloodbath Machinery (november 2024) mengt industrial hardcore en techno met de energie van hardstyle. Kruelty stond al op Defqon.1, Rebirth, Decibel Outdoor, Intents en meerdere Verknipt-edities.",
+      "addGenres": ["hardstyle", "industrial-hardcore"]
+    },
+    {
+      "slug": "interplanetary-criminal",
+      "src": "https://www.insomniac.com/music/artists/interplanetary-criminal/",
+      "level": "likely",
+      "city": "Manchester",
+      "origin": "Blackburn, Engeland",
+      "bio": "Interplanetary Criminal is een producer uit Manchester, geboren in Blackburn, en een van de boegbeelden van de heropleving van UK garage. Zijn samenwerking met Eliza Rose, \"B.O.T.A. (Baddest of Them All)\", werd in 2022 een grote hit. Samen met Main Phase richtte hij het label ATW Records op."
+    },
+    {
+      "slug": "colin-benders",
+      "src": "https://en.wikipedia.org/wiki/Colin_Benders",
+      "level": "verified",
+      "origin": "Utrecht, Nederland",
+      "bio": "Colin Benders, geboren in Utrecht in 1986, werd eerst bekend als Kyteman, oprichter van het hiphoporkest The Kyteman Orchestra. Hun debuutalbum The Hermit Sessions (2009) haalde de Nederlandse top vijf. Daarna verlegde hij zijn focus naar electro en techno. Vandaag maakt hij live improvisaties op een grote modulaire synthesizer, die soms een hele nacht duren."
+    },
+    {
+      "slug": "nicolas-lutz",
+      "src": "https://dekmantelfestival.com/artists/nicolas-lutz",
+      "level": "likely",
+      "origin": "Montevideo, Uruguay",
+      "country": "UY",
+      "bio": "Nicolas Lutz komt uit Montevideo, Uruguay, en is een cultfiguur onder de selectors. Hij graaft naar vreemde, vergeten platen en test onbekende muziek ter plekke uit op de dansvloer. In lange sets met veel spanning speelt hij eigenzinnige house en techno, gebroken electro en kosmische, experimentele muziek. Hij runt het label My Own Jupiter.",
+      "addGenres": ["house", "techno", "electro"]
+    },
+    {
+      "slug": "spekki-webu",
+      "src": "https://amsterdam-dance-event.nl/en/artists-speakers/spekki-webu/22135",
+      "level": "likely",
+      "origin": "Delft, Nederland",
+      "bio": "Spekki Webu is een geluidscomponist en artiest uit Delft met wortels in de gabber- en teknoscene. Zijn dj-sets, liveshows en producties zijn hypnotiserend en ritueel, gericht op introspectie. Hij bracht uit op labels als Amniote, Blue Hour en Positive Source, runt het label Mirror Zone met sublabel Optic Portal en componeert ook voor film en series."
+    },
+    {
+      "slug": "vladimir-ivkovic",
+      "src": "https://futura-artists.com/vladimir-ivkovic/",
+      "level": "likely",
+      "origin": "Belgrado, Servië",
+      "bio": "Vladimir Ivkovic komt uit Belgrado en draait sinds zijn tienerjaren in de jaren tachtig. Na zijn verhuis naar Duitsland organiseerde hij twintig jaar lang feesten en vond hij een thuis in Salon des Amateurs in Düsseldorf. In 2015 startte hij het eclectische label Offen Music. Hij speelt in clubs en op festivals in heel Europa en daarbuiten, en presenteerde de radioshow Lunatic Love Songs."
+    },
+    {
+      "slug": "cloudy",
+      "src": "https://www.insomniac.com/music/artists/cloudy",
+      "level": "likely",
+      "city": "Keulen",
+      "bio": "Cloudy is een technodj uit Keulen, resident van Teletech en Adrenaline. Ze begon in 2021 te draaien en speelt een harde, donkere sound met zware baslijnen, emotionele momenten en vocals. Ze stond al op Unreal, Teletech en Blackworks en speelde in Europa, de Verenigde Staten, Zuid-Amerika en Australië."
+    },
+    {
+      "slug": "main-phase",
+      "src": "https://ukf.com/read/we-need-to-talk-about-main-phase/",
+      "level": "likely",
+      "real_name": "Adam Schierbeck",
+      "city": "Kopenhagen",
+      "country": "DK",
+      "bio": "Main Phase is het alias van Adam Schierbeck uit Kopenhagen. Hij maakt donkere two-step en UK garage, met uitstapjes naar breaks en jungle. Hij bracht uit op Warehouse Rave, ec2a en Hardline Sounds, maakte de reeks Instinct en richtte samen met Interplanetary Criminal het label ATW Records op.",
+      "addGenres": ["breakbeat"]
+    },
+    {
+      "slug": "winson",
+      "src": "https://www.amsterdam-dance-event.nl/en/artists-speakers/winson/2861168/",
+      "level": "likely",
+      "country": "NL",
+      "types": ["dj", "producer"],
+      "bio": "WINSON is een Nederlandse artiest en een van de gevraagdste namen in de internationale hard techno. In de studio combineert hij stevige, voortstuwende tracks met krachtige, emotionele vocals. Zijn all-nightshows zijn volgens ADE vaak binnen enkele minuten uitverkocht.",
+      "addGenres": ["hard-techno"],
+      "primary": "hard-techno"
+    },
+    {
+      "slug": "downside",
+      "src": "https://amsterdam-dance-event.nl/en/artists-speakers/downside/2484979",
+      "level": "likely",
+      "city": "Brussel",
+      "country": "BE",
+      "bio": "Downside is een Brusselaar met Bulgaarse roots. Hij mengt donkere techno en house met de warmte en melodie van deep house. Hij organiseerde eigen feesten in Congres Station en hoort bij de Fuse-familie, eerst als geluidstechnicus en later als dj. Een deel van zijn eigen tracks verscheen op Duitse labels.",
+      "addGenres": ["techno", "house"]
+    },
+    {
+      "slug": "deniro",
+      "src": "https://xlr8r.com/features/get-familiar-deniro/",
+      "level": "likely",
+      "real_name": "Reynier Hooft van Huijsduijnen",
+      "origin": "Den Haag, Nederland",
+      "bio": "Deniro is het alias van Reynier Hooft van Huijsduijnen, geboren in 1985 en opgegroeid in Den Haag. Hij maakt soulvolle, melodieuze techno met een knipoog naar Detroit, en ook lossere, loopgedreven tracks voor de dansvloer. Hij runt het Amsterdamse label Tape Records mee en bracht uit op Trip, het label van Nina Kraviz.",
+      "addGenres": ["techno"],
+      "primary": "techno"
+    },
+    {
+      "slug": "cormac",
+      "src": "https://www.the-berliner.com/music-clubs/cormac-dj-podcast-northern-irish-queerly-beloved-berlin/",
+      "level": "likely",
+      "origin": "Banbridge, Noord-Ierland",
+      "country": "GB",
+      "bio": "Cormac is een Noord-Ierse dj die al meer dan twintig jaar draait. In Londen startte hij in 2007 de queer clubavond Wet Yourself, die uitgroeide tot een wekelijkse residentie in Fabric. Later werd hij een vaste waarde in Panorama Bar in Berlijn, bekend om zijn lange closingsets. Hij speelt HI-NRG, house, techno en new wave. In 2021 richtte hij Polari Records op, een label voor queer artiesten, en hij presenteert de podcast Cormac's Queerly Beloved.",
+      "removeGenres": ["downtempo"],
+      "addGenres": ["house", "techno"],
+      "primary": "house"
+    },
+    {
+      "slug": "hadone",
+      "src": "https://www.amsterdam-dance-event.nl/en/artists-speakers/hadone/26090",
+      "level": "likely",
+      "bio": "Hadone is een Franse technoproducer en dj. Hij combineert de energie van de technoklassiekers uit de jaren negentig met nieuwe techno, met vuile, vette ritmes."
+    },
+    {
+      "slug": "disguised",
+      "src": "https://hoer.live/artist/disguised",
+      "level": "likely",
+      "country": "DE",
+      "bio": "Disguised is een Duits techno-duo van Alvaro en Domenik, allebei afkomstig uit Zuid-Duitsland. Ze leerden elkaar in 2014 kennen op een technofeest en begonnen in 2015 samen te werken. Hun snelle, melodieuze techno is geïnspireerd op de hypnotiserende sound van begin jaren 2000. Ze brachten uit op Suara, ISARN, Deadline en Akronym, en richtten in 2020 met Daniel Heinrich het label INHERIT op, met sinds 2021 ook eigen feesten."
+    },
+    {
+      "slug": "altinbas",
+      "src": "https://www.amsterdam-dance-event.nl/en/artists-speakers/altinbas/2713662/",
+      "level": "likely",
+      "city": "Brussel",
+      "country": "BE",
+      "bio": "Altinbas is een Turks-Belgische technoproducer en dj uit Brussel. Hij is resident en labelcurator bij Fuse. Zijn sound draait om gelaagde beats, verschuivende dynamiek en verfijnd sounddesign. Hij bracht uit op Token, SK11 en Non Series en runt zijn eigen label Observer Station."
+    },
+    {
+      "slug": "mankiyan",
+      "src": "https://horstartsandmusic.com/editorial/12-for-the-road-mankiyans-horst-journey",
+      "level": "likely",
+      "city": "Brussel",
+      "bio": "Mankiyan is een Brusselse dj en radiomaker bij Kiosk Radio, waar haar carrière in 2020 echt op gang kwam. Ze groeide op tussen de Belgische kust en Griekenland. Als fervente platendigger beweegt ze zich vrij tussen wave, electro, dub en hiphop, met een eigenzinnige kijk op groove. Ze speelt geregeld in Horst en stond onder meer in Open Ground (Wuppertal), Soup Kitchen (Manchester) en Traum (Antwerpen).",
+      "addGenres": ["electro"]
+    },
+    {
+      "slug": "innershades",
+      "src": "https://www.juno.co.uk/junodaily/2022/03/16/innershades-qa-maybe-its-belgiums-complexity-that-drives-us-to-make-this-type-of-music/",
+      "level": "likely",
+      "country": "BE",
+      "bio": "Innershades is een Belgische producer en resident van Fuse in Brussel. Hij maakt deep house met invloeden uit trance en veel emotie. Hij bracht uit op Creme Organization, EYA en Altered Circuits, het label dat hij samen met Mathias leidt. In 2022 debuteerde hij op het Londense label Cartulis met de ep Deviation.",
+      "addGenres": ["deep-house", "trance"]
+    },
+    {
+      "slug": "phara",
+      "src": "https://volumo.com/artist/35568-phara/about",
+      "level": "likely",
+      "city": "Brussel",
+      "country": "BE",
+      "bio": "Phara is een Belgische technodj en producer en resident van Fuse in Brussel. Zijn rauwe, hedendaagse techno is geïnspireerd door Detroit, Berlijn en de Britse techno, maar ook door postpunk, wave, EBM en electro. Hij bracht uit op Fuse Imprint, Token en SK Eleven en richtte zijn eigen label Phaaar op."
+    },
+    {
+      "slug": "dc-salas",
+      "src": "https://refugeworldwide.com/artists/dc-salas",
+      "level": "likely",
+      "city": "Brussel",
+      "country": "BE",
+      "bio": "DC Salas is een Brusselse dj en producer met Peruaanse roots. Hij speelt house, acid, techno, vroege progressive uit de jaren negentig en New Beat, en is resident bij Fuse en Kiosk Radio. Hij stond onder meer in Robert Johnson (Frankfurt), Rex Club (Parijs), op Dour en Pukkelpop, en bracht uit op labels als RAND Muzik, Relish, B-Pitch Control, Cocoon en Correspondant. Zijn album To The Places I Call(ed) Home gaat over rouw en over de band met de Peruaanse afkomst van zijn vader.",
+      "addGenres": ["house", "acid"],
+      "primary": "house"
+    },
+    {
+      "slug": "bona-lea",
+      "src": "https://kioskradio.com/episode/2024-01-06/bona-lea",
+      "level": "likely",
+      "city": "Brussel",
+      "bio": "Bona Léa is een vurige Brusselse dj met een voorliefde voor amapiano, bass en gqom. Ze is medeoprichter van het Brusselse collectief Bloom Hill en draait geregeld op Kiosk Radio."
+    },
+    {
+      "slug": "niks",
+      "src": "https://podcast.app/ra827-niks-e309014489",
+      "level": "likely",
+      "city": "Londen",
+      "country": "GB",
+      "bio": "NIKS is een dj en spreker uit Londen en medeoprichter van Black Artist Database. Ze zet zich in voor sociale rechtvaardigheid in de dansmuziek en voor meer zichtbaarheid van zwarte artiesten. Haar mix voor de RA-podcast (RA.827) ging van Drexciya en Octave One tot Nicola Cruz en Seth Troxler."
+    },
+    {
+      "slug": "sea",
+      "src": "https://www.pukkelpop.be/en/bands/sea",
+      "level": "likely",
+      "city": "Brussel",
+      "bio": "SEA is een Brusselse dj die electronica, house, funk, disco en ghetto tech mengt, met uitstapjes naar trance en house uit de jaren negentig. Ze organiseert de Cadans-feesten en speelde onder meer op Pukkelpop.",
+      "addGenres": ["house"]
+    },
+    {
+      "slug": "and",
+      "src": "https://www.mbartists.co.uk/artists/and",
+      "level": "likely",
+      "city": "Manchester",
+      "bio": "AnD komt uit de underground van Manchester en maakt hard techno met een hoog tempo. Sinds het debuut Nebulos in 2009 verschenen platen op Electric Deluxe, Soma, Stoor en Repitch. AnD speelde op Awakenings, Verknipt, Teletech en Blackworks.",
+      "addGenres": ["hard-techno"]
+    },
+    {
+      "slug": "marius-bo",
+      "src": "https://strumandiodine.com/artist/marius-bo",
+      "level": "likely",
+      "city": "Oslo",
+      "country": "NO",
+      "bio": "Marius Bø komt uit Oslo, waar hij het collectief Ute mee oprichtte. Hij is ook de helft van Accelerationism. Zijn sets zijn psychedelisch en atmosferisch, met oude platen naast futuristische klanken. Hij speelde onder meer in Elysia (Bazel), Berghain (Berlijn) en Pawnshop (Taipei), en op bosfeesten in Noorwegen en Australië."
+    },
+    {
+      "slug": "ava-eva",
+      "src": "https://www.pukkelpop.be/nl/bands/ava-eva",
+      "level": "likely",
+      "city": "Brussel",
+      "country": "BE",
+      "bio": "Ava Eva is een Brusselse dj die techno, electronica, house, disco en beats combineert: housegedreven energie, basszware tracks en hypnotiserende ritmes. Op de communityradio We Are Various presenteert ze Anemoia, een programma over nostalgie naar tijden die je zelf nooit hebt meegemaakt.",
+      "addGenres": ["techno", "house"]
+    },
+    {
+      "slug": "stan-christ",
+      "src": "https://www.partyflock.nl/artist/142877:Stan-Christ",
+      "level": "likely",
+      "country": "NL",
+      "bio": "Stan Christ is een Nederlandse dj en producer van snelle, harde techno."
+    },
+    {
+      "slug": "maito",
+      "src": "https://horstartsandmusic.com/programme/maito",
+      "level": "likely",
+      "country": "BE",
+      "bio": "Maito begon zijn muzikale reis in Club Affair in Leuven, waar hij een vaste waarde is. Hij speelt house, psychedelica en experimentele percussie en wil op de dansvloer een bedachtzame, meeslepende ervaring creëren. Hij speelde onder meer in Horst.",
+      "addGenres": ["house"]
+    },
+    {
+      "slug": "border-one",
+      "src": "https://volumo.com/artist/37610-border-one",
+      "level": "likely",
+      "country": "BE",
+      "bio": "Border One is een Belgische technoproducer. Hij bracht uit op Token, KEY Vinyl, SK-X, Voltage (de Apex EP) en Fuse Imprint, en richtte zijn eigen label Border One Records op voor zijn eigen producties."
+    },
+    {
+      "slug": "uberkikz",
+      "src": "https://www.raveparty.fr/en/artistes/uberkikz",
+      "level": "likely",
+      "bio": "ÜBERKIKZ is een dj die techno en hard techno speelt, met boekingen in onder meer België, Frankrijk, Duitsland, Italië en Servië. Bij Fuse in Brussel cureert ÜBERKIKZ in 2027 een reeks eigen residentieavonden.",
+      "addGenres": ["hard-techno"]
+    },
+    {
+      "slug": "nina-welch",
+      "src": "https://dekmantelselectors.com/artists/nina-welch",
+      "level": "likely",
+      "city": "Brussel",
+      "bio": "Nina Welch is een Brusselse dj en fervente platendigger met een grote kennis van wave, postpunk en folk. Ze staat bekend om haar verhalende mixen, vooral haar shows op Kiosk Radio. Op de dansvloer kiest ze voor donkere, tribale muziek: langzaam opbouwend en hypnotiserend, met punkenergie en een rituele sfeer. In 2026 speelde ze op Dekmantel Selectors."
+    },
+    {
+      "slug": "sarah-wanita",
+      "src": "https://kioskradio.com/episode/2026-01-19/sarah-wanita",
+      "level": "likely",
+      "city": "Brussel",
+      "bio": "Sarah Wanita woont in Brussel en is medeoprichter van MÄR, een artistiek collectief in Nantes. Als eclectische dj beweegt ze tussen ambient, house en progressive, en tussen experimentele muziek en speelse, percussieve, sensuele ritmes. Ze draait geregeld op Kiosk Radio.",
+      "addGenres": ["house", "ambient"]
+    },
+    {
+      "slug": "shoplifter",
+      "src": "https://pukkelpop.be/en/bands/dj-shoplifter",
+      "level": "likely",
+      "bio": "Shoplifter mengt Britse clubmuziek, bassgedreven beats, dubby ritmes en breakbeat. De sets werken zowel op de dansvloer als op de radio. Shoplifter speelde onder meer op Pukkelpop en op Unsound Brussels, in b2b met Olivia.",
+      "addGenres": ["breakbeat", "uk-garage"]
+    },
+    {
+      "slug": "fais-le-beau",
+      "src": "https://dgtl-festival.com/en/artists/fais-le-beau/",
+      "level": "likely",
+      "city": "Brussel",
+      "bio": "Fais Le Beau is een Brusselse dj en medeoprichter van Gay Haze, een LGBTQ+-feestreeks die bekendstaat om lange feesten van dag tot nacht. Al meer dan tien jaar speelt Fais Le Beau in België en Europa. In de sets staat house centraal, met tribale en progressive invloeden die spanning opbouwen en loslaten in euforische, nostalgische momenten."
+    },
+    {
+      "slug": "dana-kuehr",
+      "src": "https://www.horstartsandmusic.com/programme/dana-kuehr",
+      "level": "likely",
+      "city": "Brussel",
+      "origin": "Chicago, Verenigde Staten",
+      "bio": "Dana Kuehr groeide op net ten zuiden van Chicago, woonde in New York en San Francisco en woont nu in Brussel. Ze maakt ruwe electro, geïnspireerd op de elektronische muziek uit de regio van de Grote Meren. In 2022 verscheen haar dubbele ep op Basic Moves, en ze is resident van de Sundaze-feesten in Brussel.",
+      "addGenres": ["electro"],
+      "primary": "electro"
+    },
+    {
+      "slug": "hujus",
+      "src": "https://mixmagnl.com/read/hujus-staying-in-motion-artists",
+      "level": "likely",
+      "bio": "HUJUS is een technoproducer, dj en labelbaas. Zijn muziek draait om een doorlopende groove in plaats van het klassieke patroon van break, opbouw en drop. Met zijn eigen label PACE Records houdt hij zelf de controle over hoe zijn muziek uitkomt."
+    },
+    {
+      "slug": "klaps",
+      "src": "https://www.attackmagazine.com/features/introducing/thomas-klaps-i-was-always-driven-by-acid-sounds/",
+      "level": "likely",
+      "real_name": "Thomas Klaps",
+      "city": "Houthalen",
+      "origin": "Paal, België",
+      "bio": "Klaps is het project van Thomas Klaps, afkomstig uit Paal en nu woonachtig in Houthalen. Hij maakt groovy techno die draait om acidklanken. Hij bracht uit op Illusion Records en op zijn eigen label Get In Line.",
+      "addGenres": ["acid-techno"]
+    },
+    {
+      "slug": "ttyfal",
+      "src": "https://paradisecity.be/artists/ttyfal",
+      "level": "likely",
+      "types": ["dj", "producer"],
+      "bio": "ttyfal is een dj, producer, promotor en journalist die zich inzet voor een inclusieve clubcultuur. Ze staat bekend om sets vol progressive en trance-invloeden binnen house, en is resident in Institut fuer Zukunft in Leipzig. Ze cureert HOTSHOT, rond intersectioneel feminisme en genres zonder hokjes, en speelde onder meer in Watergate (Berlijn), IBOAT (Bordeaux) en Rote Sonne (München).",
+      "addGenres": ["progressive-house", "trance"],
+      "primary": "progressive-house"
+    },
+    {
+      "slug": "used",
+      "src": "https://www.abconcerts.be/en/agenda/used/a10Qw000000we9xIAA",
+      "level": "likely",
+      "bio": "USED is een Belgische drum-and-bass-artiest die uitgroeide van belofte tot festivalheadliner in binnen- en buitenland. Het debuutalbum verscheen bij Breakbeat Kaos, het label van DJ Fresh. USED werkte samen met onder meer Hedex, Bou en Joost, en speelde in november 2024 de eerste volledige liveshow in de AB, met viool, bas, gitaar en keyboards.",
+      "addGenres": ["drum-and-bass"]
+    },
+    {
+      "slug": "exproz",
+      "src": "https://sonichits.com/artist/Exproz",
+      "level": "likely",
+      "country": "FR",
+      "bio": "Exproz is een Franse rawstyle-act, bekend om hybride kicks en tracks vol energie, met invloeden uit trap en drum-and-bass. Exproz tekende bij Gearbox Revolution en speelde onder meer op Gearbox-events in Australië."
+    },
+    {
+      "slug": "crusherz",
+      "src": "https://festapp.io/artists/crusherz",
+      "level": "likely",
+      "country": "DE",
+      "bio": "Crusherz is een Duitse dj en producer die zwaar leunt op hardstyle en rawstyle. Crusherz speelde onder meer op Dystopia Festival in Mulhouse en So W'Happy in Doornik.",
+      "addGenres": ["hardstyle"]
+    },
+    {
+      "slug": "bobby",
+      "src": "https://vi.be/platform/bobbydjenko",
+      "level": "likely",
+      "real_name": "Robbe De Ridder",
+      "city": "Antwerpen",
+      "country": "BE",
+      "bio": "Bobby (Robbe De Ridder) vormt samen met zijn beste vriend Djenko het Antwerpse duo Bobby & Djenko. Hij speelde zijn eerste dj-set op zijn elfde, en vanaf hun veertiende maakten ze samen elektronische muziek. Sinds 2019 richten ze zich op underground house: tribal house en deep tech, gemengd met Britse tech house. Ze speelden in Club Vaag, Arches Club op Rhodos en op Tomorrowland (Defected).",
+      "addGenres": ["house", "tech-house"],
+      "primary": "tech-house"
+    },
+    {
+      "slug": "djenko",
+      "src": "https://vi.be/platform/bobbydjenko",
+      "level": "likely",
+      "real_name": "Jenko Cop",
+      "city": "Antwerpen",
+      "country": "BE",
+      "bio": "Djenko (Jenko Cop) vormt samen met zijn beste vriend Bobby het Antwerpse duo Bobby & Djenko. Vanaf hun veertiende maakten ze samen elektronische muziek. Sinds 2019 richten ze zich op underground house: tribal house en deep tech, gemengd met Britse tech house. Ze speelden in Club Vaag, Arches Club op Rhodos en op Tomorrowland (Defected).",
+      "addGenres": ["house", "tech-house"],
+      "primary": "tech-house"
+    },
+    {
+      "slug": "naomi-cazier",
+      "src": "https://www.sway.events/artist/2356",
+      "level": "likely",
+      "country": "BE",
+      "bio": "Naomi Cazier is een Belgische dj met Congolese roots die houdt van house en tech house. Haar sets zitten vol energie, onverwachte drops en vocals met R&B-invloeden. Ze speelde onder meer op Tomorrowland, in Ampere, Eden Ibiza, Ministry of Sound in Londen en Rockerill, en op ADE. Ze bedacht het tech-houseconcept BLISS en produceert sinds de lockdown ook zelf.",
+      "addGenres": ["tech-house"]
+    },
+    {
+      "slug": "ben-techy",
+      "src": "https://www.sway.events/artist/3088",
+      "level": "likely",
+      "city": "Amsterdam",
+      "country": "NL",
+      "bio": "Ben Techy is een harde-technodj en producer uit Amsterdam, met zo'n zeventien jaar ervaring in de scene. Zijn track \"No One Takes Me Down\" haalde meer dan vijf miljoen streams. In 2019 richtte hij het label Raw Techno Reach Town op, en sinds 2022 draaien artiesten als Amelie Lens en Sara Landry zijn tracks."
+    },
+    {
+      "slug": "boery",
+      "src": "https://www.festivalinfo.nl/artist/all_old_gigs/155695/BOERY/",
+      "level": "likely",
+      "city": "Emmen",
+      "country": "NL",
+      "bio": "BØĘRY (DJ Bram) is een dj en producer uit Emmen die bochka speelt, een stroming binnen de hard techno. Hij debuteerde begin 2024 in Area050 in Groningen en bracht in 2025 zijn eerste tracks uit, waaronder \"Repeating Dreams\" en \"Dark Is My Light\" met TNMN. Hij staat geregeld op Verknipt, Complex, Rewire en Toffler."
+    },
+    {
+      "slug": "myu-sa",
+      "src": "https://www.sway.events/event/1326",
+      "level": "likely",
+      "city": "Antwerpen",
+      "bio": "MYU:SA is een Antwerpse dj die hard techno vol energie en precisie speelt en verschillende harde stijlen vloeiend in elkaar laat overlopen. Ze speelde onder meer op Electronic Subculture in Brussel, samen met Rebekah."
+    },
+    {
+      "slug": "natte-visstick",
+      "src": "https://www.festivalinfo.nl/artist/143436/Natte-Visstick/",
+      "level": "likely",
+      "country": "NL",
+      "bio": "Natte Visstick is een Nederlandse act die zijn eigen genre \"memetechno\" noemt: hard techno en drum-and-bass met punkattitude, een doe-het-zelfaanpak en humoristische teksten. Hij is actief sinds 2021 en brak in 2022 door met een single die op TikTok viraal ging en de vijftiende plaats haalde in de Nederlandse Single Top 100. Hij speelde onder meer op Tomorrowland, Les Ardentes en Paaspop.",
+      "addGenres": ["hard-techno", "drum-and-bass"],
+      "primary": "hard-techno"
+    },
+    {
+      "slug": "oguz",
+      "src": "https://music.wmeagency.com/Music/oguz",
+      "level": "likely",
+      "country": "NL",
+      "bio": "OGUZ is een in Nederland gevestigde artiest met Turkse roots. Sinds zijn debuut in 2017 speelt hij hard techno, industrial en trance, en hij stond al op de mainstage van Tomorrowland. Zijn tracks \"GOLDEN SZN\" en \"FC Horsepower\" haalden miljoenen streams. Hij richtte ook 808 Studios op.",
+      "addGenres": ["industrial-techno", "trance"]
+    },
+    {
+      "slug": "raxeller",
+      "src": "https://festivalfans.nl/artiest/raxeller/",
+      "level": "likely",
+      "bio": "Raxeller is een vaste naam in de Nederlandse hardtechnoscene, met optredens op Verknipt (ook in de Ziggo Dome en tijdens ADE), BASIS Outdoor, Free Your Mind en Rotterdam Rave."
+    },
+    {
+      "slug": "portex",
+      "src": "https://soundcloud.com/portex_official",
+      "level": "likely",
+      "city": "Tessenderlo",
+      "country": "BE",
+      "bio": "Portex is een techno- en trance-artiest uit Tessenderlo. Zijn sound mengt acid, een moderne bounce en een vleugje trance. Zijn tracks kregen al steun van gevestigde namen als Charlotte de Witte, Amelie Lens en Pan-Pot.",
+      "addGenres": ["trance", "acid-techno"]
+    },
+    {
+      "slug": "luna-fields",
+      "src": "https://www.sway.events/artist/126",
+      "level": "likely",
+      "city": "Antwerpen",
+      "country": "BE",
+      "bio": "Luna Fields is een Antwerpse dj en producer van hard techno, hard dance en neo rave. Ze bracht uit op onder meer Masked Rules (CARV), Basseht, Zentryc, DUR en TMT Collective; haar Void EP was een belangrijke stap in haar sound. Ze speelde op Tomorrowland, in E1 London, OST Berlin, Fuse, Rampage en Komplex in Lissabon."
+    },
+    {
+      "slug": "notion",
+      "src": "https://ukf.com/read/who-the-hell-is-notion",
+      "level": "likely",
+      "city": "Bristol",
+      "bio": "NOTION is een producer en dj uit Bristol. Hij draaide eerst drum-and-bass en schakelde daarna over op bassline. In 2017 startte hij zijn eigen label N Music, en hij bracht ook uit op White Peach, 877, Four40 en Crucast. Op Rinse FM heeft hij een eigen show.",
+      "addGenres": ["bassline"]
+    },
+    {
+      "slug": "mph",
+      "src": "https://edmidentity.com/2019/09/18/artist-spotlight-mph",
+      "level": "likely",
+      "bio": "MPH is een Britse producer en dj uit de UK-garage- en bassscene. Hij bracht uit op Bingo Bass, Saucy Records, Highly Swung en CruCast, onder meer de track \"Bliss\". Zijn muziek dook ook op in de comeback-dj-set van Thomas Bangalter."
+    },
+    {
+      "slug": "alter-fritz",
+      "src": "https://soundcloud.com/alterfritz",
+      "level": "likely",
+      "real_name": "Frits",
+      "city": "Antwerpen",
+      "country": "BE",
+      "bio": "Alter Fritz is het muziekproject van Frits, geboren en getogen op het platteland rond Antwerpen. Hij ontdekte psytrance rond 2010 en raakte verslingerd aan forest en dark psytrance nadat hij Goa Gil hoorde in 2012. Hij produceert met modulaire synths en noemt zijn stijl funky, groovy dark psytrance. In 2019 kwam hij bij Quintessence Records, waar de ep Altered Visions verscheen.",
+      "addGenres": ["darkpsy"],
+      "primary": "darkpsy"
+    }
+  ]
+}
