@@ -73,7 +73,10 @@ export function Feed({ events, genres }: { events: EventSummary[]; genres: strin
     <div className="px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
       {/* City header */}
       <header className="flex flex-col items-center text-center">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">Alle raves in {city ? city.name : "België"}</h1>
+        <h1>
+          <span className="block text-sm font-semibold uppercase tracking-[0.3em] text-lime">Alle raves in</span>
+          <span className="mt-2 block text-5xl font-bold tracking-tight sm:text-6xl">{city ? city.name : "België"}</span>
+        </h1>
         <PillSelect
           label="Kies een stad"
           display={city ? "Andere stad" : "Kies je stad"}
