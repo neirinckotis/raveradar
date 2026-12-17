@@ -4,7 +4,6 @@ import type { Genre } from "@/lib/taxonomy";
 import { createPublicClient } from "@/lib/supabase/public";
 import { failOrFallback, hasDatabase } from "@/lib/data/source";
 import type { Artist } from "./types";
-import { DEMO_ARTISTS } from "./demo-artists";
 
 const ARTIST_SELECT = "id, slug, name, city, bio, photo_url, instagram, is_demo, artist_genres ( genre:genres ( name, sort_order ) )";
 
@@ -41,9 +40,9 @@ export async function getArtists(): Promise<Artist[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag("artists");
-  if (!hasDatabase) return DEMO_ARTISTS;
-  const { data, error } = await createPublicClient().from("artists").select(ARTIST_SELECT).order("name").limit(2000);
-  if (error) return failOrFallback(error, () => DEMO_ARTISTS, "getArtists");
+  if (!hasDatabase) return [];
+  const { data, error } = await createPublicClient().from("artists").select(ARTIST_SELECT).eq("is_demo", false).order("name").limit(2000);
+  if (error) return failOrFallback(error, () => [], "getArtists");
   return (data as unknown as ArtistRow[]).map(toArtist);
 }
 
@@ -51,9 +50,8 @@ export async function getArtist(slug: string): Promise<Artist | undefined> {
   "use cache";
   cacheLife("minutes");
   cacheTag("artists", `artist:${slug}`);
-  const demo = () => DEMO_ARTISTS.find((a) => a.slug === slug);
-  if (!hasDatabase) return demo();
-  const { data, error } = await createPublicClient().from("artists").select(ARTIST_SELECT).eq("slug", slug).maybeSingle();
-  if (error) return failOrFallback(error, demo, "getArtist");
+  if (!hasDatabase) return undefined;
+  const { data, error } = await createPublicClient().from("artists").select(ARTIST_SELECT).eq("is_demo", false).eq("slug", slug).maybeSingle();
+  if (error) return failOrFallback(error, () => undefined, "getArtist");
   return data ? toArtist(data as unknown as ArtistRow) : undefined;
 }

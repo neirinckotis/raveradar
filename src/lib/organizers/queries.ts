@@ -77,7 +77,7 @@ export async function getOrganizerProfiles(): Promise<OrganizerProfile[]> {
   cacheLife("minutes");
   cacheTag("organizers");
   if (!hasDatabase) return (await fromEvents()).sort((a, b) => a.name.localeCompare(b.name, "nl"));
-  const { data, error } = await createPublicClient().from("organizers").select(SELECT).eq("status", "approved").order("name").limit(2000);
+  const { data, error } = await createPublicClient().from("organizers").select(SELECT).eq("status", "approved").eq("is_demo", false).order("name").limit(2000);
   if (error) return failOrFallback(error, () => [], "getOrganizerProfiles");
   return (data as Row[]).map(toProfile);
 }
@@ -87,7 +87,7 @@ export async function getOrganizerProfile(slug: string): Promise<OrganizerProfil
   cacheLife("minutes");
   cacheTag("organizers", `organizer:${slug}`);
   if (!hasDatabase) return (await fromEvents()).find((o) => o.slug === slug);
-  const { data, error } = await createPublicClient().from("organizers").select(SELECT).eq("status", "approved").eq("slug", slug).maybeSingle();
+  const { data, error } = await createPublicClient().from("organizers").select(SELECT).eq("status", "approved").eq("is_demo", false).eq("slug", slug).maybeSingle();
   if (error) return failOrFallback(error, () => undefined, "getOrganizerProfile");
   return data ? toProfile(data as Row) : undefined;
 }
