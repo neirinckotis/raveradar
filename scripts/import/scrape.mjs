@@ -501,6 +501,8 @@ export function cleanTitle(raw, source) {
 // Venues that also program bands, talks or exhibitions: only their DJ / club nights are kept.
 const DANCE_ONLY_HOSTS = /(^|\.)kinkystar\.com$/i;
 const DANCE_NIGHT = /\b(dj'?s?|dj-?set|b2b|techno|house|disco|club ?night|clubnacht|rave|dance|electro\w*|drum ?(&|and|n) ?bass|dnb|jungl\w*|garage|breaks?|trance|acid|ebm|afterparty|all night long)\b/i;
+// On the venue's own event page: its "Club Night" label or a DJ in the line-up.
+const DJ_PAGE = /\b(club ?night|clubnacht|dj'?s?|dj-?set|b2b|all night long)\b/i;
 const danceOnly = (source) => {
   try {
     return DANCE_ONLY_HOSTS.test(new URL(source.url).hostname);
@@ -511,7 +513,7 @@ const danceOnly = (source) => {
 
 export function toPayload(o, pageUrl, source) {
   const name = cleanTitle(str(o.name, 200), source);
-  if (name && danceOnly(source) && !DANCE_NIGHT.test(`${name} ${str(o.description, 1500) ?? ""} ${o._pageText ?? ""}`)) return { skip: "geen DJ-avond" };
+  if (name && danceOnly(source) && !DANCE_NIGHT.test(`${name} ${str(o.description, 1500) ?? ""}`) && !DJ_PAGE.test(o._pageText ?? "")) return { skip: "geen DJ-avond" };
   const starts = normalizeDate(o.startDate ?? o.startdate);
   if (!name || !starts) return { skip: "geen naam of datum" };
   if (/^(agenda|events?|evenementen|programma|program(me)?|kalender|calendar|tickets|line-?up|home)$/i.test(name)) return { skip: "geen echt event" };
@@ -543,7 +545,9 @@ export function toPayload(o, pageUrl, source) {
   const offer = first([].concat(o.offers ?? []).filter(Boolean));
   const ticket = absUrl(offer?.url, pageUrl);
   const description = str(o.description, 3000);
-  let lineup = [...new Set([].concat(o.performer ?? [], o.performers ?? []).map((p) => str(typeof p === "string" ? p : p?.name, 120)).filter(Boolean))].slice(0, 40);
+  let lineup = [...new Set([].concat(o.performer ?? [], o.performers ?? []).map((p) => str(typeof p === "string" ? p : p?.name, 120)).filter(Boolean))]
+    .filter((p) => !/\b\d{4}\b.*[a-z]|,.*\d|^\d{1,2}[:h]\d{2}/i.test(p) && p.toLowerCase() !== String(source.venue ?? "").toLowerCase())
+    .slice(0, 40);
   if (!lineup.length) lineup = lineupFromTitle(name, source);
   const age = String(o.typicalAgeRange ?? "").match(/(\d{2})/)?.[1];
   const text = `${name} ${description ?? ""}`;
@@ -761,6 +765,43 @@ export function unwrapLink(href) {
 }
 
 const CUSTOM = {
+  // WordPress page builder: rows of "18.12.26 | Om Unit (Electronica) | Tickets | Om Unit (UK) Mankiyan …".
+  "traumclub.com": (html) => {
+    const out = [];
+    const seen = new Set();
+    const body = html.replace(/<(script|style|svg|noscript)[\s\S]*?<\/\1>/gi, " ");
+    const dates = [...body.matchAll(/<span[^>]*>\s*(\d{2})\.(\d{2})\.(\d{2})\s*<\/span>/g)];
+    for (let i = 0; i < dates.length; i++) {
+      const [, d, m, y] = dates[i];
+      const seg = body.slice(dates[i].index + dates[i][0].length, Math.min(dates[i + 1]?.index ?? Infinity, dates[i].index + 8000));
+      const cut = seg.search(/<\/a>/i);
+      if (cut < 0) continue;
+      const texts = (part) => [...part.matchAll(/<span[^>]*>([^<]*)/gi)].map((x) => decodeEntities(x[1]).replace(/\s+/g, " ").trim()).filter(Boolean);
+      const head = texts(seg.slice(0, cut)).filter((x) => !/^(tickets|purchase|sold ?out)$/i.test(x));
+      const genre = head.join(" ").match(/\(([^)]+)\)/)?.[1];
+      const name = head.join(" ").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+      if (!name || /traum pass/i.test(name)) continue;
+      const key = `${y}${m}${d}${name}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const ticket = seg.slice(0, cut + 4).match(/href="([^"]+)"/i)?.[1];
+      const performer = texts(seg.slice(cut))
+        .filter((x) => !/^(&|\+)?\s*(more|more tba|tba)$/i.test(x) && !/^[A-Z ]+ROOM$|^BALCONY$|^(program|title|date|dj's \/ event)$/i.test(x))
+        .map((x) => x.replace(/\s*\((uk|fr|de|it|nl|be|dk|us|es|pt|ch|at|pl|se|no)\)$/i, "").replace(/\s*\(all night long\)$/i, ""))
+        .flatMap((x) => x.split(/\s+b2b\s+/i))
+        .slice(0, 30);
+      out.push({
+        "@type": "Event",
+        name,
+        startDate: `20${y}-${m}-${d}`,
+        description: genre ? `Genre: ${genre}` : undefined,
+        url: ticket ? decodeEntities(ticket) : undefined,
+        offers: ticket ? { url: decodeEntities(ticket) } : undefined,
+        performer: performer.length ? performer : undefined,
+      });
+    }
+    return out;
+  },
   // WordPress block theme: each event is a post in the list; the post date is the event date.
   // Only the category "Nightlife" (the hall also hosts talks, concerts and listening sessions).
   "clubwintercircus.be": (html) => {

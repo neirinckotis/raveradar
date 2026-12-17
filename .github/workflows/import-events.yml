@@ -38,9 +38,7 @@ jobs:
           UITDATABANK_CLIENT_ID: ${{ secrets.UITDATABANK_CLIENT_ID }}
           ONLY_SOURCE: ${{ inputs.only }}
           DUMP_TEXT: "1"
-        run: |
-          node scripts/import/dump.mjs || true
-          node scripts/import/run.mjs --probe scripts/import/probe-sources.json
+        run: node scripts/import/run.mjs --probe scripts/import/probe-sources.json
       - name: Importeer naar Inzendingen
         if: ${{ !inputs.test }}
         env:

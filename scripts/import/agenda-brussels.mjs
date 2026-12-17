@@ -8,10 +8,8 @@ const API = "https://api.agenda.brussels/events";
 const PAGE = 400; // the API's maximum
 const MAX_PAGES = 25;
 const CLUBBING = 57; // category "Clubbing"
-// Other categories that can hold a rave when the text says so.
-const MAYBE = /electro|dj|dance|festival|concert/i;
 const DANCE_TEXT = /\b(techno|house|drum ?(&|and|n) ?bass|dnb|jungle|trance|hardstyle|hardcore|gabber|rave|dj'?s?|dj[- ]?set|b2b|clubnacht|club ?night|soirée électro|electronic|électronique|elektronisch|disco|afro ?house|amapiano|garage)\b/i;
-const NOT_A_RAVE = /\b(afterwork|cours|les(sen)?|lesson|workshop|atelier|initiation|kids|enfants|kinder|senior|salsa|bachata|tango|kizomba|swing|bal folk|line ?dance|thé dansant|tea ?dance|yoga|karaoke|quiz|blind test)\b/i;
+const NOT_A_RAVE = /\b(afterwork|30\+|dinner|diner|gala|cours|les(sen)?|lesson|workshop|atelier|initiation|kids|enfants|kinder|senior|salsa|bachata|tango|kizomba|swing|bal folk|line ?dance|thé dansant|tea ?dance|yoga|karaoke|quiz|blind test)\b/i;
 
 export const isAgendaBrussels = (source) => /agenda\.brussels/i.test(source.url ?? "");
 
@@ -76,7 +74,8 @@ function isClubNight(e) {
   const text = `${t.name ?? ""} ${t.performers ?? ""} ${String(t.longdescr ?? t.shortdescr ?? "").slice(0, 1500)}`;
   if (NOT_A_RAVE.test(`${t.name ?? ""} ${cats}`)) return false;
   if (e.categories?.main?.id === CLUBBING || e.sub_type === "party") return true;
-  return MAYBE.test(cats) && /electro, dj/i.test(cats) ? true : MAYBE.test(cats) && DANCE_TEXT.test(text);
+  // A concert or festival only when it is filed under "Electro, DJ" and the text agrees.
+  return /electro, dj/i.test(cats) && DANCE_TEXT.test(text);
 }
 
 /** Same shape as scrapeSource: { events, log, method, pages, error }. */
