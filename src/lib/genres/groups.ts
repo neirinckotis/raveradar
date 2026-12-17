@@ -1,18 +1,23 @@
 import { GENRE_GROUP_NAMES, slugify } from "@/lib/taxonomy";
 
-export type GenreOption = { slug: string; name: string; group: string | null };
+/** groupOrder: position of the genre's category (from Beheer > Genres); lower comes first. */
+export type GenreOption = { slug: string; name: string; group: string | null; groupOrder?: number };
 export type GenreGroup = { name: string; slug: string; genres: GenreOption[] };
 
 const GROUP_PREFIX = "alle-";
 
 /** The genres per category, in Otis's order; genres without a known category go last. */
 export function groupGenres(genres: GenreOption[]): GenreGroup[] {
-  const order = [...GENRE_GROUP_NAMES];
-  for (const g of genres) if (g.group && !order.includes(g.group)) order.push(g.group);
-  const groups = order
-    .map((name) => ({ name, slug: GROUP_PREFIX + slugify(name), genres: genres.filter((g) => g.group === name) }))
-    .filter((g) => g.genres.length);
-  const loose = genres.filter((g) => !g.group || !order.includes(g.group));
+  // Category order: the admin's order when known, otherwise the built-in list, new ones last.
+  const rank = new Map<string, number>();
+  for (const g of genres) {
+    if (!g.group || rank.has(g.group)) continue;
+    const builtIn = GENRE_GROUP_NAMES.indexOf(g.group);
+    rank.set(g.group, g.groupOrder ?? (builtIn >= 0 ? builtIn : 1000));
+  }
+  const order = [...rank.keys()].sort((a, b) => rank.get(a)! - rank.get(b)! || a.localeCompare(b));
+  const groups = order.map((name) => ({ name, slug: GROUP_PREFIX + slugify(name), genres: genres.filter((g) => g.group === name) }));
+  const loose = genres.filter((g) => !g.group);
   if (loose.length) groups.push({ name: "Andere", slug: GROUP_PREFIX + "andere", genres: loose });
   return groups;
 }

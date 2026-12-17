@@ -12,10 +12,10 @@ import { ColumnToggle, EventGrid } from "@/components/events/event-grid";
 import { useQueryState } from "@/lib/hooks/use-query-state";
 import { ClockIcon, HeadphonesIcon, MapPinIcon, SearchIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import { PillSelect } from "./pill-select";
+import { ChoiceFilter } from "@/components/filters/filter-panel";
 
 // Compact on phones so all three filters fit on one row without scrolling.
-const COMPACT = "max-sm:[&>svg:first-child]:hidden max-sm:h-10 max-sm:gap-1.5 max-sm:pl-3 max-sm:pr-7 max-sm:text-xs max-sm:tracking-normal";
+const COMPACT = "max-sm:[&>svg:first-child]:hidden max-sm:h-10 max-sm:gap-1.5 max-sm:pl-3 max-sm:pr-2.5 max-sm:text-xs max-sm:tracking-normal";
 
 const FEED_TIMES = TIME_FILTERS.filter((t) => t.value !== "eigen");
 
@@ -81,48 +81,40 @@ export function Feed({ events, genres }: { events: EventSummary[]; genres: Genre
           <span className="block text-sm font-semibold uppercase tracking-[0.3em] text-lime">Alle raves in</span>
           <span className="mt-2 block text-5xl font-bold tracking-tight sm:text-6xl">{city ? city.name : "België"}</span>
         </h1>
-        <PillSelect
-          label="Kies een stad"
-          display={city ? "Andere stad" : "Kies je stad"}
-          icon={MapPinIcon}
-          value={city ? citySlug : ""}
-          onChange={(v) => update({ stad: v || null })}
-          caps={false}
-          className="mt-5 h-12 pl-5 text-base"
-        >
-          <option value="">Heel België</option>
-          {FEED_CITIES.map((c) => (
-            <option key={c.name} value={slugify(c.name)}>
-              {c.name}
-            </option>
-          ))}
-        </PillSelect>
+        <div className="mt-5">
+          <ChoiceFilter
+            label="Kies een stad"
+            text={city ? "Andere stad" : "Kies je stad"}
+            icon={MapPinIcon}
+            caps={false}
+            align="center"
+            value={city ? citySlug : ""}
+            onChange={(v) => update({ stad: v || null })}
+            options={[{ value: "", label: "Heel België" }, ...FEED_CITIES.map((c) => ({ value: slugify(c.name), label: c.name }))]}
+            className="h-12 pl-5 text-base"
+          />
+        </div>
       </header>
 
       {/* Filters and search: one row (search drops below the pills on phones) */}
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <div className="flex shrink-0 flex-wrap justify-center gap-2">
-          <PillSelect
+          <ChoiceFilter
             label="Wanneer"
-            display={timeLabel}
+            text={timeLabel}
             icon={ClockIcon}
-            value={time}
             active={time !== "alles"}
+            value={time}
             onChange={(v) => update({ tijd: v === "alles" ? null : v })}
+            options={FEED_TIMES.map((t) => ({ value: t.value, label: t.label }))}
             className={COMPACT}
-          >
-            {FEED_TIMES.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
-              </option>
-            ))}
-          </PillSelect>
+          />
           <GenreFilter
             genres={genres}
             selected={selectedGenres}
             onChange={setGenres}
             resultCount={results.length}
-            className="max-sm:h-10 max-sm:gap-1.5 max-sm:pl-3 max-sm:pr-2.5 max-sm:text-xs max-sm:tracking-normal max-sm:[&>svg:first-child]:hidden"
+            className={COMPACT}
           />
           <button
             type="button"

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckIcon, ChevronDownIcon, CloseIcon, SearchIcon, TagIcon } from "@/components/ui/icons";
+import { FilterPanel } from "./filter-panel";
 import { groupGenres, resolveGenreFilter, searchKey, type GenreGroup, type GenreOption } from "@/lib/genres/groups";
 import { cn } from "@/lib/cn";
 
@@ -25,42 +26,17 @@ export function GenreFilter({
   resultCount: number;
   className?: string;
 }) {
-  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  const rootRef = useRef<HTMLDivElement>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
-  const panelId = useId();
 
   const groups = useMemo(() => groupGenres(genres), [genres]);
   const filter = useMemo(() => resolveGenreFilter(selected.join(","), genres), [selected, genres]);
   const count = filter?.count ?? 0;
 
-  // Close on a click outside or Escape.
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  // Focus the search field on larger screens (on phones the keyboard would cover the list).
-  useEffect(() => {
-    if (open && window.matchMedia("(min-width: 640px)").matches) searchRef.current?.focus();
-  }, [open]);
-
   // Open the categories that hold a selection when the panel opens.
-  function openPanel() {
+  function onOpen() {
     setExpanded(new Set(groups.filter((g) => selected.includes(g.slug) || g.genres.some((x) => selected.includes(x.slug))).map((g) => g.slug)));
     setQuery("");
-    setOpen(true);
   }
 
   // Search: a category whose name matches shows all its genres; otherwise only the matching genres.
@@ -108,119 +84,96 @@ export function GenreFilter({
     });
 
   return (
-    <div ref={rootRef} className="relative">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => (open ? setOpen(false) : openPanel())}
-        className={cn(
-          "inline-flex h-11 shrink-0 items-center gap-2 rounded-full border pl-4 pr-3 text-sm font-semibold uppercase tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime",
-          count ? "border-lime/50 bg-lime/10 text-lime" : "border-line-strong text-white hover:border-silver",
-          className,
-        )}
-      >
-        <TagIcon className="size-[18px]" />
-        <span className="whitespace-nowrap">{count === 1 ? filter!.label : "Genre"}</span>
-        {count > 1 && (
-          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-lime px-1.5 text-[11px] font-bold leading-none text-midnight">{count}</span>
-        )}
-        <ChevronDownIcon className={cn("size-4 transition-transform", open && "rotate-180")} />
-      </button>
-
-      {open && (
+    <FilterPanel
+      label="Kies genres"
+      text={count === 1 ? filter!.label : "Genre"}
+      icon={TagIcon}
+      active={count > 0}
+      badge={count > 1 ? count : undefined}
+      onOpen={onOpen}
+      className={className}
+      panelClassName="sm:w-[23rem]"
+      header={<SearchField value={query} onChange={setQuery} />}
+      footer={(close) => (
         <>
-          {/* Phones: a dimmed page behind a bottom sheet. */}
-          <div aria-hidden="true" className="fixed inset-0 z-40 bg-black/60 sm:hidden" onClick={() => setOpen(false)} />
-          <div
-            id={panelId}
-            role="dialog"
-            aria-label="Kies genres"
-            className={cn(
-              "z-50 flex flex-col border border-line bg-surface shadow-2xl shadow-black/50",
-              "fixed inset-x-0 bottom-0 max-h-[82dvh] rounded-t-2xl",
-              "sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:mt-2 sm:max-h-[min(70vh,560px)] sm:w-[23rem] sm:rounded-lg",
-            )}
+          <button
+            type="button"
+            onClick={() => onChange([])}
+            disabled={!count}
+            className="h-10 rounded-full px-4 text-sm font-semibold text-white hover:bg-surface-raised disabled:text-silver/50 disabled:hover:bg-transparent"
           >
-            <div className="flex items-center gap-2 border-b border-line p-3">
-              <div className="relative flex-1">
-                <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-silver" />
-                <input
-                  ref={searchRef}
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Zoek een genre..."
-                  aria-label="Zoek een genre"
-                  autoComplete="off"
-                  className="h-10 w-full rounded-full border border-line-strong bg-midnight pl-9 pr-3 text-sm text-white placeholder:text-silver/80 focus:border-lime focus:outline-none"
-                />
-              </div>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Sluiten" className="grid size-10 place-items-center rounded-full text-silver hover:bg-surface-raised hover:text-white sm:hidden">
-                <CloseIcon className="size-5" />
-              </button>
-            </div>
-
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2">
-              {visible.length === 0 ? (
-                <p className="px-3 py-8 text-center text-sm text-silver">
-                  Geen genre gevonden voor &lsquo;{query.trim()}&rsquo;.
-                </p>
-              ) : (
-                <ul className="flex flex-col">
-                  {visible.map(({ group, genres: shown, forced }) => {
-                    const isOpen = forced || expanded.has(group.slug);
-                    const whole = selected.includes(group.slug);
-                    const picked = group.genres.filter((g) => selected.includes(g.slug)).length;
-                    return (
-                      <li key={group.slug}>
-                        <button
-                          type="button"
-                          aria-expanded={isOpen}
-                          onClick={() => !forced && toggleExpanded(group.slug)}
-                          className="flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-left hover:bg-surface-raised"
-                        >
-                          <ChevronDownIcon className={cn("size-4 shrink-0 text-silver transition-transform", !isOpen && "-rotate-90")} />
-                          <span className="flex-1 font-semibold text-white">{group.name}</span>
-                          {whole ? (
-                            <span className="text-xs font-semibold text-lime">Alles</span>
-                          ) : picked ? (
-                            <span className="text-xs font-semibold text-lime">{picked} gekozen</span>
-                          ) : (
-                            <span className="text-xs text-silver">{group.genres.length}</span>
-                          )}
-                        </button>
-                        {isOpen && (
-                          <div className="flex flex-wrap gap-1.5 px-3 pb-3 pl-9 pt-0.5">
-                            {!q && <Chip label={`Alle ${group.name.toLowerCase()}`} on={whole} onClick={() => toggleGroup(group)} />}
-                            {shown.map((g) => (
-                              <Chip key={g.slug} label={g.name} on={whole || selected.includes(g.slug)} dim={whole} onClick={() => toggleGenre(group, g.slug)} />
-                            ))}
-                          </div>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2 border-t border-line p-3">
-              <button
-                type="button"
-                onClick={() => onChange([])}
-                disabled={!count}
-                className="h-10 rounded-full px-4 text-sm font-semibold text-white hover:bg-surface-raised disabled:text-silver/50 disabled:hover:bg-transparent"
-              >
-                Alles wissen
-              </button>
-              <button type="button" onClick={() => setOpen(false)} className="ml-auto h-10 rounded-full bg-lime px-5 text-sm font-semibold text-midnight hover:bg-lime-hover">
-                Toon {resultCount} {resultCount === 1 ? "event" : "events"}
-              </button>
-            </div>
-          </div>
+            Alles wissen
+          </button>
+          <button type="button" onClick={close} className="ml-auto h-10 rounded-full bg-lime px-5 text-sm font-semibold text-midnight hover:bg-lime-hover">
+            Toon {resultCount} {resultCount === 1 ? "event" : "events"}
+          </button>
         </>
       )}
+    >
+      {() =>
+        visible.length === 0 ? (
+          <p className="px-3 py-8 text-center text-sm text-silver">Geen genre gevonden voor &lsquo;{query.trim()}&rsquo;.</p>
+        ) : (
+          <ul className="flex flex-col">
+            {visible.map(({ group, genres: shown, forced }) => {
+              const isOpen = forced || expanded.has(group.slug);
+              const whole = selected.includes(group.slug);
+              const picked = group.genres.filter((g) => selected.includes(g.slug)).length;
+              return (
+                <li key={group.slug}>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => !forced && toggleExpanded(group.slug)}
+                    className="flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-left hover:bg-surface-raised"
+                  >
+                    <ChevronDownIcon className={cn("size-4 shrink-0 text-silver transition-transform", !isOpen && "-rotate-90")} />
+                    <span className="flex-1 font-semibold text-white">{group.name}</span>
+                    {whole ? (
+                      <span className="text-xs font-semibold text-lime">Alles</span>
+                    ) : picked ? (
+                      <span className="text-xs font-semibold text-lime">{picked} gekozen</span>
+                    ) : (
+                      <span className="text-xs text-silver">{group.genres.length}</span>
+                    )}
+                  </button>
+                  {isOpen && (
+                    <div className="flex flex-wrap gap-1.5 px-3 pb-3 pl-9 pt-0.5">
+                      {!q && <Chip label={`Alle ${group.name.toLowerCase()}`} on={whole} onClick={() => toggleGroup(group)} />}
+                      {shown.map((g) => (
+                        <Chip key={g.slug} label={g.name} on={whole || selected.includes(g.slug)} dim={whole} onClick={() => toggleGenre(group, g.slug)} />
+                      ))}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )
+      }
+    </FilterPanel>
+  );
+}
+
+function SearchField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  // Focus on larger screens only (on phones the keyboard would cover the list).
+  useEffect(() => {
+    if (window.matchMedia("(min-width: 640px)").matches) ref.current?.focus();
+  }, []);
+  return (
+    <div className="relative">
+      <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-silver" />
+      <input
+        ref={ref}
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="Zoek een genre..."
+        aria-label="Zoek een genre"
+        autoComplete="off"
+        className="h-10 w-full rounded-full border border-line-strong bg-midnight pl-9 pr-3 text-sm text-white placeholder:text-silver/80 focus:border-lime focus:outline-none"
+      />
     </div>
   );
 }

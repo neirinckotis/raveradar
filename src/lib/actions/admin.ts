@@ -228,6 +228,37 @@ export async function deleteGenre(f: FormData) {
   publicDataChanged("genres", "artists");
 }
 
+export async function saveGenreGroup(state: ActionResult, f: FormData): Promise<ActionResult> {
+  const attempt = (state.attempt ?? 0) + 1;
+  const supabase = await admin();
+  const name = text(f, "name", 40);
+  const sort = Number(text(f, "sort_order") || 0);
+  if (!name) return { error: "Geef een naam.", attempt };
+  const groupId = id(f);
+  const row = { name, sort_order: Number.isFinite(sort) ? sort : 0 };
+  const { error } = groupId
+    ? await supabase.from("genre_groups").update(row).eq("id", Number(groupId))
+    : await supabase.from("genre_groups").insert(row);
+  if (error) return { error: error.code === "23505" ? "Deze categorie bestaat al." : dbError(error), attempt };
+  publicDataChanged("genres", "artists");
+  return { ok: "Opgeslagen.", attempt };
+}
+
+/** Removes a category; its genres move to the category chosen in the form. */
+export async function deleteGenreGroup(state: ActionResult, f: FormData): Promise<ActionResult> {
+  const attempt = (state.attempt ?? 0) + 1;
+  const supabase = await admin();
+  const name = text(f, "name", 40);
+  const moveTo = text(f, "move_to", 40) || null;
+  if (moveTo === name) return { error: "Kies een andere categorie voor de genres.", attempt };
+  const moved = await supabase.from("genres").update({ group_name: moveTo }).eq("group_name", name);
+  if (moved.error) return { error: dbError(moved.error), attempt };
+  const { error } = await supabase.from("genre_groups").delete().eq("id", Number(id(f)));
+  if (error) return { error: dbError(error), attempt };
+  publicDataChanged("genres", "artists");
+  return { ok: "Verwijderd.", attempt };
+}
+
 // ---------- import sources ----------
 const PROVINCE_FOR_CITY: Record<string, string> = { Antwerpen: "Antwerpen", Gent: "Oost-Vlaanderen", Brussel: "Brussel" };
 
