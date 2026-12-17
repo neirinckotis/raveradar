@@ -11,14 +11,20 @@ import { cn } from "@/lib/cn";
 /** Top bar on phones and tablets. */
 export function MobileTopBar() {
   const account = useAuth().status === "in";
+  const href = account ? "/account" : "/inloggen";
+  const active = isActive(usePathname(), href);
   return (
     <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-midnight/90 px-4 backdrop-blur-md lg:hidden">
       <AnimatedLogo height={24} className="rounded-sm" />
       <Link
-        href={account ? "/account" : "/inloggen"}
-        className="flex h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-silver hover:text-white"
+        href={href}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "flex h-11 items-center gap-2 rounded-md px-3 text-sm font-medium",
+          active ? "text-white" : "text-silver hover:text-white",
+        )}
       >
-        {account ? <UserIcon className="size-5" /> : <LoginIcon className="size-5" />} {account ? "Account" : "Inloggen"}
+        {account ? <UserIcon className={cn("size-5", active && "text-lime")} /> : <LoginIcon className={cn("size-5", active && "text-lime")} />} {account ? "Account" : "Inloggen"}
       </Link>
     </header>
   );
@@ -33,12 +39,12 @@ export function MobileTabBar() {
       aria-label="Hoofdmenu"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-midnight/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
     >
-      <ul className="grid grid-cols-5">
+      <ul className="mx-auto flex max-w-md justify-center">
         {items.map((item) => {
           const active = isActive(pathname, item.href);
           const Icon = item.icon;
           return (
-            <li key={item.href}>
+            <li key={item.href} className="flex-1">
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}

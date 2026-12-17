@@ -10,11 +10,11 @@ import { useFollowedIds } from "@/lib/following";
 import { ArtistAvatar } from "@/components/artists/artist-avatar";
 import { buttonClasses } from "@/components/ui/button";
 import { LogoLoader, PageLoader } from "@/components/ui/logo-loader";
-import { CheckIcon, HeadphonesIcon, HeartIcon, LogoutIcon, PlusIcon, ShieldIcon, UsersIcon } from "@/components/ui/icons";
+import { CheckIcon, HeadphonesIcon, HeartIcon, LogoutIcon, PencilIcon, PlusIcon, ShieldIcon, UsersIcon } from "@/components/ui/icons";
 import { useAuth } from "./auth-provider";
-import { Field, FormMessage, SubmitButton, TextLink } from "./ui";
+import { FormMessage, TextLink } from "./ui";
 
-type Profile = { display_name: string | null; city: string | null; avatar_url: string | null; role: "user" | "organizer" | "admin" };
+type Profile = { display_name: string | null; avatar_url: string | null; role: "user" | "organizer" | "admin" };
 
 const ROLE_LABEL = { user: "Raver", organizer: "Organisator", admin: "Beheerder" } as const;
 const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
@@ -30,10 +30,11 @@ export function AccountPanel() {
     params.get("wachtwoord") === "ok" ? { tone: "success", text: "Je nieuwe wachtwoord is opgeslagen." } : null,
   );
   // Feedback shown right next to the button that was used.
-  const [profileMsg, setProfileMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const [nameMsg, setNameMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const [editingName, setEditingName] = useState(false);
+  const [draftName, setDraftName] = useState("");
   const [photoMsg, setPhotoMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [pending, setPending] = useState(false);
-  const [justSaved, setJustSaved] = useState(false);
   const [uploading, setUploading] = useState(false);
   const savedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(savedTimer.current), []);
@@ -44,7 +45,7 @@ export function AccountPanel() {
     const client = getBrowserClient();
     client
       ?.from("profiles")
-      .select("display_name, city, avatar_url, role")
+      .select("display_name, avatar_url, role")
       .eq("id", userId)
       .single()
       .then(({ data, error }) => {
@@ -67,23 +68,28 @@ export function AccountPanel() {
   }
   const { userId: uid, email } = auth;
 
-  async function save(e: React.FormEvent<HTMLFormElement>) {
+  async function saveName(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    const display_name = String(form.get("name") ?? "").trim().slice(0, 60) || null;
-    const city = String(form.get("city") ?? "").trim().slice(0, 60) || null;
+    const display_name = draftName.trim().slice(0, 60) || null;
+    if (display_name === (profile?.display_name ?? null)) return setEditingName(false);
     const client = getBrowserClient();
     if (!client) return;
     setPending(true);
-    setProfileMsg(null);
-    const { error } = await client.from("profiles").update({ display_name, city }).eq("id", uid);
+    setNameMsg(null);
+    const { error } = await client.from("profiles").update({ display_name }).eq("id", uid);
     setPending(false);
-    if (error) return setProfileMsg({ tone: "error", text: "Opslaan lukte niet. Probeer het opnieuw." });
-    setProfile((p) => (p ? { ...p, display_name, city } : p));
-    setProfileMsg({ tone: "success", text: "Je profiel is opgeslagen." });
-    setJustSaved(true);
+    if (error) return setNameMsg({ tone: "error", text: "Opslaan lukte niet. Probeer het opnieuw." });
+    setProfile((p) => (p ? { ...p, display_name } : p));
+    setEditingName(false);
+    setNameMsg({ tone: "success", text: "Je naam is aangepast." });
     clearTimeout(savedTimer.current);
-    savedTimer.current = setTimeout(() => setJustSaved(false), 2500);
+    savedTimer.current = setTimeout(() => setNameMsg(null), 2500);
+  }
+
+  function startEditing() {
+    setDraftName(profile?.display_name ?? "");
+    setNameMsg(null);
+    setEditingName(true);
   }
 
   async function uploadAvatar(file: File | undefined) {
@@ -129,7 +135,43 @@ export function AccountPanel() {
         <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
         <ArtistAvatar name={name} photoUrl={profile.avatar_url ?? undefined} className="size-24 text-3xl" />
         <div className="min-w-0 flex-1">
-          <p className="text-2xl font-bold tracking-tight">{name}</p>
+          {editingName ? (
+            <form onSubmit={saveName} className="flex flex-wrap items-center gap-2">
+              <label htmlFor="display-name" className="sr-only">
+                Naam
+              </label>
+              <input
+                id="display-name"
+                value={draftName}
+                onChange={(e) => setDraftName(e.target.value)}
+                onKeyDown={(e) => e.key === "Escape" && setEditingName(false)}
+                maxLength={60}
+                autoComplete="nickname"
+                autoFocus
+                placeholder="Jouw naam"
+                className="h-11 min-w-0 basis-full rounded-md sm:basis-0 sm:flex-1 border border-line-strong bg-midnight px-3 text-xl font-bold tracking-tight text-white placeholder:text-silver/70 focus:border-lime focus:outline-none"
+              />
+              <button type="submit" disabled={pending} aria-busy={pending} className={buttonClasses({ size: "sm" })}>
+                {pending ? <LogoLoader size={14} label="" tone="current" /> : <CheckIcon className="size-4" />} Opslaan
+              </button>
+              <button type="button" onClick={() => setEditingName(false)} className={buttonClasses({ variant: "ghost", size: "sm" })}>
+                Annuleren
+              </button>
+            </form>
+          ) : (
+            <div className="flex items-center gap-2">
+              <p className="truncate text-2xl font-bold tracking-tight">{name}</p>
+              <button
+                type="button"
+                onClick={startEditing}
+                aria-label="Naam wijzigen"
+                title="Naam wijzigen"
+                className="grid size-8 shrink-0 place-items-center rounded-full text-silver hover:bg-line hover:text-lime"
+              >
+                <PencilIcon className="size-4" />
+              </button>
+            </div>
+          )}
           <p className="truncate text-silver">{email}</p>
           <p className="mt-1 text-sm text-lime">{ROLE_LABEL[profile.role]}</p>
         </div>
@@ -144,6 +186,12 @@ export function AccountPanel() {
           <input type="file" accept={AVATAR_TYPES.join(",")} className="sr-only" disabled={uploading} onChange={(e) => uploadAvatar(e.target.files?.[0])} />
         </label>
         </div>
+        {nameMsg && (
+          <p role={nameMsg.tone === "error" ? "alert" : "status"} className={nameMsg.tone === "error" ? "mt-4 text-sm text-danger" : "mt-4 flex items-center gap-2 text-sm text-lime"}>
+            {nameMsg.tone === "success" && <CheckIcon className="size-4" />}
+            {nameMsg.text}
+          </p>
+        )}
         {photoMsg && (
           <div className="mt-5">
             <FormMessage tone={photoMsg.tone}>{photoMsg.text}</FormMessage>
@@ -200,35 +248,6 @@ export function AccountPanel() {
             Organiseer je zelf events? <TextLink href="/organisator-worden">Word organisator</TextLink> en krijg een eigen pagina.
           </p>
         )}
-      </section>
-
-      <section className="rounded-lg border border-line bg-surface p-6">
-        <h2 className="text-xl font-semibold tracking-tight">Profiel</h2>
-        <form
-          onSubmit={save}
-          onChange={() => profileMsg?.tone === "success" && setProfileMsg(null)}
-          className="mt-5 flex flex-col gap-5"
-        >
-          <Field id="name" name="name" label="Naam" defaultValue={profile.display_name ?? ""} maxLength={60} autoComplete="nickname" />
-          <Field id="city" name="city" label="Woonplaats" defaultValue={profile.city ?? ""} maxLength={60} hint="Optioneel. Later tonen we events in jouw buurt eerst." />
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <SubmitButton pending={pending} className="sm:w-auto">
-              {justSaved ? (
-                <>
-                  <CheckIcon /> Opgeslagen
-                </>
-              ) : (
-                "Opslaan"
-              )}
-            </SubmitButton>
-            {profileMsg && (
-              <p role={profileMsg.tone === "error" ? "alert" : "status"} className={profileMsg.tone === "error" ? "text-sm text-danger" : "flex items-center gap-2 text-sm text-lime"}>
-                {profileMsg.tone === "success" && <CheckIcon className="size-4" />}
-                {profileMsg.text}
-              </p>
-            )}
-          </div>
-        </form>
       </section>
 
       <section className="flex flex-col gap-3 text-sm text-silver sm:flex-row sm:items-center sm:justify-between">

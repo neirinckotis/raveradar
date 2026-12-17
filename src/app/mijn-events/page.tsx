@@ -24,7 +24,7 @@ const NOTICES: Record<string, string> = {
 export default function MyEventsPage({ searchParams }: PageProps<"/mijn-events">) {
   return (
     <Container className="max-w-4xl py-10 sm:py-14">
-      <PageHeader eyebrow="Jouw Rave" title="Mijn events" intro="Je ingediende events, hun status en je organisatorprofiel.">
+      <PageHeader title="Mijn events" intro="Je ingediende events, hun status en je organisatorprofiel.">
         <div className="mt-6 flex flex-wrap gap-3">
           <ButtonLink href="/event-toevoegen">Event toevoegen</ButtonLink>
         </div>
