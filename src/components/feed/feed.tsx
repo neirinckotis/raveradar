@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo } from "react";
-import type { EventSummary } from "@/lib/events/types";
-import { filterEvents, TIME_FILTERS, type TimeFilter } from "@/lib/events/filters";
+import type { EventSummary, Organizer } from "@/lib/events/types";
+import { filterEvents, TIME_FILTERS, toDayValue, type TimeFilter } from "@/lib/events/filters";
 import { CITIES, findCity } from "@/lib/locations";
-import { GENRES, PROVINCES, slugify } from "@/lib/taxonomy";
+import { EVENT_TYPES, GENRES, PROVINCES, slugify } from "@/lib/taxonomy";
 import { useFavoriteIds } from "@/lib/favorites";
 import { useFollowedIds } from "@/lib/following";
 import { ColumnToggle, EventGrid } from "@/components/events/event-grid";
@@ -15,16 +14,23 @@ import {
   ClockIcon,
   HeadphonesIcon,
   HeartIcon,
+  MapIcon,
   MapPinIcon,
   SearchIcon,
   TagIcon,
+  UsersIcon,
+  ZapIcon,
 } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { PillSelect } from "./pill-select";
 
-const FEED_TIMES = TIME_FILTERS.filter((t) => t.value !== "eigen");
+const find = <T extends string>(list: readonly T[], slug: string) => list.find((v) => slugify(v) === slug);
 
-export function Feed({ events }: { events: EventSummary[] }) {
+/**
+ * The feed is the one list of every rave in Belgium, always sorted by date,
+ * with all filters. No personalisation: saved / followed are opt-in filters.
+ */
+export function Feed({ events, organizers }: { events: EventSummary[]; organizers: Organizer[] }) {
   const { params, update, clear } = useQueryState();
   const favoriteIds = useFavoriteIds();
   const followedIds = useFollowedIds();
@@ -32,9 +38,16 @@ export function Feed({ events }: { events: EventSummary[] }) {
   const citySlug = params.get("stad") ?? "";
   const city = findCity(citySlug);
   const timeParam = params.get("tijd") as TimeFilter | null;
-  // The feed has no date picker; a custom range only exists on Ontdekken.
-  const time: TimeFilter = timeParam && timeParam !== "eigen" && FEED_TIMES.some((t) => t.value === timeParam) ? timeParam : "alles";
+  const time: TimeFilter = TIME_FILTERS.some((t) => t.value === timeParam) ? timeParam! : "alles";
+  const from = params.get("van") ?? "";
+  const to = params.get("tot") ?? "";
   const genre = params.get("genre") ?? "";
+  const provinceSlug = params.get("provincie") ?? "";
+  const typeSlug = params.get("type") ?? "";
+  const organizerSlug = params.get("organisator") ?? "";
+  const province = find(PROVINCES, provinceSlug);
+  const type = find(EVENT_TYPES, typeSlug);
+  const organizer = organizers.find((o) => o.slug === organizerSlug);
   const savedOnly = params.get("bewaard") === "1";
   const followedOnly = params.get("gevolgd") === "1";
   const q = params.get("q") ?? "";
@@ -44,32 +57,34 @@ export function Feed({ events }: { events: EventSummary[] }) {
       filterEvents(events, {
         q,
         city: city ? citySlug : undefined,
+        province: province ? provinceSlug : undefined,
         genre: genre || undefined,
+        type: type ? typeSlug : undefined,
+        organizer: organizer ? organizerSlug : undefined,
         time,
+        from,
+        to,
+        sort: "datum",
         onlySlugs: savedOnly ? new Set(favoriteIds) : undefined,
         artistSlugs: followedOnly ? new Set(followedIds) : undefined,
       }),
-    [events, q, city, citySlug, genre, time, savedOnly, favoriteIds, followedOnly, followedIds],
+    [events, q, city, citySlug, province, provinceSlug, genre, type, typeSlug, organizer, organizerSlug, time, from, to, savedOnly, favoriteIds, followedOnly, followedIds],
   );
 
   const genreLabel = GENRES.find((g) => slugify(g) === genre);
   const timeLabel = TIME_FILTERS.find((t) => t.value === time)?.label ?? "Aankomend";
-  // Carry the current choices over to the full search page.
-  const moreFilters = new URLSearchParams();
-  if (q) moreFilters.set("q", q);
-  if (city) moreFilters.set("stad", citySlug);
-  if (genre) moreFilters.set("genre", genre);
-  if (time !== "alles") moreFilters.set("tijd", time);
-  const hasFilters = Boolean(city || genre || time !== "alles" || savedOnly || followedOnly || q);
+  const cityOptions = province ? CITIES.filter((c) => c.province === province) : CITIES;
+  const today = toDayValue(new Date());
+  const hasFilters = Boolean(city || province || type || organizer || genre || time !== "alles" || savedOnly || followedOnly || q);
 
   return (
     <div className="px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
       {/* Location header */}
       <header className="flex flex-col items-center text-center">
         <p className="text-sm font-semibold uppercase tracking-[0.3em] text-lime">
-          {city ? city.province : "Elektronische events"}
+          {city ? city.province : "Alle raves op datum"}
         </p>
-        <h1 className="mt-2 text-5xl font-bold tracking-tight sm:text-6xl">{city ? city.name : "Heel België"}</h1>
+        <h1 className="mt-2 text-5xl font-bold tracking-tight sm:text-6xl">{city ? city.name : province ?? "Heel België"}</h1>
         <PillSelect
           label="Kies een stad"
           display={city ? "Andere stad" : "Kies je stad"}
@@ -79,9 +94,9 @@ export function Feed({ events }: { events: EventSummary[] }) {
           caps={false}
           className="mt-5 h-12 pl-5 text-base"
         >
-          <option value="">Heel België</option>
+          <option value="">{province ? `Heel ${province}` : "Heel België"}</option>
           {PROVINCES.map((p) => {
-            const cities = CITIES.filter((c) => c.province === p);
+            const cities = cityOptions.filter((c) => c.province === p);
             if (!cities.length) return null;
             return (
               <optgroup key={p} label={p}>
@@ -105,9 +120,9 @@ export function Feed({ events }: { events: EventSummary[] }) {
             icon={ClockIcon}
             value={time}
             active={time !== "alles"}
-            onChange={(v) => update({ tijd: v === "alles" ? null : v })}
+            onChange={(v) => update(v === "eigen" ? { tijd: v } : { tijd: v === "alles" ? null : v, van: null, tot: null })}
           >
-            {FEED_TIMES.map((t) => (
+            {TIME_FILTERS.map((t) => (
               <option key={t.value} value={t.value}>
                 {t.label}
               </option>
@@ -125,6 +140,54 @@ export function Feed({ events }: { events: EventSummary[] }) {
             {GENRES.map((g) => (
               <option key={g} value={slugify(g)}>
                 {g}
+              </option>
+            ))}
+          </PillSelect>
+          <PillSelect
+            label="Provincie"
+            display={province ?? "Provincie"}
+            icon={MapIcon}
+            value={province ? provinceSlug : ""}
+            active={Boolean(province)}
+            onChange={(v) => {
+              const keepCity = city && v && slugify(city.province) === v;
+              update({ provincie: v || null, stad: keepCity ? citySlug : null });
+            }}
+          >
+            <option value="">Alle provincies</option>
+            {PROVINCES.map((p) => (
+              <option key={p} value={slugify(p)}>
+                {p}
+              </option>
+            ))}
+          </PillSelect>
+          <PillSelect
+            label="Type event"
+            display={type ?? "Type"}
+            icon={ZapIcon}
+            value={type ? typeSlug : ""}
+            active={Boolean(type)}
+            onChange={(v) => update({ type: v || null })}
+          >
+            <option value="">Alle types</option>
+            {EVENT_TYPES.map((t) => (
+              <option key={t} value={slugify(t)}>
+                {t}
+              </option>
+            ))}
+          </PillSelect>
+          <PillSelect
+            label="Organisator"
+            display={organizer?.name ?? "Organisator"}
+            icon={UsersIcon}
+            value={organizer ? organizerSlug : ""}
+            active={Boolean(organizer)}
+            onChange={(v) => update({ organisator: v || null })}
+          >
+            <option value="">Alle organisatoren</option>
+            {organizers.map((o) => (
+              <option key={o.slug} value={o.slug}>
+                {o.name}
               </option>
             ))}
           </PillSelect>
@@ -185,6 +248,14 @@ export function Feed({ events }: { events: EventSummary[] }) {
         </div>
       </div>
 
+      {time === "eigen" && (
+        <fieldset className="mt-4 flex flex-wrap items-end justify-center gap-3 rounded-md border border-line bg-surface p-4">
+          <legend className="sr-only">Eigen datum</legend>
+          <DateField label="Van" value={from} min={today} max={to || undefined} onChange={(v) => update({ van: v || null })} />
+          <DateField label="Tot en met" value={to} min={from || today} onChange={(v) => update({ tot: v || null })} />
+        </fieldset>
+      )}
+
       <p className="mb-5 mt-6 text-sm text-silver" aria-live="polite">
         {results.length} {results.length === 1 ? "event" : "events"}
         {hasFilters && (
@@ -195,10 +266,6 @@ export function Feed({ events }: { events: EventSummary[] }) {
             </button>
           </>
         )}
-        {" · "}
-        <Link href={`/ontdekken${moreFilters.size ? `?${moreFilters}` : ""}`} className="text-lime underline-offset-4 hover:underline">
-          Meer filters
-        </Link>
       </p>
 
       {events.some((e) => e.isDemo) && <DemoNotice />}
@@ -209,10 +276,38 @@ export function Feed({ events }: { events: EventSummary[] }) {
         <div className="rounded-lg border border-line bg-surface px-6 py-16 text-center">
           <p className="text-lg font-semibold">Geen events gevonden</p>
           <p className="mt-2 text-silver">
-            {followedOnly && followedIds.length === 0 ? "Je volgt nog geen DJ's. Volg DJ's op de pagina DJ's om hun events hier te zien." : savedOnly ? "Je hebt nog geen events bewaard die bij deze filters passen." : "Probeer een andere stad, periode of zoekterm."}
+            {followedOnly && followedIds.length === 0 ? "Je volgt nog geen DJ's. Volg DJ's op de pagina DJ's om hun events hier te zien." : savedOnly ? "Je hebt nog geen events bewaard die bij deze filters passen." : "Probeer een andere stad, periode of zoekterm, of wis een paar filters."}
           </p>
         </div>
       )}
     </div>
+  );
+}
+
+function DateField({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  min?: string;
+  max?: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="flex min-w-40 flex-1 flex-col gap-1.5 text-sm font-medium text-silver sm:flex-none">
+      {label}
+      <input
+        type="date"
+        value={value}
+        min={min}
+        max={max}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-11 w-full rounded-md border border-line-strong bg-midnight px-3 text-[15px] text-white hover:border-silver focus:border-lime focus:outline-none [&::-webkit-calendar-picker-indicator]:opacity-60"
+      />
+    </label>
   );
 }

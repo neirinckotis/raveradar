@@ -121,13 +121,13 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
         <nav aria-label="Kruimelpad" className="mb-5 text-sm text-silver">
           <ol className="flex flex-wrap items-center gap-1">
             <li>
-              <Link href="/ontdekken" className="hover:text-white">
-                Ontdekken
+              <Link href="/" className="hover:text-white">
+                Feed
               </Link>
             </li>
             <ChevronRightIcon className="size-4" aria-hidden="true" />
             <li>
-              <Link href={`/ontdekken?stad=${slugify(event.city)}`} className="hover:text-white">
+              <Link href={`/?stad=${slugify(event.city)}`} className="hover:text-white">
                 {event.city}
               </Link>
             </li>
@@ -158,7 +158,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
           <header className="flex flex-col gap-4">
             <ul className="flex flex-wrap gap-1.5" aria-label="Labels">
               <li>
-                <Link href={`/ontdekken?type=${slugify(event.type)}`}>
+                <Link href={`/?type=${slugify(event.type)}`}>
                   <Tag tone="accent" className="uppercase hover:bg-lime/10">
                     {event.type}
                   </Tag>
@@ -166,7 +166,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
               </li>
               {event.genres.map((g) => (
                 <li key={g}>
-                  <Link href={`/ontdekken?genre=${slugify(g)}`}>
+                  <Link href={`/?genre=${slugify(g)}`}>
                     <Tag className="uppercase hover:border-silver hover:text-white">{g}</Tag>
                   </Link>
                 </li>
@@ -324,7 +324,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
                     </p>
                   )}
                 </div>
-                <Link href={`/ontdekken?organisator=${event.organizer.slug}`} className={buttonClasses({ variant: "secondary" })}>
+                <Link href={`/?organisator=${event.organizer.slug}`} className={buttonClasses({ variant: "secondary" })}>
                   Alle events van deze organisator
                 </Link>
               </div>

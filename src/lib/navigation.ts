@@ -1,11 +1,10 @@
 import type { ComponentType, SVGProps } from "react";
-import { CompassIcon, FeedIcon, HeadphonesIcon, HeartIcon, MapIcon } from "@/components/ui/icons";
+import { FeedIcon, HeadphonesIcon, HeartIcon, MapIcon } from "@/components/ui/icons";
 
 export type NavItem = { href: string; label: string; icon: ComponentType<SVGProps<SVGSVGElement>> };
 
 export const MAIN_NAV: NavItem[] = [
   { href: "/", label: "Feed", icon: FeedIcon },
-  { href: "/ontdekken", label: "Ontdekken", icon: CompassIcon },
   { href: "/kaart", label: "Kaart", icon: MapIcon },
   { href: "/djs", label: "DJ's", icon: HeadphonesIcon },
 ];
