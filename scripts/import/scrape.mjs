@@ -290,6 +290,100 @@ export function normalizeDate(value, fallbackHour = "22:00") {
 }
 
 // ---------------------------------------------------------------------------
+// Line-up
+// ---------------------------------------------------------------------------
+const NOT_A_NAME = /ticket|presale|doorsale|door sale|info|practical|praktisch|route|facebook|instagram|resident advisor|soundcloud|spotify|youtube|tiktok|http|www\.|@|line-?up|a-z|hosted by|\broom\b|\bzaal\b|\bstage\b|\barea\b|more tba|^tba$|^tbc$|^\?$|and more|& more|en meer|buy|koop|^\d|€|eur\b|\d{1,2}[:.h]\d{2}|beware|scam|zero tolerance|18\+|\bid\b required|follow us|doors|deuren|^(home|about|over ons|highlights|events?|agenda|faq|merch|shop|contact|news|nieuws|menu|search|zoeken|login|account|cart|functional|preferences|statistics|marketing|accept|deny|save|view|manage|cookies?|privacy|terms|nl|en|fr|show all events|more info|meer info|back|terug)$/i;
+
+/** "Weval (DJ set)" -> "Weval", "Tobias / LIVE" -> "Tobias", "Wonka (DE)" -> "Wonka". */
+export function cleanArtist(raw) {
+  let n = decodeEntities(String(raw ?? "")).replace(/\s+/g, " ").trim();
+  n = n.replace(/\s*\((?:dj[ -]?set|live|hybrid|vinyl|[a-z]{2}|all night long|a\/v|av|tba|tbc|tbd)\)\s*/gi, " ").trim();
+  n = n.replace(/\s*\/\s*(?:live|all night long|hybrid|dj set|vinyl)\b.*$/i, "");
+  n = n.replace(/\s+(?:live|\(live\)|dj set|all night long)$/i, "");
+  n = n.replace(/^[-–—•·*>◥☾\s]+|[-–—•·*<☾\s]+$/g, "").trim();
+  return n;
+}
+
+function splitArtists(line) {
+  return line.split(/\s+(?:b2b|b3b|vs\.?|x)\s+/i).map(cleanArtist).filter(Boolean);
+}
+
+function acceptNames(lines) {
+  const out = [];
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (/^(info|practical|praktisch|tickets?|bio|about|over|previous|next)$/i.test(line)) {
+      if (out.length) break;
+      continue;
+    }
+    if (NOT_A_NAME.test(line)) continue;
+    const short = cleanArtist(line);
+    if (short.split(/\s+/).length > 6 || short.length > 60) {
+      if (out.length) break; // a sentence after the names: the list is over
+      continue;
+    }
+    if (!/[\p{L}\p{N}]/u.test(line)) continue; // "___", "•••"
+    for (const n of splitArtists(line)) if (n.length >= 2 && /[\p{L}]/u.test(n) && !NOT_A_NAME.test(n) && !out.includes(n)) out.push(n);
+    if (out.length >= 40) break;
+  }
+  return out;
+}
+
+const toLines = (html) =>
+  decodeEntities(
+    html
+      .replace(/<[^>]*$/, "")
+      .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
+      .replace(/<br\b[^>]*>|<\/(p|li|div|h[1-6]|span|tr|td)>/gi, "\n")
+      .replace(/<[^>]+>/g, " "),
+  )
+    .split("\n")
+    .map((l) => l.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+
+/** The DJ's listed on an event page: artist-name elements, or the names under a "Line-up" heading. */
+export function lineupFromHtml(html) {
+  if (!html) return [];
+  // Fuse and other sites mark every name.
+  const marked = [...html.matchAll(/<(\w+)[^>]+class="[^"]*\bc-event-detail__artist-name\b[^"]*"[^>]*>([\s\S]*?)<\/\1>/gi)].map((m) => stripHtml(m[2]));
+  if (marked.length) return acceptNames(marked);
+  const body = html.replace(/<head[\s\S]*?<\/head>/i, "").replace(/<(nav|header|footer)\b[\s\S]*?<\/\1>/gi, " ");
+  for (const m of body.matchAll(/>(?:&[a-z]+;|[^\w<&]){0,40}line[\s-]?up(?:\s+a-z)?(?:&[a-z]+;|[^\w<&]){0,40}</gi)) {
+    if (/<a\b[^>]*>(?:\s|<[^>]+>)*$/i.test(body.slice(Math.max(0, m.index - 400), m.index + 1))) continue; // a menu link
+    const after = body.slice(m.index + 1, m.index + 4000);
+    const lines = toLines(after).slice(1);
+    const names = acceptNames(lines);
+    if (names.length) return names;
+  }
+  return [];
+}
+
+/** "Fuse presents: Weval (DJ set) & NIKS" -> ["Weval", "NIKS"]; "AMAI" -> [] (an event name, not a DJ). */
+export function lineupFromTitle(title, source = {}) {
+  let t = String(title ?? "").trim();
+  let named = false;
+  const presents = t.match(/^.*?\b(presents|invites|pres\.)\s*:?\s+(.+)$/i);
+  if (presents) {
+    t = presents[2];
+    // "Club Vaag presents HARDMAS" is a party name; "Club Vaag invites YVES DERUYTER" is a DJ.
+    named = /invites/i.test(presents[1]) || /[,&]|\bw\//i.test(t);
+  }
+  const w = t.match(/\bw\/\s*(.+)$/i);
+  if (w) { t = w[1]; named = true; }
+  const venues = [source.venue, source.name, source.organizer_name].filter(Boolean).map((v) => v.toLowerCase().replace(/\s*klub$|\s*club$/, ""));
+  const at = t.match(/^(.+?)\s+at\s+(\S.*)$/i);
+  if (at && (venues.some((v) => at[2].toLowerCase().includes(v)) || /^(garage|kompass|komapss|fuse|vaag)/i.test(at[2]))) { t = at[1]; named = true; }
+  if (!named) return [];
+  if (/\b(night|residency|nye|new year|party|festival|edition|showcase|label|curated|tba)\b/i.test(t) && !/[,&]/.test(t)) return [];
+  return t
+    .split(/\s*,\s*|\s+&\s+|\s+and\s+|\s+en\s+/i)
+    .flatMap(splitArtists)
+    .filter((n) => n.length >= 2 && !/\b(night|residency|nye|tba|b2b)\b/i.test(n) && !NOT_A_NAME.test(n))
+    .slice(0, 20);
+}
+
+// ---------------------------------------------------------------------------
 // Turning a schema.org Event into a Raves.be submission payload
 // ---------------------------------------------------------------------------
 const CITY_ALIASES = {
@@ -437,7 +531,8 @@ export function toPayload(o, pageUrl, source) {
   const offer = first([].concat(o.offers ?? []).filter(Boolean));
   const ticket = absUrl(offer?.url, pageUrl);
   const description = str(o.description, 3000);
-  const lineup = [...new Set([].concat(o.performer ?? [], o.performers ?? []).map((p) => str(typeof p === "string" ? p : p?.name, 120)).filter(Boolean))].slice(0, 40);
+  let lineup = [...new Set([].concat(o.performer ?? [], o.performers ?? []).map((p) => str(typeof p === "string" ? p : p?.name, 120)).filter(Boolean))].slice(0, 40);
+  if (!lineup.length) lineup = lineupFromTitle(name, source);
   const age = String(o.typicalAgeRange ?? "").match(/(\d{2})/)?.[1];
   const text = `${name} ${description ?? ""}`;
 
@@ -672,6 +767,14 @@ const CUSTOM = {
       const srcset = img.match(/srcset="([^"]+)"/i)?.[1];
       const image = srcset ? srcset.split(",").map((x) => x.trim().split(/\s+/)).sort((a, b) => parseInt(b[1]) - parseInt(a[1]))[0][0] : img.match(/src="([^"]+)"/i)?.[1];
       const slug = card.match(/data-modal-slug="([^"]+)"/i)?.[1];
+      let performer = lineupFromHtml(card);
+      if (!performer.length && slug) {
+        const at = html.indexOf(`data-modal="${slug}"`);
+        if (at > -1) {
+          const next = html.indexOf('data-modal="', at + 12);
+          performer = lineupFromHtml(html.slice(at, next > at ? Math.min(next, at + 12000) : at + 12000));
+        }
+      }
       out.push({
         "@type": "Event",
         name,
@@ -679,6 +782,7 @@ const CUSTOM = {
         url: slug ? `${pageUrl.replace(/#.*$/, "").replace(/\/$/, "")}/#${slug}` : undefined,
         offers: ticket ? { url: ticket } : undefined,
         image: image ? decodeEntities(image) : undefined,
+        performer: performer.length ? performer : undefined,
       });
     }
     return out;
@@ -767,6 +871,10 @@ export async function scrapeSource(source) {
               hits++;
               // A detail page replaces the thin agenda entry for the same event.
               for (const o of objs) {
+                if (!o.performer && !o.performers) {
+                  const names = lineupFromHtml(p.text);
+                  if (names.length) o.performer = names;
+                }
                 const r = toPayload(o, p.url, source);
                 if (r.skip) {
                   skipped[r.skip] = (skipped[r.skip] ?? 0) + 1;

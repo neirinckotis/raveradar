@@ -1,16 +1,16 @@
-export const GENRES = [
-  "Techno",
-  "Hard Techno",
-  "Hardstyle",
-  "Hardcore",
-  "House",
-  "Drum & Bass",
-  "Trance",
-  "Psytrance",
-  "Industrial",
-  "Melodic Techno",
+/** Otis's genre list (2026-12-17): six groups, each with its genres, in display order. */
+export const GENRE_GROUPS = [
+  { name: "Techno", genres: ["Techno", "Hard Techno", "Melodic Techno", "Industrial Techno", "Acid Techno", "Minimal Techno", "Schranz", "Dark Techno"] },
+  { name: "House", genres: ["House", "Tech House", "Deep House", "Afro House", "Progressive House", "Bass House"] },
+  { name: "Harder styles", genres: ["Hardstyle", "Rawstyle", "Euphoric Hardstyle", "Hardcore", "Uptempo", "Frenchcore", "Gabber", "Industrial Hardcore"] },
+  { name: "Bass music", genres: ["Drum & Bass", "Liquid DnB", "Neurofunk", "Jungle", "UK Garage", "Breakbeat"] },
+  { name: "Trance & psychedelic", genres: ["Trance", "Hard Trance", "Progressive Trance", "Psytrance", "Goa Trance"] },
+  { name: "Underground & other", genres: ["Electro", "Industrial", "EBM", "Downtempo"] },
 ] as const;
-export type Genre = (typeof GENRES)[number];
+
+export const GENRES = GENRE_GROUPS.flatMap((g) => g.genres);
+export type Genre = (typeof GENRE_GROUPS)[number]["genres"][number];
+export const GENRE_GROUP_NAMES: string[] = GENRE_GROUPS.map((g) => g.name);
 
 export const PROVINCES = [
   "Antwerpen",

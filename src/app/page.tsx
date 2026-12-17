@@ -21,7 +21,7 @@ export default function FeedPage() {
 
 async function FeedWithEvents() {
   const [events, genres] = await Promise.all([getEvents(), getGenres()]);
-  return <Feed events={events} genres={genres.map((g) => g.name)} />;
+  return <Feed events={events} genres={genres} />;
 }
 
 function FeedSkeleton() {

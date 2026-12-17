@@ -1288,19 +1288,141 @@ values ('Ticketmaster', 'https://www.ticketmaster.be/', null, null, null, null, 
         'Uitgeschakeld: nog geen Ticketmaster-sleutel. Maak een gratis developer-account, zet de sleutel als GitHub secret TICKETMASTER_API_KEY en zet deze bron aan.')
 on conflict (name) do nothing;
 
+-- >>> migrations/20261217090000_import_lineup.sql
+-- Raves.be: the importer can fill in the line-up of imported events that are already on the
+-- site but have none yet. Unknown DJ's are added to the DJ list. Safe to run more than once.
+create or replace function public.import_set_lineup(p_event uuid, p_names text[])
+returns integer language plpgsql volatile security definer set search_path = '' as $$
+declare
+  v_name text;
+  v_artist uuid;
+  v_pos integer := 0;
+begin
+  if exists (select 1 from public.event_artists where event_id = p_event) then return 0; end if;
+  foreach v_name in array coalesce(p_names, '{}') loop
+    v_name := trim(v_name);
+    continue when v_name = '' or public.slugify(v_name) = '';
+    select id into v_artist from public.artists where slug = public.slugify(v_name);
+    if v_artist is null then
+      insert into public.artists (slug, name) values (public.slugify(v_name), left(v_name, 120)) returning id into v_artist;
+    end if;
+    insert into public.event_artists (event_id, artist_id, position) values (p_event, v_artist, v_pos)
+    on conflict do nothing;
+    v_pos := v_pos + 1;
+    exit when v_pos >= 40;
+  end loop;
+  return v_pos;
+end;
+$$;
+revoke execute on function public.import_set_lineup(uuid, text[]) from public, anon, authenticated;
+grant execute on function public.import_set_lineup(uuid, text[]) to service_role;
+
+-- >>> migrations/20261217100000_dj_genres.sql
+-- Raves.be: genres of imported events follow the DJ's in the line-up. The nightly import looks
+-- DJ's up on MusicBrainz and remembers the result here (only the import can read or write it).
+-- Safe to run more than once.
+create table if not exists public.dj_genre_lookups (
+  slug text primary key,
+  name text not null,
+  genres text[] not null default '{}',
+  source text,
+  checked_at timestamptz not null default now()
+);
+alter table public.dj_genre_lookups enable row level security;
+revoke all on public.dj_genre_lookups from anon, authenticated;
+grant select, insert, update, delete on public.dj_genre_lookups to service_role;
+
+-- When the import last set an event's genres; an admin edit after that is never overwritten.
+alter table public.events add column if not exists auto_genres_at timestamptz;
+
+-- >>> migrations/20261217110000_genre_groups.sql
+-- Raves.be: Otis's genre list (6 groups with their genres). Existing genres keep their id,
+-- so events and DJ's keep theirs. Safe to run more than once.
+alter table public.genres add column if not exists group_name text check (char_length(group_name) <= 40);
+
+insert into public.genres (slug, name, sort_order, group_name) values
+  ('techno', 'Techno', 0, 'Techno'),
+  ('hard-techno', 'Hard Techno', 1, 'Techno'),
+  ('melodic-techno', 'Melodic Techno', 2, 'Techno'),
+  ('industrial-techno', 'Industrial Techno', 3, 'Techno'),
+  ('acid-techno', 'Acid Techno', 4, 'Techno'),
+  ('minimal-techno', 'Minimal Techno', 5, 'Techno'),
+  ('schranz', 'Schranz', 6, 'Techno'),
+  ('dark-techno', 'Dark Techno', 7, 'Techno'),
+  ('house', 'House', 8, 'House'),
+  ('tech-house', 'Tech House', 9, 'House'),
+  ('deep-house', 'Deep House', 10, 'House'),
+  ('afro-house', 'Afro House', 11, 'House'),
+  ('progressive-house', 'Progressive House', 12, 'House'),
+  ('bass-house', 'Bass House', 13, 'House'),
+  ('hardstyle', 'Hardstyle', 14, 'Harder styles'),
+  ('rawstyle', 'Rawstyle', 15, 'Harder styles'),
+  ('euphoric-hardstyle', 'Euphoric Hardstyle', 16, 'Harder styles'),
+  ('hardcore', 'Hardcore', 17, 'Harder styles'),
+  ('uptempo', 'Uptempo', 18, 'Harder styles'),
+  ('frenchcore', 'Frenchcore', 19, 'Harder styles'),
+  ('gabber', 'Gabber', 20, 'Harder styles'),
+  ('industrial-hardcore', 'Industrial Hardcore', 21, 'Harder styles'),
+  ('drum-and-bass', 'Drum & Bass', 22, 'Bass music'),
+  ('liquid-dnb', 'Liquid DnB', 23, 'Bass music'),
+  ('neurofunk', 'Neurofunk', 24, 'Bass music'),
+  ('jungle', 'Jungle', 25, 'Bass music'),
+  ('uk-garage', 'UK Garage', 26, 'Bass music'),
+  ('breakbeat', 'Breakbeat', 27, 'Bass music'),
+  ('trance', 'Trance', 28, 'Trance & psychedelic'),
+  ('hard-trance', 'Hard Trance', 29, 'Trance & psychedelic'),
+  ('progressive-trance', 'Progressive Trance', 30, 'Trance & psychedelic'),
+  ('psytrance', 'Psytrance', 31, 'Trance & psychedelic'),
+  ('goa-trance', 'Goa Trance', 32, 'Trance & psychedelic'),
+  ('electro', 'Electro', 33, 'Underground & other'),
+  ('industrial', 'Industrial', 34, 'Underground & other'),
+  ('ebm', 'EBM', 35, 'Underground & other'),
+  ('downtempo', 'Downtempo', 36, 'Underground & other')
+on conflict (slug) do update set sort_order = excluded.sort_order, group_name = excluded.group_name;
+
+-- Genres an admin added that are not in a group yet go under "Underground & other".
+update public.genres set group_name = 'Underground & other' where group_name is null;
+
 -- >>> seed.sql
 -- Raves.be starting data: the genres.
 -- Generated by scripts/supabase/build-setup.mjs; safe to run more than once.
 
-insert into public.genres (slug, name, sort_order) values
-  ('techno', 'Techno', 0),
-  ('hard-techno', 'Hard Techno', 1),
-  ('hardstyle', 'Hardstyle', 2),
-  ('hardcore', 'Hardcore', 3),
-  ('house', 'House', 4),
-  ('drum-and-bass', 'Drum & Bass', 5),
-  ('trance', 'Trance', 6),
-  ('psytrance', 'Psytrance', 7),
-  ('industrial', 'Industrial', 8),
-  ('melodic-techno', 'Melodic Techno', 9)
-on conflict (slug) do nothing;
+insert into public.genres (slug, name, sort_order, group_name) values
+  ('techno', 'Techno', 0, 'Techno'),
+  ('hard-techno', 'Hard Techno', 1, 'Techno'),
+  ('melodic-techno', 'Melodic Techno', 2, 'Techno'),
+  ('industrial-techno', 'Industrial Techno', 3, 'Techno'),
+  ('acid-techno', 'Acid Techno', 4, 'Techno'),
+  ('minimal-techno', 'Minimal Techno', 5, 'Techno'),
+  ('schranz', 'Schranz', 6, 'Techno'),
+  ('dark-techno', 'Dark Techno', 7, 'Techno'),
+  ('house', 'House', 8, 'House'),
+  ('tech-house', 'Tech House', 9, 'House'),
+  ('deep-house', 'Deep House', 10, 'House'),
+  ('afro-house', 'Afro House', 11, 'House'),
+  ('progressive-house', 'Progressive House', 12, 'House'),
+  ('bass-house', 'Bass House', 13, 'House'),
+  ('hardstyle', 'Hardstyle', 14, 'Harder styles'),
+  ('rawstyle', 'Rawstyle', 15, 'Harder styles'),
+  ('euphoric-hardstyle', 'Euphoric Hardstyle', 16, 'Harder styles'),
+  ('hardcore', 'Hardcore', 17, 'Harder styles'),
+  ('uptempo', 'Uptempo', 18, 'Harder styles'),
+  ('frenchcore', 'Frenchcore', 19, 'Harder styles'),
+  ('gabber', 'Gabber', 20, 'Harder styles'),
+  ('industrial-hardcore', 'Industrial Hardcore', 21, 'Harder styles'),
+  ('drum-and-bass', 'Drum & Bass', 22, 'Bass music'),
+  ('liquid-dnb', 'Liquid DnB', 23, 'Bass music'),
+  ('neurofunk', 'Neurofunk', 24, 'Bass music'),
+  ('jungle', 'Jungle', 25, 'Bass music'),
+  ('uk-garage', 'UK Garage', 26, 'Bass music'),
+  ('breakbeat', 'Breakbeat', 27, 'Bass music'),
+  ('trance', 'Trance', 28, 'Trance & psychedelic'),
+  ('hard-trance', 'Hard Trance', 29, 'Trance & psychedelic'),
+  ('progressive-trance', 'Progressive Trance', 30, 'Trance & psychedelic'),
+  ('psytrance', 'Psytrance', 31, 'Trance & psychedelic'),
+  ('goa-trance', 'Goa Trance', 32, 'Trance & psychedelic'),
+  ('electro', 'Electro', 33, 'Underground & other'),
+  ('industrial', 'Industrial', 34, 'Underground & other'),
+  ('ebm', 'EBM', 35, 'Underground & other'),
+  ('downtempo', 'Downtempo', 36, 'Underground & other')
+on conflict (slug) do update set sort_order = excluded.sort_order, group_name = excluded.group_name;
