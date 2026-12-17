@@ -29,6 +29,8 @@ export type EventSummary = {
   startsAt: string;
   endsAt?: string;
   venue: string;
+  /** locations.slug, for the club page (/clubs/[slug]). */
+  venueSlug: string;
   /** Street + number, e.g. "Kaai 12". */
   street?: string;
   postalCode?: string;

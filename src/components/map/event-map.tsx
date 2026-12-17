@@ -7,11 +7,11 @@ import type { EventSummary } from "@/lib/events/types";
 import { filterEvents, TIME_FILTERS, type TimeFilter } from "@/lib/events/filters";
 import { FEED_CITIES } from "@/lib/locations";
 import { slugify } from "@/lib/taxonomy";
-import { eventPoint } from "@/lib/geo";
+import { distanceKm, eventPoint, routeLinks } from "@/lib/geo";
 import { formatDay, formatTimeRange } from "@/lib/format";
 import { useQueryState } from "@/lib/hooks/use-query-state";
 import { PillSelect } from "@/components/feed/pill-select";
-import { ChevronRightIcon, ClockIcon, MapPinIcon, SearchIcon, TagIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, ChevronRightIcon, ClockIcon, MapPinIcon, NavigationIcon, SearchIcon, TagIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { ClubMap, type ClubPin } from "./club-map";
 
@@ -19,6 +19,9 @@ const TIMES = TIME_FILTERS.filter((t) => t.value !== "eigen");
 
 type Club = ClubPin & {
   venue: string;
+  venueSlug: string;
+  /** km from the visitor, once "Dichtbij mij" is on. */
+  distance?: number;
   city: string;
   address: string;
   events: EventSummary[];
@@ -54,6 +57,26 @@ export function EventMap({ events, genres }: { events: EventSummary[]; genres: s
   const [selected, setSelected] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [now, setNow] = useState<Date | null>(null);
+  const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
+  const [locating, setLocating] = useState<"idle" | "busy" | "error">("idle");
+
+  function findMe() {
+    if (me) {
+      setMe(null);
+      return;
+    }
+    if (!("geolocation" in navigator)) return setLocating("error");
+    setLocating("busy");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating("idle");
+        setSelected(null);
+        setMe({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+      },
+      () => setLocating("error"),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+    );
+  }
   // Relative labels ("Vanavond") depend on the visitor's clock: set after hydration.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setNow(new Date()), []);
@@ -87,6 +110,7 @@ export function EventMap({ events, genres }: { events: EventSummary[]; genres: s
         initials: initials(e.venue),
         logoUrl: organizerIsVenue ? e.organizer.logoUrl : undefined,
         venue: e.venue,
+        venueSlug: e.venueSlug,
         city: e.city,
         address: [e.street?.split("\n")[0], [e.postalCode, e.city].filter(Boolean).join(" ")].filter(Boolean).join(", "),
         events: [e],
@@ -111,9 +135,13 @@ export function EventMap({ events, genres }: { events: EventSummary[]; genres: s
         c.lng += Math.cos(n * 2.4) * 0.005 * Math.sqrt(n);
       }
     }
+    if (me) {
+      for (const c of clubs) c.distance = distanceKm(me, c);
+      return clubs.sort((a, b) => a.distance! - b.distance!);
+    }
     // Tonight first, then by next event.
     return clubs.sort((a, b) => Number(b.tonight) - Number(a.tonight) || Date.parse(a.events[0].startsAt) - Date.parse(b.events[0].startsAt));
-  }, [matching, now]);
+  }, [matching, now, me]);
 
   const counts = useMemo(() => {
     const m: Record<string, number> = {};
@@ -202,7 +230,22 @@ export function EventMap({ events, genres }: { events: EventSummary[]; genres: s
               </option>
             ))}
           </PillSelect>
+          <button
+            type="button"
+            onClick={findMe}
+            aria-pressed={Boolean(me)}
+            className={cn(
+              "inline-flex h-10 items-center gap-2 rounded-full border px-4 text-xs font-semibold uppercase tracking-wide transition-colors",
+              me ? "border-lime/50 bg-lime/10 text-lime" : "border-line-strong text-white hover:border-silver",
+            )}
+          >
+            <NavigationIcon className="size-4" />
+            {locating === "busy" ? "Zoeken…" : "Dichtbij mij"}
+          </button>
         </div>
+        {locating === "error" && (
+          <p className="mt-2 text-xs text-danger">We konden je locatie niet vinden. Sta locatie toe in je browser en probeer opnieuw.</p>
+        )}
 
         <p className="mb-4 mt-5 text-sm text-silver" aria-live="polite">
           {clubs.length} {clubs.length === 1 ? "club" : "clubs"} · {totalEvents} {totalEvents === 1 ? "event" : "events"}
@@ -225,7 +268,7 @@ export function EventMap({ events, genres }: { events: EventSummary[]; genres: s
       {/* ---------- map ---------- */}
       <div className="order-1 p-3 sm:p-4 lg:order-2 lg:min-w-0 lg:flex-1 lg:py-6 lg:pl-0 lg:pr-6">
         <div className="relative isolate h-[50dvh] min-h-[320px] overflow-hidden rounded-lg border border-line bg-midnight lg:h-full">
-          <ClubMap pins={clubs} selected={selected} onSelect={setSelected} />
+          <ClubMap pins={clubs} selected={selected} onSelect={setSelected} me={me} />
         </div>
       </div>
     </div>
@@ -276,6 +319,11 @@ function ClubCard({ club, open, onToggle }: { club: Club; open: boolean; onToggl
             <span className="inline-flex h-7 items-center rounded-full border border-line-strong px-3 text-xs font-semibold uppercase tracking-wide text-silver">
               {club.events.length} {club.events.length === 1 ? "event" : "events"}
             </span>
+            {club.distance !== undefined && (
+              <span className="inline-flex h-7 items-center rounded-full border border-line-strong px-3 text-xs font-semibold tracking-wide text-silver">
+                {club.distance < 1 ? `${Math.round(club.distance * 1000)} m` : `${club.distance.toLocaleString("nl-BE", { maximumFractionDigits: 1 })} km`}
+              </span>
+            )}
           </span>
         </span>
         <ChevronRightIcon className={cn("mt-1 size-5 shrink-0 text-silver transition-transform", open && "rotate-90 text-lime")} />
@@ -301,6 +349,27 @@ function ClubCard({ club, open, onToggle }: { club: Club; open: boolean; onToggl
           {club.approximate && <li className="px-4 py-2 text-xs text-silver">Plek op de kaart bij benadering (centrum {club.city}).</li>}
         </ul>
       )}
+      {open && <ClubActions club={club} />}
     </li>
+  );
+}
+
+function ClubActions({ club }: { club: Club }) {
+  const route = routeLinks({ name: club.venue, address: club.address || club.city, lat: club.lat, lng: club.lng, exact: club.exact });
+  const btn = "inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong px-3.5 text-xs font-semibold transition-colors hover:border-silver";
+  return (
+    <div className="flex flex-wrap gap-2 border-t border-line p-4">
+      {club.venueSlug && (
+        <Link href={`/clubs/${club.venueSlug}`} className={cn(btn, "border-lime bg-lime text-midnight hover:border-lime-hover hover:bg-lime-hover")}>
+          Clubpagina <ArrowRightIcon className="size-3.5" />
+        </Link>
+      )}
+      <a href={route.google} target="_blank" rel="noopener noreferrer" className={btn}>
+        <NavigationIcon className="size-3.5" /> Google Maps
+      </a>
+      <a href={route.apple} target="_blank" rel="noopener noreferrer" className={btn}>
+        <NavigationIcon className="size-3.5" /> Apple Kaarten
+      </a>
+    </div>
   );
 }

@@ -16,6 +16,17 @@ async function db(path, init = {}) {
   return body ? JSON.parse(body) : null;
 }
 
+// Clubs whose imported location has no street: their public address, so the geocoder lands on the right building.
+const KNOWN_ADDRESSES = {
+  "fuse|brussel": { street: "Blaesstraat 208", postal_code: "1000" },
+  "kompass klub|gent": { street: "Ottergemsesteenweg-Zuid 715", postal_code: "9000" },
+  "club vaag|antwerpen": { street: "Rijnkaai 4", postal_code: "2000" },
+  "central station antwerp|antwerpen": { street: "Koningin Astridplein 27", postal_code: "2018" },
+  "ampere|antwerpen": { street: "Simonsstraat 21", postal_code: "2018" },
+  "mirano|brussel": { street: "Leuvensesteenweg 38", postal_code: "1210" },
+};
+const norm = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let last = 0;
 
@@ -40,8 +51,10 @@ console.log(`${rows.length} locaties zonder coördinaten.`);
 let found = 0;
 for (const l of rows) {
   // Imported streets sometimes carry the city on a second line.
-  const street = (l.street ?? "").split("\n")[0].trim();
-  const place = [l.postal_code, l.city].filter(Boolean).join(" ");
+  const known = KNOWN_ADDRESSES[`${norm(l.name)}|${norm(l.city)}`];
+  const street = (l.street ?? "").split("\n")[0].trim() || known?.street || "";
+  const postal = l.postal_code || known?.postal_code || "";
+  const place = [postal, l.city].filter(Boolean).join(" ");
   const tries = [street && `${street}, ${place}`, `${l.name}, ${place}`].filter(Boolean);
   let hit = null;
   for (const q of tries) {
@@ -57,7 +70,13 @@ for (const l of rows) {
     console.log(`  ${l.name} (${l.city}): niet gevonden`);
     continue;
   }
-  await db(`locations?id=eq.${l.id}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ lat: hit.lat, lng: hit.lng }) });
+  await db(`locations?id=eq.${l.id}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({
+    lat: hit.lat,
+    lng: hit.lng,
+    // Fill in (or tidy) the address too, so club pages and route links have it.
+    ...(street && street !== l.street ? { street } : {}),
+    ...(!l.postal_code && /^\d{4}$/.test(postal) ? { postal_code: postal } : {}),
+  }) });
   found++;
   console.log(`  ${l.name}: ${hit.lat.toFixed(5)}, ${hit.lng.toFixed(5)} (${hit.name.slice(0, 80)})`);
 }

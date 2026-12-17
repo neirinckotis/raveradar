@@ -198,3 +198,12 @@
   height: 36px;
   font-size: 12px;
 }
+.rr-me {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--color-white);
+  border: 3px solid var(--color-midnight);
+  box-shadow: 0 0 0 6px rgb(255 255 255 / 0.25), 0 4px 10px rgb(0 0 0 / 0.6);
+}

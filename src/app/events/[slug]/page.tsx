@@ -31,6 +31,7 @@ import { slugify } from "@/lib/taxonomy";
 import { buttonClasses } from "@/components/ui/button";
 import { findFeedCity } from "@/lib/locations";
 import { cn } from "@/lib/cn";
+import { eventPoint, routeLinks } from "@/lib/geo";
 
 export async function generateStaticParams() {
   const events = await getEvents();
@@ -102,8 +103,8 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
   if (!event) notFound();
 
   const address = fullAddress(event);
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
-  const routeUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
+  const point = eventPoint(event);
+  const route = routeLinks({ name: event.venue, address, lat: point?.lat, lng: point?.lng, exact: point?.exact });
   const badge = formatBadge(event.startsAt);
   const path = `/events/${event.slug}`;
 
@@ -288,23 +289,34 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
 
             <Section title="Locatie" id="locatie">
               <div className="rounded-lg border border-line bg-surface p-5">
-                <p className="text-lg font-semibold">{event.venue}</p>
+                {event.venueSlug ? (
+                  <Link href={`/clubs/${event.venueSlug}`} className="text-lg font-semibold hover:text-lime">
+                    {event.venue}
+                  </Link>
+                ) : (
+                  <p className="text-lg font-semibold">{event.venue}</p>
+                )}
                 <address className="mt-1 not-italic text-silver">
                   {event.street && (
                     <>
-                      {event.street}
+                      {event.street.split("\n")[0]}
                       <br />
                     </>
                   )}
                   {[event.postalCode, event.city].filter(Boolean).join(" ")} · {event.province}
                 </address>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={buttonClasses({ variant: "outline" })}>
-                    <MapPinIcon /> Open in Google Maps
+                  <a href={route.google} target="_blank" rel="noopener noreferrer" className={buttonClasses({ variant: "outline" })}>
+                    <NavigationIcon /> Route met Google Maps
                   </a>
-                  <a href={routeUrl} target="_blank" rel="noopener noreferrer" className={buttonClasses({ variant: "outline" })}>
-                    <NavigationIcon /> Route plannen
+                  <a href={route.apple} target="_blank" rel="noopener noreferrer" className={buttonClasses({ variant: "outline" })}>
+                    <NavigationIcon /> Apple Kaarten
                   </a>
+                  {event.venueSlug && (
+                    <Link href={`/clubs/${event.venueSlug}`} className={buttonClasses({ variant: "outline" })}>
+                      <MapPinIcon /> Clubpagina
+                    </Link>
+                  )}
                 </div>
               </div>
             </Section>

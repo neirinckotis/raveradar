@@ -17,6 +17,8 @@ export type ClubPin = {
   chip?: string;
   tonight: boolean;
   approximate: boolean;
+  /** Geocoded position: only then do we light up the building it is in. */
+  exact: boolean;
 };
 
 const LIME = "#b7ff35";
@@ -25,7 +27,21 @@ const LIME = "#b7ff35";
  * 3D map (MapLibre GL + OpenFreeMap, free and keyless). Every club is a round
  * pin; the building it sits in lights up in lime.
  */
-export function ClubMap({ pins, selected, onSelect }: { pins: ClubPin[]; selected: string | null; onSelect: (key: string | null) => void }) {
+export function ClubMap({
+  pins,
+  selected,
+  onSelect,
+  me,
+  interactiveList = true,
+}: {
+  pins: ClubPin[];
+  selected: string | null;
+  onSelect: (key: string | null) => void;
+  /** The visitor's position ("Dichtbij mij"). */
+  me?: { lat: number; lng: number } | null;
+  /** On a club page there is one pin and nothing to deselect. */
+  interactiveList?: boolean;
+}) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const markers = useRef(new Map<string, { marker: Marker; node: HTMLButtonElement }>());
@@ -62,19 +78,6 @@ export function ClubMap({ pins, selected, onSelect }: { pins: ClubPin[]; selecte
       });
       m.addControl(new lib.NavigationControl({ visualizePitch: true }), "top-right");
       m.on("load", () => {
-        // Lime glow on the ground under every club (also visible when zoomed out).
-        m.addSource("clubs", { type: "geojson", data: emptyFc() });
-        m.addLayer({
-          id: "club-glow",
-          type: "circle",
-          source: "clubs",
-          paint: {
-            "circle-color": LIME,
-            "circle-opacity": 0.18,
-            "circle-blur": 1,
-            "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 14, 14, 60, 17, 140],
-          },
-        });
         // The club buildings themselves, in lime, drawn over the grey ones.
         m.addSource("club-buildings", { type: "geojson", data: emptyFc() });
         m.addLayer({
@@ -105,7 +108,7 @@ export function ClubMap({ pins, selected, onSelect }: { pins: ClubPin[]; selecte
       // Find club buildings whenever new tiles are on screen.
       m.on("idle", () => highlightBuildings(m));
       m.on("click", (e) => {
-        if ((e.originalEvent.target as HTMLElement).closest(".rr-club-pin")) return;
+        if (!interactiveList || (e.originalEvent.target as HTMLElement).closest(".rr-club-pin")) return;
         onSelectRef.current(null);
       });
       map.current = m;
@@ -124,17 +127,17 @@ export function ClubMap({ pins, selected, onSelect }: { pins: ClubPin[]; selecte
     if (!ready.current || m.getZoom() < 13.5) return setBuildings(m, []);
     const features: GeoJSON.Feature[] = [];
     for (const p of pinsRef.current) {
-      if (p.approximate) continue;
+      // Only geocoded clubs, and only the building that really contains the club:
+      // better no highlight than a neighbour in lime.
+      if (!p.exact) continue;
       const pt = m.project([p.lng, p.lat]);
       const box: [[number, number], [number, number]] = [
-        [pt.x - 14, pt.y - 14],
-        [pt.x + 14, pt.y + 14],
+        [pt.x - 2, pt.y - 2],
+        [pt.x + 2, pt.y + 2],
       ];
       const hits = m.queryRenderedFeatures(box, { layers: ["building-footprint"] });
-      if (!hits.length) continue;
-      // The building that contains the point, else the closest one.
-      const containing = hits.find((f) => f.geometry.type === "Polygon" && pointInPolygon([p.lng, p.lat], f.geometry.coordinates as number[][][]));
-      const hit = containing ?? hits[0];
+      const hit = hits.find((f) => contains(f.geometry, [p.lng, p.lat]));
+      if (!hit) continue;
       features.push({
         type: "Feature",
         geometry: hit.geometry,
@@ -193,10 +196,6 @@ export function ClubMap({ pins, selected, onSelect }: { pins: ClubPin[]; selecte
         }</span>${p.chip ? `<span class="rr-club-pin__chip">${escapeHtml(p.chip)}</span>` : ""}`;
         entry.node.style.zIndex = p.key === selected ? "3" : p.tonight ? "2" : "1";
       }
-      (m.getSource("clubs") as GeoJSONSource | undefined)?.setData({
-        type: "FeatureCollection",
-        features: pins.map((p) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lng, p.lat] }, properties: {} })),
-      });
       highlightBuildings(m);
     };
     draw();
@@ -207,7 +206,8 @@ export function ClubMap({ pins, selected, onSelect }: { pins: ClubPin[]; selecte
   }, [pins, selected]);
 
   // ---- camera: fit all pins when the set changes ----
-  const pinKeys = pins.map((p) => p.key).join("|");
+  // Sorted: re-ordering the list (e.g. by distance) must not move the camera.
+  const pinKeys = pins.map((p) => p.key).sort().join("|");
   useEffect(() => {
     const fit = async () => {
       const m = map.current;
@@ -225,6 +225,33 @@ export function ClubMap({ pins, selected, onSelect }: { pins: ClubPin[]; selecte
     return () => node?.removeEventListener("rr-ready", fit);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pinKeys]);
+
+  // ---- "Dichtbij mij": a dot for the visitor, and show the nearest clubs ----
+  const meMarker = useRef<Marker | null>(null);
+  useEffect(() => {
+    const show = async () => {
+      const m = map.current;
+      if (!m || !ready.current) return;
+      meMarker.current?.remove();
+      meMarker.current = null;
+      if (!me) return;
+      const lib = (await import("maplibre-gl")).default;
+      const dot = document.createElement("span");
+      dot.className = "rr-me";
+      dot.setAttribute("aria-label", "Jouw locatie");
+      meMarker.current = new lib.Marker({ element: dot }).setLngLat([me.lng, me.lat]).addTo(m);
+      const near = [...pinsRef.current]
+        .sort((a, b) => Math.hypot(a.lat - me.lat, a.lng - me.lng) - Math.hypot(b.lat - me.lat, b.lng - me.lng))
+        .slice(0, 3);
+      const b = new lib.LngLatBounds([me.lng, me.lat], [me.lng, me.lat]);
+      for (const p of near) b.extend([p.lng, p.lat]);
+      m.fitBounds(b, { padding: 90, maxZoom: 15.5, pitch: 50, duration: 1200 });
+    };
+    show();
+    const node = el.current;
+    node?.addEventListener("rr-ready", show);
+    return () => node?.removeEventListener("rr-ready", show);
+  }, [me]);
 
   // ---- camera: fly to the selected club ----
   useEffect(() => {
@@ -244,6 +271,12 @@ function emptyFc(): GeoJSON.FeatureCollection {
 
 function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+function contains(g: GeoJSON.Geometry, pt: [number, number]) {
+  if (g.type === "Polygon") return pointInPolygon(pt, g.coordinates);
+  if (g.type === "MultiPolygon") return g.coordinates.some((poly) => pointInPolygon(pt, poly));
+  return false;
 }
 
 /** Ray casting on the outer ring. */

@@ -52,15 +52,41 @@ const norm = (s: string) =>
     .toLowerCase()
     .trim();
 
-export type EventPoint = LatLng & { /** Only the city is known, not the exact venue. */ approximate: boolean };
+export type EventPoint = LatLng & {
+  /** Only the city is known, not the venue. */
+  approximate: boolean;
+  /** Geocoded coordinates from the database: precise enough to light up the club's building. */
+  exact: boolean;
+};
 
 /** Where to put an event on the map, or null when even the city is unknown. */
 export function eventPoint(e: Pick<EventSummary, "lat" | "lng" | "venue" | "city">): EventPoint | null {
-  if (e.lat !== undefined && e.lng !== undefined) return { lat: e.lat, lng: e.lng, approximate: false };
+  if (e.lat !== undefined && e.lng !== undefined) return { lat: e.lat, lng: e.lng, approximate: false, exact: true };
   const venue = KNOWN_VENUES[norm(e.venue)];
-  if (venue) return { ...venue, approximate: false };
+  if (venue) return { ...venue, approximate: false, exact: false };
   const city = CITY_CENTERS[norm(e.city)];
-  return city ? { ...city, approximate: true } : null;
+  return city ? { ...city, approximate: true, exact: false } : null;
+}
+
+/** Straight-line distance in km. */
+export function distanceKm(a: LatLng, b: LatLng) {
+  const R = 6371;
+  const dLat = ((b.lat - a.lat) * Math.PI) / 180;
+  const dLng = ((b.lng - a.lng) * Math.PI) / 180;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos((a.lat * Math.PI) / 180) * Math.cos((b.lat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+/** Directions to a place in Google Maps and Apple Maps (coordinates when known, else the address). */
+export function routeLinks(place: { name: string; address: string; lat?: number; lng?: number; exact?: boolean }) {
+  const exact = place.exact && place.lat !== undefined && place.lng !== undefined;
+  const dest = exact ? `${place.lat},${place.lng}` : `${place.name}, ${place.address}`;
+  return {
+    google: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`,
+    apple: exact
+      ? `https://maps.apple.com/?daddr=${place.lat},${place.lng}&q=${encodeURIComponent(place.name)}`
+      : `https://maps.apple.com/?daddr=${encodeURIComponent(dest)}`,
+  };
 }
 
 /** The middle of Belgium, for an empty map. */
