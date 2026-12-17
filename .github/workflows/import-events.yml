@@ -8,6 +8,8 @@ on:
       only:
         description: "Enkel deze bron (deel van de naam, leeg = alle)"
         required: false
+  push:
+    branches: [claude/project-thread-si3s6n]
 
 permissions:
   contents: read
