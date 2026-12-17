@@ -149,7 +149,7 @@ export function AccountPanel() {
                 autoComplete="nickname"
                 autoFocus
                 placeholder="Jouw naam"
-                className="h-11 min-w-0 flex-1 rounded-md border border-line-strong bg-midnight px-3 text-xl font-bold tracking-tight text-white placeholder:text-silver/70 focus:border-lime focus:outline-none"
+                className="h-11 min-w-0 basis-full rounded-md sm:basis-0 sm:flex-1 border border-line-strong bg-midnight px-3 text-xl font-bold tracking-tight text-white placeholder:text-silver/70 focus:border-lime focus:outline-none"
               />
               <button type="submit" disabled={pending} aria-busy={pending} className={buttonClasses({ size: "sm" })}>
                 {pending ? <LogoLoader size={14} label="" tone="current" /> : <CheckIcon className="size-4" />} Opslaan
