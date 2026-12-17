@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/button";
 
-export function PageHeader({ eyebrow, title, intro, children }: { eyebrow: string; title: string; intro?: ReactNode; children?: ReactNode }) {
+export function PageHeader({ eyebrow, title, intro, children }: { eyebrow?: string; title: string; intro?: ReactNode; children?: ReactNode }) {
   return (
     <header className="mb-8">
-      <p className="text-sm font-semibold uppercase tracking-[0.3em] text-lime">{eyebrow}</p>
-      <h1 className="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
+      {eyebrow && <p className="mb-2 text-sm font-semibold uppercase tracking-[0.3em] text-lime">{eyebrow}</p>}
+      <h1 className=" text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
       {intro && <p className="mt-3 max-w-2xl text-silver">{intro}</p>}
       {children}
     </header>

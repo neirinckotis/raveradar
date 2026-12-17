@@ -18,8 +18,7 @@ export default async function DjsPage() {
   return (
     <div className="px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
       <header className="flex flex-col items-center text-center">
-        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-lime">Line-ups</p>
-        <h1 className="mt-2 text-5xl font-bold tracking-tight sm:text-6xl">DJ&apos;s</h1>
+        <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">DJ&apos;s</h1>
         <p className="mt-3 max-w-md text-silver">Volg je favoriete DJ&apos;s en zie meteen waar ze draaien.</p>
       </header>
       <ArtistDirectory artists={artists} upcoming={upcoming} genres={genres.map((g) => g.name)} />
