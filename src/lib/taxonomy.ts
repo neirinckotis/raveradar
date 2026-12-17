@@ -1,11 +1,20 @@
-/** Otis's genre list (2026-12-17): six groups, each with its genres, in display order. */
+/** Otis's genre categories (2026-12-17, second version): six categories, each with its genres, in display order. */
 export const GENRE_GROUPS = [
-  { name: "Techno", genres: ["Techno", "Hard Techno", "Melodic Techno", "Industrial Techno", "Acid Techno", "Minimal Techno", "Schranz", "Dark Techno"] },
-  { name: "House", genres: ["House", "Tech House", "Deep House", "Afro House", "Progressive House", "Bass House"] },
-  { name: "Harder styles", genres: ["Hardstyle", "Rawstyle", "Euphoric Hardstyle", "Hardcore", "Uptempo", "Frenchcore", "Gabber", "Industrial Hardcore"] },
-  { name: "Bass music", genres: ["Drum & Bass", "Liquid DnB", "Neurofunk", "Jungle", "UK Garage", "Breakbeat"] },
-  { name: "Trance & psychedelic", genres: ["Trance", "Hard Trance", "Progressive Trance", "Psytrance", "Goa Trance"] },
-  { name: "Underground & other", genres: ["Electro", "Industrial", "EBM", "Downtempo"] },
+  {
+    name: "Techno",
+    genres: ["Techno", "Peak Time Techno", "Hardgroove", "Hard Techno", "Melodic Techno", "Industrial Techno", "Acid Techno", "Minimal Techno", "Schranz", "Dark Techno", "Old School Techno", "Experimental Techno"],
+  },
+  {
+    name: "Harder styles",
+    genres: ["Hardstyle", "Rawstyle", "Xtra Raw", "Euphoric Hardstyle", "Hardcore", "Uptempo", "Frenchcore", "Early Hardcore", "Gabber", "Industrial Hardcore"],
+  },
+  { name: "House", genres: ["House", "Tech House", "Deep House", "Afro House", "Melodic House", "Progressive House", "Minimal House", "Organic House", "Disco House"] },
+  { name: "Trance", genres: ["Trance", "Psytrance", "Progressive Trance", "Uplifting Trance", "Tech Trance", "Hard Trance", "Goa Trance"] },
+  { name: "Drum & Bass", genres: ["Drum & Bass", "Liquid DnB", "Neurofunk", "Jump Up", "Jungle", "Dancefloor DnB"] },
+  {
+    name: "Overige elektronische stijlen",
+    genres: ["Electro", "Breakbeat", "UK Garage", "Bass House", "Dubstep", "Acid", "Industrial", "EBM", "Ambient", "Downtempo", "Experimental Electronic"],
+  },
 ] as const;
 
 export const GENRES = GENRE_GROUPS.flatMap((g) => g.genres);

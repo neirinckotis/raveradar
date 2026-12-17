@@ -1,7 +1,7 @@
 "use client";
 
-import { GenreOptions } from "@/components/filters/genre-options";
-import { resolveGenreFilter, type GenreOption } from "@/lib/genres/groups";
+import { GenreChips, GenreFilter } from "@/components/filters/genre-filter";
+import { formatGenreParam, parseGenreParam, resolveGenreFilter, type GenreOption } from "@/lib/genres/groups";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { EventSummary } from "@/lib/events/types";
 import { filterEvents, TIME_FILTERS, type TimeFilter } from "@/lib/events/filters";
@@ -10,7 +10,7 @@ import { slugify } from "@/lib/taxonomy";
 import { useFollowedIds } from "@/lib/following";
 import { ColumnToggle, EventGrid } from "@/components/events/event-grid";
 import { useQueryState } from "@/lib/hooks/use-query-state";
-import { ClockIcon, HeadphonesIcon, MapPinIcon, SearchIcon, TagIcon } from "@/components/ui/icons";
+import { ClockIcon, HeadphonesIcon, MapPinIcon, SearchIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { PillSelect } from "./pill-select";
 
@@ -33,6 +33,8 @@ export function Feed({ events, genres }: { events: EventSummary[]; genres: Genre
   const time: TimeFilter = timeParam && FEED_TIMES.some((t) => t.value === timeParam) ? timeParam : "alles";
   const genre = params.get("genre") ?? "";
   const genreFilter = useMemo(() => resolveGenreFilter(genre, genres), [genre, genres]);
+  const selectedGenres = useMemo(() => parseGenreParam(genre), [genre]);
+  const setGenres = (next: string[]) => update({ genre: formatGenreParam(next) });
   const followedOnly = params.get("gevolgd") === "1";
   const urlQ = params.get("q") ?? "";
 
@@ -68,7 +70,6 @@ export function Feed({ events, genres }: { events: EventSummary[]; genres: Genre
     [events, query, city, citySlug, genreFilter, time, followedOnly, followedIds],
   );
 
-  const genreLabel = genreFilter?.label;
   const timeLabel = FEED_TIMES.find((t) => t.value === time)?.label ?? "Aankomend";
   const hasFilters = Boolean(query || city || genre || time !== "alles" || followedOnly);
 
@@ -116,17 +117,13 @@ export function Feed({ events, genres }: { events: EventSummary[]; genres: Genre
               </option>
             ))}
           </PillSelect>
-          <PillSelect
-            label="Genre"
-            display={genreLabel ?? "Genre"}
-            icon={TagIcon}
-            value={genreLabel ? genre : ""}
-            active={Boolean(genreLabel)}
-            onChange={(v) => update({ genre: v || null })}
-            className={COMPACT}
-          >
-            <GenreOptions genres={genres} />
-          </PillSelect>
+          <GenreFilter
+            genres={genres}
+            selected={selectedGenres}
+            onChange={setGenres}
+            resultCount={results.length}
+            className="max-sm:h-10 max-sm:gap-1.5 max-sm:pl-3 max-sm:pr-2.5 max-sm:text-xs max-sm:tracking-normal max-sm:[&>svg:first-child]:hidden"
+          />
           <button
             type="button"
             aria-pressed={followedOnly}
@@ -158,6 +155,7 @@ export function Feed({ events, genres }: { events: EventSummary[]; genres: Genre
         </form>
         <ColumnToggle />
       </div>
+      <GenreChips genres={genres} selected={selectedGenres} onChange={setGenres} />
 
       <p className="mb-5 mt-6 text-sm text-silver" aria-live="polite">
         {results.length} {results.length === 1 ? "event" : "events"}
