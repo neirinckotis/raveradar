@@ -499,10 +499,15 @@ export function mainText(html) {
   return stripHtml(h).replace(/\s+/g, " ");
 }
 
+/**
+ * Year for a date written without one ("za 13 feb"). A date that already passed this year is only
+ * moved to next year when that is at most 6 months away; otherwise it is an old event (null).
+ */
 function inferYear(month, day, now = new Date()) {
   const y = now.getFullYear();
-  const candidate = new Date(Date.UTC(y, month - 1, day));
-  return candidate.getTime() < now.getTime() - 7 * 86400e3 ? y + 1 : y;
+  const candidate = Date.UTC(y, month - 1, day);
+  if (candidate >= now.getTime() - 7 * 86400e3) return y;
+  return Date.UTC(y + 1, month - 1, day) - now.getTime() <= 183 * 86400e3 ? y + 1 : null;
 }
 
 /** Finds the event date (and start time) written in the text. Returns a local "YYYY-MM-DDTHH:MM" or null. */
@@ -519,6 +524,7 @@ export function dateFromText(fullText, title = "") {
   const add = (idx, len, y, m, d) => {
     if (m < 1 || m > 12 || d < 1 || d > 31) return;
     const year = y ? (y < 100 ? 2000 + y : y) : inferYear(m, d);
+    if (!year) return;
     found.push({ idx, end: idx + len, key: `${year}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}` });
   };
   for (const x of text.matchAll(/\b(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2,4}))?\b/g)) {
@@ -560,8 +566,29 @@ export function heuristicEvent(html) {
     startDate: start,
     endDate: end,
     description: meta(html, "og:description") ?? meta(html, "description"),
-    image: meta(html, "og:image"),
+    image: pageImage(html),
   };
+}
+
+/** The page's main picture: social-media tags first, then the first big image in the content. */
+export function pageImage(html) {
+  const tagged = meta(html, "og:image") ?? meta(html, "og:image:url") ?? meta(html, "twitter:image") ?? meta(html, "twitter:image:src")
+    ?? meta(html, "image") ?? html.match(/<link[^>]+rel=["']image_src["'][^>]*href=["']([^"']+)["']/i)?.[1];
+  if (tagged) return decodeEntities(tagged);
+  let body = html.replace(/<(script|style|noscript|svg|template)[\s\S]*?<\/\1>/gi, " ");
+  body = body.match(/<main[\s\S]*?<\/main>/i)?.[0] ?? body.match(/<article[\s\S]*?<\/article>/i)?.[0] ?? body.replace(/<(nav|header|footer)[\s\S]*?<\/\1>/gi, " ");
+  for (const m of body.matchAll(/<img\b[^>]*>/gi)) {
+    const tag = m[0];
+    if (/logo|icon|avatar|sprite|emoji|spinner|loader/i.test(tag)) continue;
+    const w = Number(tag.match(/\bwidth=["']?(\d+)/i)?.[1] ?? 0);
+    if (w && w < 300) continue;
+    const srcset = tag.match(/\b(?:data-)?srcset=["']([^"']+)["']/i)?.[1];
+    const biggest = srcset?.split(",").map((x) => x.trim().split(/\s+/)).sort((a, b) => parseInt(b[1] ?? "0") - parseInt(a[1] ?? "0"))[0]?.[0];
+    const src = biggest ?? tag.match(/\b(?:data-lazy-src|data-src|src)=["']([^"']+)["']/i)?.[1];
+    if (src && !src.startsWith("data:")) return decodeEntities(src);
+  }
+  const bg = body.match(/background-image\s*:\s*url\((['"]?)([^'")]+)\1\)/i)?.[2];
+  return bg ? decodeEntities(bg) : null;
 }
 
 /** Which kinds of event data a page carries (for the test run's report). */

@@ -6,7 +6,7 @@
 // Needs SUPABASE_SECRET_KEY (GitHub secret) for the first form. Nothing is published:
 // every new event lands in Inzendingen, where an admin approves it.
 import { readFile, appendFile } from "node:fs/promises";
-import { scrapeSource } from "./scrape.mjs";
+import { pageImage, politeGet, scrapeSource } from "./scrape.mjs";
 import { isOwnImage, mirrorImage } from "./images.mjs";
 
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://xnhpuxfkuzzedrbayqnj.supabase.co";
@@ -32,12 +32,32 @@ async function db(path, init = {}) {
 async function backfillImages() {
   const opts = { supabaseUrl: SUPABASE_URL, key: KEY };
   let fixed = 0;
-  const subs = await db("event_submissions?select=id,payload&source=eq.import&status=eq.pending&limit=500");
+  // Look up the picture again on the event's own page when the import found none.
+  const findImage = async (page) => {
+    if (!page) return null;
+    try {
+      const r = await politeGet(page);
+      if (r.status >= 400) return null;
+      const src = pageImage(r.text);
+      return src ? new URL(src, r.url).toString() : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const subs = await db("event_submissions?select=id,payload,source_url&source=eq.import&status=eq.pending&limit=500");
   for (const s of subs) {
-    const url = s.payload?.cover_url;
+    let url = s.payload?.cover_url;
+    if (!url && !s.payload?.image_checked) {
+      url = await findImage(s.source_url);
+      if (!url) {
+        await db(`event_submissions?id=eq.${s.id}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ payload: { ...s.payload, image_checked: true } }) });
+        continue;
+      }
+    }
     if (!url || isOwnImage(url, SUPABASE_URL)) continue;
     const mirrored = await mirrorImage(url, opts);
-    if (mirrored === url) continue;
+    if (mirrored === s.payload?.cover_url) continue;
     await db(`event_submissions?id=eq.${s.id}`, {
       method: "PATCH",
       headers: { prefer: "return=minimal" },
@@ -45,10 +65,12 @@ async function backfillImages() {
     });
     fixed++;
   }
-  const events = await db("events?select=id,cover_url&cover_url=not.is.null&limit=1000");
+  const events = await db("events?select=id,cover_url,website_url&source=eq.import&limit=1000");
   for (const e of events) {
     if (isOwnImage(e.cover_url, SUPABASE_URL)) continue;
-    const mirrored = await mirrorImage(e.cover_url, opts);
+    const original = e.cover_url ?? (await findImage(e.website_url));
+    if (!original) continue;
+    const mirrored = await mirrorImage(original, opts);
     if (mirrored === e.cover_url) continue;
     await db(`events?id=eq.${e.id}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ cover_url: mirrored }) });
     fixed++;
