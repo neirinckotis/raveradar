@@ -91,3 +91,50 @@
     animation: none !important;
   }
 }
+
+/* ---- Event map (Leaflet + OpenStreetMap) ---- */
+.rr-map.leaflet-container {
+  background: #1c1c24;
+  font-family: var(--font-sans);
+}
+/* Dark version of the standard OSM tiles, so the map fits the brand. */
+.rr-map .rr-tiles {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.35);
+}
+.rr-map .leaflet-control-attribution {
+  background: rgb(11 11 15 / 0.75);
+  color: var(--color-silver);
+}
+.rr-map .leaflet-control-attribution a {
+  color: var(--color-white);
+}
+.rr-map .leaflet-bar a {
+  background: var(--color-midnight);
+  color: var(--color-white);
+  border-color: var(--color-line-strong);
+}
+.rr-map .leaflet-bar a:hover {
+  background: var(--color-surface-raised);
+}
+.rr-pin {
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  background: var(--color-lime);
+  color: var(--color-midnight);
+  font-weight: 700;
+  font-size: 14px;
+  border: 3px solid var(--color-midnight);
+  box-shadow: 0 0 0 2px rgb(183 255 53 / 0.35), 0 6px 16px rgb(0 0 0 / 0.5);
+  transition: transform 150ms var(--ease-out-soft);
+  cursor: pointer;
+}
+.rr-pin:hover,
+.rr-pin--active {
+  transform: scale(1.15);
+  background: var(--color-white);
+  box-shadow: 0 0 0 4px rgb(183 255 53 / 0.6), 0 6px 16px rgb(0 0 0 / 0.5);
+}
+.rr-pin--approx {
+  border-style: dashed;
+}

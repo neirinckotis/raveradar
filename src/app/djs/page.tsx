@@ -6,7 +6,8 @@ import { getGenres } from "@/lib/genres/queries";
 
 export const metadata: Metadata = {
   title: "DJ's",
-  description: "Ontdek en volg DJ's uit de elektronische muziekscene in België.",
+  description: "Ontdek en volg DJ's uit de elektronische muziekscene in België en zie meteen waar ze draaien.",
+  alternates: { canonical: "/djs" },
 };
 
 export default async function DjsPage() {

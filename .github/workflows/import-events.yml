@@ -30,3 +30,8 @@ jobs:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           ONLY_SOURCE: ${{ inputs.only }}
         run: node scripts/import/run.mjs
+      - name: Locaties op de kaart zetten
+        if: always()
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: node scripts/import/geocode.mjs

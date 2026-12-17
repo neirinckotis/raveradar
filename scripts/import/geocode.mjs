@@ -1,0 +1,64 @@
+// Fills in missing map coordinates (locations.lat/lng) with OpenStreetMap's free
+// Nominatim geocoder. Runs after the nightly import; at most 1 request per second,
+// as Nominatim's usage policy asks. Locations it cannot find are retried next night.
+//
+//   SUPABASE_SECRET_KEY=… node scripts/import/geocode.mjs
+const SUPABASE_URL = process.env.SUPABASE_URL || "https://xnhpuxfkuzzedrbayqnj.supabase.co";
+const KEY = process.env.SUPABASE_SECRET_KEY || "";
+const UA = "Raves.be event importer (https://github.com/neirinckotis/raves.be)";
+
+async function db(path, init = {}) {
+  const headers = { apikey: KEY, "content-type": "application/json", ...(init.headers ?? {}) };
+  if (KEY.startsWith("eyJ")) headers.authorization = `Bearer ${KEY}`;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...init, headers });
+  const body = await res.text();
+  if (!res.ok) throw new Error(`database ${res.status}: ${body.slice(0, 300)}`);
+  return body ? JSON.parse(body) : null;
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let last = 0;
+
+async function search(q) {
+  const wait = last + 1100 - Date.now();
+  if (wait > 0) await sleep(wait);
+  last = Date.now();
+  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=be&q=${encodeURIComponent(q)}`;
+  const res = await fetch(url, { headers: { "user-agent": UA, "accept-language": "nl" } });
+  if (!res.ok) throw new Error(`nominatim ${res.status}`);
+  const [hit] = await res.json();
+  return hit ? { lat: Number(hit.lat), lng: Number(hit.lon), name: hit.display_name } : null;
+}
+
+if (!KEY) {
+  console.log("SUPABASE_SECRET_KEY ontbreekt, geocoderen overgeslagen.");
+  process.exit(0);
+}
+
+const rows = await db("locations?select=id,name,street,postal_code,city&lat=is.null&limit=60");
+console.log(`${rows.length} locaties zonder coördinaten.`);
+let found = 0;
+for (const l of rows) {
+  // Imported streets sometimes carry the city on a second line.
+  const street = (l.street ?? "").split("\n")[0].trim();
+  const place = [l.postal_code, l.city].filter(Boolean).join(" ");
+  const tries = [street && `${street}, ${place}`, `${l.name}, ${place}`].filter(Boolean);
+  let hit = null;
+  for (const q of tries) {
+    try {
+      hit = await search(q);
+    } catch (e) {
+      console.log(`  ${l.name}: ${e.message}`);
+      break;
+    }
+    if (hit) break;
+  }
+  if (!hit) {
+    console.log(`  ${l.name} (${l.city}): niet gevonden`);
+    continue;
+  }
+  await db(`locations?id=eq.${l.id}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ lat: hit.lat, lng: hit.lng }) });
+  found++;
+  console.log(`  ${l.name}: ${hit.lat.toFixed(5)}, ${hit.lng.toFixed(5)} (${hit.name.slice(0, 80)})`);
+}
+console.log(`${found} locaties op de kaart gezet.`);

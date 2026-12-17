@@ -33,6 +33,9 @@ export type EventSummary = {
   postalCode?: string;
   city: string;
   province: Province;
+  /** Exact coordinates of the venue, when known (locations.lat/lng). */
+  lat?: number;
+  lng?: number;
   genres: Genre[];
   /** Line-up in running order. */
   artists: ArtistRef[];
