@@ -7,7 +7,7 @@
 //    (plus a genre named in the title). Events an admin edited by hand are left alone.
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://xnhpuxfkuzzedrbayqnj.supabase.co";
 const KEY = process.env.SUPABASE_SECRET_KEY || "";
-const UA = "RavesBeBot/1.0 (+https://raveradar-two.vercel.app)";
+const UA = "RavesBeBot/1.0 (+https://raves.be)";
 const MAX_LOOKUPS = Number(process.env.MAX_DJ_LOOKUPS || 400);
 const RECHECK_DAYS = 30;
 
