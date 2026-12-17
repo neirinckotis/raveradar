@@ -388,8 +388,18 @@ function lowestPrice(offers) {
  * it is not usable (in the past, not in Belgium, no date or name).
  * `source` supplies defaults: organizer_name, venue, city, province, genres.
  */
+/** "18/12 | AMAI — Club Vaag" -> "AMAI": drops a leading date and a trailing site / venue name. */
+export function cleanTitle(raw, source) {
+  let t = String(raw ?? "").trim();
+  t = t.replace(/^\s*(?:(?:ma|di|wo|do|vr|za|zo|mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?\s*)?\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?\s*[|:·–—-]\s*/i, "");
+  const names = [source.name, source.venue, source.organizer_name].filter(Boolean).map((n) => n.toLowerCase());
+  const m = t.match(/^(.*\S)\s+[|–—-]\s+([^|–—-]+)$/);
+  if (m && names.some((n) => m[2].toLowerCase().includes(n) || n.includes(m[2].toLowerCase().trim()))) t = m[1];
+  return t.trim().slice(0, 140) || null;
+}
+
 export function toPayload(o, pageUrl, source) {
-  const name = str(o.name, 140);
+  const name = cleanTitle(str(o.name, 200), source);
   const starts = normalizeDate(o.startDate ?? o.startdate);
   if (!name || !starts) return { skip: "geen naam of datum" };
   const now = Date.now();
@@ -409,7 +419,8 @@ export function toPayload(o, pageUrl, source) {
   const addr = addressParts(o.location);
   if (addr.country && !/^(be|bel|belgi|belgium|belgië|belgie|belgique)/i.test(addr.country)) return { skip: `buitenland (${addr.country})` };
 
-  const city = normalizeCity(addr.city) ?? source.city ?? null;
+  const parsedCity = normalizeCity(addr.city);
+  const city = (parsedCity && !/^(belgi|belgium|belgique|be)$/i.test(parsedCity) ? parsedCity : null) ?? source.city ?? null;
   const venue = addr.venue && addr.venue.toLowerCase() !== String(city).toLowerCase() ? addr.venue : source.venue ?? addr.venue;
   if (!venue || !city) return { skip: "locatie onbekend" };
   const province = provinceForPostalCode(addr.postal_code) ?? PROVINCE_FOR_CITY[city] ?? source.province ?? null;
@@ -451,6 +462,79 @@ export function toPayload(o, pageUrl, source) {
   };
 }
 
+
+// ---------------------------------------------------------------------------
+// Fallbacks for pages without JSON-LD
+// ---------------------------------------------------------------------------
+const meta = (html, key) => {
+  const re = new RegExp(`<meta[^>]+(?:property|name|itemprop)=["']${key}["'][^>]*>`, "i");
+  const tag = html.match(re)?.[0];
+  return tag ? decodeEntities(tag.match(/content=["']([^"']*)["']/i)?.[1] ?? "") || null : null;
+};
+
+/** Microdata (itemprop="startDate"), Facebook event tags or a single <time datetime> on a detail page. */
+export function heuristicEvent(html) {
+  const itemStart = html.match(/itemprop=["']startDate["'][^>]*(?:content|datetime)=["']([^"']+)["']/i)?.[1]
+    ?? html.match(/(?:content|datetime)=["']([^"']+)["'][^>]*itemprop=["']startDate["']/i)?.[1];
+  const times = [...new Set([...html.matchAll(/<time[^>]+datetime=["'](\d{4}-\d{2}-\d{2}(?:[T ][0-9:]{5,8}[^"']*)?)["']/gi)].map((m) => m[1]))];
+  const start = itemStart ?? meta(html, "event:start_time") ?? (times.length >= 1 && times.length <= 2 ? times[0] : null);
+  if (!start) return null;
+  const name = meta(html, "og:title") ?? stripHtml(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? "");
+  if (!name) return null;
+  const end = html.match(/itemprop=["']endDate["'][^>]*(?:content|datetime)=["']([^"']+)["']/i)?.[1] ?? meta(html, "event:end_time") ?? (times.length === 2 ? times[1] : null);
+  return {
+    "@type": "Event",
+    name,
+    startDate: start,
+    endDate: end,
+    description: meta(html, "og:description") ?? meta(html, "description"),
+    image: meta(html, "og:image"),
+    url: meta(html, "og:url"),
+  };
+}
+
+/** Which kinds of event data a page carries (for the test run's report). */
+export function pageSignals(html) {
+  const sig = [];
+  if (/application\/ld\+json/i.test(html)) sig.push(`ld+json(${[...new Set(jsonLdObjects(html).flatMap(typesOf))].slice(0, 5).join("/")})`);
+  if (/itemprop=["']startDate/i.test(html)) sig.push("microdata");
+  const t = (html.match(/<time[^>]+datetime=/gi) ?? []).length;
+  if (t) sig.push(`${t}×<time>`);
+  if (/__NEXT_DATA__/.test(html)) sig.push("next.js");
+  if (/__NUXT__/.test(html)) sig.push("nuxt");
+  if (/wp-content|wp-json/i.test(html)) sig.push("wordpress");
+  if (/tribe-events|tribe_events/i.test(html)) sig.push("events-calendar");
+  const vendors = ["shotgun", "paylogic", "eventbrite", "weeztix", "ticketmaster", "ra.co", "dice.fm", "eventix", "tickettailor", "yourticketprovider", "fever"].filter((v) => html.toLowerCase().includes(v));
+  if (vendors.length) sig.push(`tickets:${vendors.join("/")}`);
+  if (meta(html, "og:title")) sig.push("og");
+  return sig.join(" ");
+}
+
+/** WordPress "The Events Calendar" plugin: a public JSON list of upcoming events. */
+export async function tribeEvents(origin) {
+  const r = await politeGet(`${origin}/wp-json/tribe/events/v1/events?per_page=50`);
+  if (r.status >= 400 || !/^\s*\{/.test(r.text)) return null;
+  let data;
+  try {
+    data = JSON.parse(r.text);
+  } catch {
+    return null;
+  }
+  return (data.events ?? []).map((e) => ({
+    "@type": "Event",
+    name: decodeEntities(e.title),
+    startDate: String(e.start_date ?? "").replace(" ", "T"),
+    endDate: String(e.end_date ?? "").replace(" ", "T") || undefined,
+    description: e.description,
+    url: e.url,
+    image: e.image?.url,
+    offers: e.cost ? { price: e.cost_details?.values?.[0] ?? e.cost, url: e.website || undefined } : undefined,
+    location: e.venue && !Array.isArray(e.venue)
+      ? { name: decodeEntities(e.venue.venue ?? ""), address: { streetAddress: e.venue.address, postalCode: e.venue.zip, addressLocality: e.venue.city, addressCountry: e.venue.country } }
+      : undefined,
+  }));
+}
+
 // ---------------------------------------------------------------------------
 // One source
 // ---------------------------------------------------------------------------
@@ -464,6 +548,7 @@ export async function scrapeSource(source) {
   let pages = 0;
   let method = null;
   const skipped = {};
+  const signals = [];
 
   const take = (objects, pageUrl) => {
     let n = 0;
@@ -508,7 +593,12 @@ export async function scrapeSource(source) {
             const p = await politeGet(link);
             pages++;
             if (p.status >= 400) continue;
-            const objs = jsonLdObjects(p.text).filter(isEvent);
+            let objs = jsonLdObjects(p.text).filter(isEvent);
+            if (!objs.length) {
+              const h = heuristicEvent(p.text);
+              if (h) objs = [h];
+              else if (hits === 0 && signals.length < 2) signals.push(`${new URL(link).pathname}: ${pageSignals(p.text) || "niets"}`);
+            }
             if (objs.length) {
               hits++;
               // A detail page replaces the thin agenda entry for the same event.
@@ -533,7 +623,23 @@ export async function scrapeSource(source) {
         if (hits) method = method ? `${method}+detail` : "detail";
       }
 
+      if (!found.size && /wp-content|wp-json/i.test(page.text)) {
+        try {
+          const list = await tribeEvents(new URL(page.url).origin);
+          pages++;
+          if (list?.length) {
+            take(list, page.url);
+            method = "wordpress-agenda";
+            log.push(`wordpress-agenda: ${list.length} events`);
+          }
+        } catch {
+          // no such plugin
+        }
+      }
+
       if (!found.size) {
+        signals.unshift(`agenda: ${pageSignals(page.text) || "niets"}`);
+        log.push(`signalen: ${signals.join(" ; ")}`);
         const nav = [...page.text.matchAll(/<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]{0,80}?)<\/a>/gi)]
           .filter((m) => /agenda|events?|program|kalender|calendar|tickets|line-?up/i.test(m[1] + m[2]))
           .map((m) => m[1])
