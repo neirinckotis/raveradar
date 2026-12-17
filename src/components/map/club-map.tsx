@@ -18,6 +18,8 @@ export type ClubPin = {
   tonight: boolean;
   approximate: boolean;
   exact: boolean;
+  /** Number of upcoming events: drives the size of the glow under the pin. */
+  count?: number;
 };
 
 
@@ -26,15 +28,22 @@ function escapeHtml(s: string) {
 }
 
 function pinHtml(p: ClubPin) {
+  // A background image, not an <img>: Leaflet's own CSS forces marker images to their natural size.
   const disc = p.logoUrl
-    ? `<img src="${encodeURI(p.logoUrl)}" alt="" class="${isRoundLogo(p.logoUrl) ? "is-round" : ""}" />`
+    ? `<span class="rr-club-pin__logo${isRoundLogo(p.logoUrl) ? " is-round" : ""}" style="background-image:url('${encodeURI(p.logoUrl).replace(/'/g, "%27")}')"></span>`
     : `<span>${escapeHtml(p.initials)}</span>`;
-  return `<span class="rr-club-pin__disc">${disc}</span>${p.chip ? `<span class="rr-club-pin__chip">${escapeHtml(p.chip)}</span>` : ""}`;
+  const label = `<span class="rr-club-pin__label"><b>${escapeHtml(p.name)}</b>${p.chip ? `<i>${escapeHtml(p.chip)}</i>` : ""}</span>`;
+  return `<span class="rr-club-pin__disc">${disc}</span>${label}`;
+}
+
+/** Soft lime glow under a club: bigger when more is going on. */
+function heatSize(p: ClubPin) {
+  return Math.min(70 + (p.count ?? 1) * 16, 200);
 }
 
 /**
- * Light 2D map: Leaflet (40 kB) with plain OpenStreetMap image tiles, darkened
- * with CSS to fit the brand. Free, no key, and quick to load on a phone.
+ * Light 2D map: Leaflet (40 kB) with CARTO's free image tiles (OpenStreetMap data),
+ * tinted in CSS, with playful bubble pins and glows. Free, no key, quick on a phone.
  */
 export function ClubMap({
   pins,
@@ -56,6 +65,8 @@ export function ClubMap({
   const L = useRef<typeof import("leaflet") | null>(null);
   const layer = useRef<LayerGroup | null>(null);
   const meMarker = useRef<Marker | null>(null);
+  /** Pins that already popped in, so re-drawing on a click doesn't replay the animation. */
+  const shown = useRef(new Set<string>());
   const onSelectRef = useRef(onSelect);
   useEffect(() => {
     onSelectRef.current = onSelect;
@@ -79,14 +90,40 @@ export function ClubMap({
           [52.2, 7.0],
         ],
         scrollWheelZoom: interactiveList,
+        // Smooth, game-like zooming.
+        zoomSnap: 0.25,
+        zoomDelta: 0.5,
+        wheelPxPerZoomLevel: 90,
+        wheelDebounceTime: 20,
       });
       m.attributionControl.setPrefix(false);
       leaflet.control.zoom({ position: "topright", zoomInTitle: "Inzoomen", zoomOutTitle: "Uitzoomen" }).addTo(m);
+      // CARTO's free basemap (OpenStreetMap data): a clean dark base without labels,
+      // tinted in CSS, with the street and city names as a separate layer on top.
+      const attribution =
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
       leaflet
-        .tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        .tileLayer("https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png", {
+          subdomains: "abcd",
           maxZoom: 19,
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+          attribution,
           className: "rr-tiles",
+          keepBuffer: 4,
+        })
+        .addTo(m);
+      m.createPane("rr-labels");
+      const labels = m.getPane("rr-labels");
+      if (labels) {
+        labels.style.zIndex = "450";
+        labels.style.pointerEvents = "none";
+      }
+      leaflet
+        .tileLayer("https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png", {
+          subdomains: "abcd",
+          maxZoom: 19,
+          pane: "rr-labels",
+          className: "rr-labels",
+          keepBuffer: 4,
         })
         .addTo(m);
       m.on("click", () => interactiveList && onSelectRef.current(null));
@@ -115,10 +152,23 @@ export function ClubMap({
       if (!leaflet || !map.current || !layer.current) return;
       layer.current.clearLayers();
       for (const p of pins) {
+        if (p.count) {
+          const size = heatSize(p);
+          leaflet
+            .marker([p.lat, p.lng], {
+              icon: leaflet.divIcon({ className: "", iconSize: [0, 0], html: `<span class="rr-heat" data-tonight="${p.tonight}" style="--s:${size}px"></span>` }),
+              interactive: false,
+              keyboard: false,
+              zIndexOffset: -1000,
+            })
+            .addTo(layer.current);
+        }
+      }
+      pins.forEach((p, i) => {
         const icon = leaflet.divIcon({
           className: "",
           iconSize: [0, 0],
-          html: `<button type="button" class="rr-club-pin" data-selected="${p.key === selected}" data-tonight="${p.tonight}" data-approx="${p.approximate}" aria-label="${escapeHtml(
+          html: `<button type="button" class="rr-club-pin" data-selected="${p.key === selected}" data-tonight="${p.tonight}" data-approx="${p.approximate}" data-pop="${!shown.current.has(p.key)}" style="--i:${i}" aria-label="${escapeHtml(
             `${p.name}${p.chip ? `, ${p.chip}` : ""}`,
           )}">${pinHtml(p)}</button>`,
         });
@@ -128,8 +178,9 @@ export function ClubMap({
             leaflet.DomEvent.stopPropagation(ev);
             onSelectRef.current(p.key);
           })
-          .addTo(layer.current);
-      }
+          .addTo(layer.current!);
+        shown.current.add(p.key);
+      });
     };
     draw();
     const node = el.current;
@@ -160,7 +211,7 @@ export function ClubMap({
     const m = map.current;
     const p = pins.find((x) => x.key === selected);
     if (!m || !p) return;
-    m.flyTo([p.lat, p.lng], Math.max(m.getZoom(), 15), { duration: 0.6 });
+    m.flyTo([p.lat, p.lng], Math.max(m.getZoom(), 15), { duration: 0.9, easeLinearity: 0.2 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected]);
 

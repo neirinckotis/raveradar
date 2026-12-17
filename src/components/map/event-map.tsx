@@ -121,6 +121,7 @@ export function EventMap({ events, genres }: { events: EventSummary[]; genres: s
     const clubs = [...byKey.values()];
     const seen = new Map<string, number>();
     for (const c of clubs) {
+      c.count = c.events.length;
       if (now) {
         const w = when(c.events[0].startsAt, now);
         c.chip = w.label;
