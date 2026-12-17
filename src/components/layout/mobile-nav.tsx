@@ -13,9 +13,7 @@ export function MobileTopBar() {
   const account = useAuth().status === "in";
   return (
     <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-midnight/90 px-4 backdrop-blur-md lg:hidden">
-      <Link href="/" aria-label="Raves.be, naar de feed" className="rounded-sm">
-        <AnimatedLogo height={24} />
-      </Link>
+      <AnimatedLogo height={24} className="rounded-sm" />
       <Link
         href={account ? "/account" : "/inloggen"}
         className="flex h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-silver hover:text-white"
