@@ -42,8 +42,8 @@ function heatSize(p: ClubPin) {
 }
 
 /**
- * Light 2D map: Leaflet (40 kB) with CARTO's free image tiles (OpenStreetMap data),
- * tinted in CSS, with playful bubble pins and glows. Free, no key, quick on a phone.
+ * Light 2D map: Leaflet (40 kB) with OpenStreetMap image tiles,
+ * recoloured in CSS, with playful bubble pins and glows. Free, no key, quick on a phone.
  */
 export function ClubMap({
   pins,
@@ -98,31 +98,12 @@ export function ClubMap({
       });
       m.attributionControl.setPrefix(false);
       leaflet.control.zoom({ position: "topright", zoomInTitle: "Inzoomen", zoomOutTitle: "Uitzoomen" }).addTo(m);
-      // CARTO's free basemap (OpenStreetMap data): a clean dark base without labels,
-      // tinted in CSS, with the street and city names as a separate layer on top.
-      const attribution =
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+      // Standard OpenStreetMap tiles (free, no key), recoloured in CSS into a night map.
       leaflet
-        .tileLayer("https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png", {
-          subdomains: "abcd",
+        .tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19,
-          attribution,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
           className: "rr-tiles",
-          keepBuffer: 4,
-        })
-        .addTo(m);
-      m.createPane("rr-labels");
-      const labels = m.getPane("rr-labels");
-      if (labels) {
-        labels.style.zIndex = "450";
-        labels.style.pointerEvents = "none";
-      }
-      leaflet
-        .tileLayer("https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png", {
-          subdomains: "abcd",
-          maxZoom: 19,
-          pane: "rr-labels",
-          className: "rr-labels",
           keepBuffer: 4,
         })
         .addTo(m);

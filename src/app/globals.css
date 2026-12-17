@@ -92,17 +92,14 @@
   }
 }
 
-/* ---- Club map (Leaflet + CARTO tiles) ---- */
-/* Playful night map: deep blue-violet streets, lime bubbles that pop in and glow. */
+/* ---- Club map (Leaflet + OpenStreetMap tiles) ---- */
+/* Night map: OSM recoloured to calm navy with glowing blue streets, lime bubbles that pop in and glow. */
 .rr-map.leaflet-container {
   background: #101024;
   font-family: var(--font-sans);
 }
 .rr-map .rr-tiles {
-  filter: sepia(0.6) hue-rotate(195deg) saturate(2.6) brightness(1.15) contrast(1.05);
-}
-.rr-map .rr-labels {
-  opacity: 0.8;
+  filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(0.72) contrast(1.35) sepia(1) hue-rotate(195deg) saturate(3);
 }
 .rr-map.leaflet-container .leaflet-control-attribution {
   background: rgb(11 11 15 / 0.75);
