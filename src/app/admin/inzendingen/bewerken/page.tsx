@@ -57,14 +57,14 @@ async function EditSubmission({ searchParams }: { searchParams: PageProps<"/admi
   ]);
   const sub = data as unknown as Row | null;
   if (!sub) return <p className="text-silver">Inzending niet gevonden. {back}</p>;
-  if (sub.status !== "pending") {
-    return <p className="text-silver">Deze inzending is al {sub.status === "approved" ? "goedgekeurd" : "afgewezen"}. {back}</p>;
-  }
+  if (sub.status === "approved") return <p className="text-silver">Deze inzending is al goedgekeurd. {back}</p>;
+  const rejected = sub.status === "rejected";
 
   return (
     <div className="max-w-3xl">
       <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-silver">
         {back}
+        {rejected && <span className="text-amber-200">Deze inzending werd afgewezen. Je kan ze hier alsnog aanpassen en goedkeuren.</span>}
         <span>
           {sub.source === "import" ? (
             <>
@@ -98,7 +98,7 @@ async function EditSubmission({ searchParams }: { searchParams: PageProps<"/admi
         uploadFolder={`events/${admin.viewer.id}`}
         submitLabel="Opslaan en goedkeuren"
         submitValue={{ name: "intent", value: "approve" }}
-        secondarySubmit={{ label: "Enkel opslaan", name: "intent", value: "save" }}
+        secondarySubmit={{ label: rejected ? "Opslaan en terug naar Te keuren" : "Enkel opslaan", name: "intent", value: "save" }}
         hidden={{ submission_id: sub.id }}
       />
     </div>

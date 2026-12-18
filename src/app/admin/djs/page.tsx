@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GenrePicker } from "@/components/forms/genre-picker";
+import { ArtistGenreFields } from "@/components/artists/artist-genre-fields";
 import { AdminPage, Empty, NoAccess } from "@/components/admin/admin-page";
 import { ActionForm, ConfirmSubmit, Submit } from "@/components/admin/action-form";
 import { Tag } from "@/components/ui/tag";
@@ -43,6 +43,7 @@ type Row = {
   other_links: { label?: string; url?: string }[] | null;
   verification_status: string | null;
   last_verified_at: string | null;
+  updated_at: string;
   is_demo: boolean;
   primary_genre: { slug: string } | null;
   artist_genres: { genre: { slug: string } | null }[];
@@ -52,7 +53,7 @@ type Row = {
 type Scored = Row & { score: number; parts: CompletenessPart[]; links: ArtistLinks };
 
 const COLUMNS =
-  "id, slug, name, real_name, city, country, origin, artist_types, bio, photo_url, photo_credit, photo_source_url, other_links, verification_status, last_verified_at, is_demo, " +
+  "id, slug, name, real_name, city, country, origin, artist_types, bio, photo_url, photo_credit, photo_source_url, other_links, verification_status, last_verified_at, updated_at, is_demo, " +
   PLATFORMS.map((p) => p.column).join(", ") +
   ", primary_genre:genres!artists_primary_genre_id_fkey ( slug ), artist_genres ( genre:genres ( slug ) ), event_artists ( count )";
 
@@ -123,22 +124,17 @@ function ArtistFields({ a, genres, folder }: { a?: Row; genres: GenreOption[]; f
           </label>
         ))}
       </fieldset>
-      <TextArea label="Bio (Engels)" name="bio" id={k("bio")} optional defaultValue={a?.bio ?? ""} maxLength={5000} hint="Kort en feitelijk, 50 à 100 woorden." />
+      <TextArea label="Bio (Nederlands)" name="bio" id={k("bio")} optional defaultValue={a?.bio ?? ""} maxLength={5000} hint="Kort en feitelijk, 50 à 100 woorden." />
       <ImageUpload name="photo_url" folder={folder} label="Foto" defaultUrl={a?.photo_url ?? ""} shape="square" crop="circle" hint="Na het kiezen plaats je de foto zelf in de cirkel, zoals ze op de DJ-pagina komt." />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label="Foto: maker / licentie" name="photo_credit" id={k("photo_credit")} optional defaultValue={a?.photo_credit ?? ""} maxLength={300} hint="Komt klein onder de foto, bv. © Naam of CC BY-SA 4.0." />
         <TextField label="Foto: bron (link)" name="photo_source_url" id={k("photo_source_url")} optional defaultValue={a?.photo_source_url ?? ""} />
       </div>
-      <GenrePicker legend="Genres" name="genres" genres={genres} defaultValue={a?.artist_genres.flatMap((g) => (g.genre ? [g.genre.slug] : [])) ?? []} />
-      <SelectField
-        label="Hoofdgenre"
-        name="primary_genre"
+      <ArtistGenreFields
         id={k("primary_genre")}
-        optional
-        placeholder="Geen"
-        defaultValue={a?.primary_genre?.slug ?? ""}
-        options={genres.map((g) => ({ value: g.slug, label: g.name }))}
-        hint="Moet ook bij de genres hierboven aangevinkt zijn."
+        genres={genres}
+        defaultGenres={a?.artist_genres.flatMap((g) => (g.genre ? [g.genre.slug] : [])) ?? []}
+        defaultPrimary={a?.primary_genre?.slug ?? ""}
       />
       <div className="grid gap-4 sm:grid-cols-3">
         {PLATFORMS.map((p) => (
@@ -295,7 +291,7 @@ async function Djs({ searchParams }: { searchParams: PageProps<"/admin/djs">["se
         <span className="text-sm text-silver">{list.length} getoond</span>
       </div>
 
-      <details className="mb-4 rounded-lg border border-line bg-surface p-5">
+      <details name="dj-bewerken" className="mb-4 rounded-lg border border-line bg-surface p-5">
         <summary className="cursor-pointer font-medium text-lime">DJ toevoegen</summary>
         <ActionForm action={saveArtist} className="mt-5 flex flex-col gap-4">
           <ArtistFields genres={genres} folder="artists/nieuw" />
@@ -335,13 +331,15 @@ async function Djs({ searchParams }: { searchParams: PageProps<"/admin/djs">["se
                   </span>
                 </div>
                 {missing.length > 0 && <p className="mt-2 text-sm text-silver">Ontbreekt: {missing.join(", ")}</p>}
-                <details className="mt-2">
+                <details name="dj-bewerken" className="mt-2">
                   <summary className="cursor-pointer text-sm text-lime">Bewerken</summary>
                   <div className="mt-4 rounded-md border border-line p-4">
                     <CompletenessParts parts={a.parts} />
                   </div>
                   <ActionForm action={saveArtist} className="mt-4 flex flex-col gap-4">
-                    <ArtistFields a={a} genres={genres} folder={`artists/${a.id}`} />
+                    {/* A new key after every save: the fields start again from what is now stored,
+                        instead of the browser resetting them to the values from before the save. */}
+                    <ArtistFields key={a.updated_at} a={a} genres={genres} folder={`artists/${a.id}`} />
                     <Submit size="md" className="self-start">
                       Opslaan
                     </Submit>

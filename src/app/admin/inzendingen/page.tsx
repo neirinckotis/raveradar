@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminPage, Empty, NoAccess } from "@/components/admin/admin-page";
-import { ActionForm, Submit } from "@/components/admin/action-form";
+import { ActionForm, IconSubmit, Submit } from "@/components/admin/action-form";
+import { SwapIcon } from "@/components/ui/icons";
 import { StatusTag } from "@/components/ui/status-tag";
 import { getAdmin } from "@/lib/auth/server";
 import { getGenres } from "@/lib/genres/queries";
-import { approveAllImports, reviewSubmission } from "@/lib/actions/admin";
+import { approveAllImports, reviewSubmission, swapSubmission } from "@/lib/actions/admin";
 import type { EventPayload } from "@/lib/submissions/payload";
 import { formatDateTime, formatPrice, formatTimeRange } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -33,7 +34,7 @@ type Row = {
   source: string;
   source_url: string | null;
   import_source: { name: string } | null;
-  payload: EventPayload & { admin_edited?: boolean };
+  payload: EventPayload & { admin_edited?: boolean; possible_duplicate?: boolean };
   target_event_id: string | null;
   submitter: { display_name: string | null } | null;
   organizer: { name: string; status: string } | null;
@@ -72,9 +73,9 @@ async function Submissions({ searchParams }: { searchParams: PageProps<"/admin/i
   const rows = data as unknown as Row[];
   const genreNames = new Map((await getGenres()).map((g) => [g.slug, g.name]));
 
-  // Look for events that already exist on the same night (only for open submissions).
+  // Look for events that already exist on the same night (for open and rejected submissions).
   const duplicates = new Map<string, Duplicate[]>();
-  if (status === "pending") {
+  if (status !== "approved") {
     await Promise.all(
       rows.map(async (r) => {
         const { data: d } = await admin.supabase.rpc("find_event_duplicates", {
@@ -89,7 +90,9 @@ async function Submissions({ searchParams }: { searchParams: PageProps<"/admin/i
     );
   }
 
-  const notice = params.goedgekeurd
+  const notice = params.gewisseld
+    ? "Gewisseld. Het event op de site toont nu de gegevens van deze inzending; de vorige inzending staat bij Afgewezen."
+    : params.goedgekeurd
     ? "Aangepast, goedgekeurd en online gezet."
     : params.aangepast
       ? "Je wijzigingen zijn bewaard. De inzending staat nog bij Te keuren."
@@ -199,12 +202,12 @@ async function Submissions({ searchParams }: { searchParams: PageProps<"/admin/i
                           <dd>{p.lineup.join(", ")}</dd>
                         </>
                       )}
-                      {(p.price_from !== null || p.min_age !== null) && (
+                      {(p.price_from != null || p.min_age != null) && (
                         <>
                           <dt className="text-silver">Prijs / leeftijd</dt>
                           <dd>
-                            {p.price_from !== null ? `vanaf ${formatPrice(p.price_from)}` : "prijs onbekend"}
-                            {p.min_age !== null && ` · ${p.min_age}+`}
+                            {p.price_from != null ? `vanaf ${formatPrice(p.price_from)}` : "prijs onbekend"}
+                            {p.min_age != null && ` · ${p.min_age}+`}
                           </dd>
                         </>
                       )}
@@ -235,20 +238,60 @@ async function Submissions({ searchParams }: { searchParams: PageProps<"/admin/i
                 {dups.length > 0 && (
                   <div className="mt-5 rounded-md border border-amber-300/40 bg-amber-300/10 p-4 text-sm">
                     <p className="font-semibold text-amber-200">Mogelijk dubbel. Deze events bestaan al op dezelfde avond:</p>
-                    <ul className="mt-2 flex flex-col gap-1">
+                    <ul className="mt-2 flex flex-col gap-2">
                       {dups.map((d) => (
-                        <li key={d.id}>
-                          <Link href={`/admin/events/bewerken?id=${d.id}`} className="underline">
-                            {d.name}
-                          </Link>{" "}
-                          · {d.venue}, {d.city} · {formatDateTime(d.starts_at)} · <StatusTag status={d.status} />
+                        <li key={d.id} className="flex items-center gap-3">
+                          <ActionForm action={swapSubmission} className="flex flex-col">
+                            <input type="hidden" name="id" value={r.id} />
+                            <input type="hidden" name="target" value={d.id} />
+                            <input type="hidden" name="back" value={r.status} />
+                            <IconSubmit label={`Wissel: zet deze inzending online in de plaats van "${d.name}"`}>
+                              <SwapIcon className="size-4" />
+                            </IconSubmit>
+                          </ActionForm>
+                          <span className="min-w-0">
+                            <Link href={`/admin/events/bewerken?id=${d.id}`} className="underline">
+                              {d.name}
+                            </Link>{" "}
+                            · {d.venue}, {d.city} · {formatDateTime(d.starts_at)} · <StatusTag status={d.status} />
+                          </span>
                         </li>
                       ))}
                     </ul>
+                    <p className="mt-3 text-xs text-silver">
+                      Staat er in deze inzending meer info? Klik op de pijltjes om ze te wisselen. Het event behoudt zijn pagina en link.
+                    </p>
                   </div>
                 )}
 
-                {r.status === "pending" ? (
+                {dups.length === 0 && p.possible_duplicate && r.status !== "approved" && (
+                  <div className="mt-5 rounded-md border border-amber-300/40 bg-amber-300/10 p-4 text-sm">
+                    <p className="font-semibold text-amber-200">Mogelijk dubbel</p>
+                    <p className="mt-1 text-silver">
+                      Dit event leek bij het importeren op een ander event of een andere inzending van dezelfde avond. Kijk even na of het er niet al
+                      staat.
+                    </p>
+                  </div>
+                )}
+
+                {r.status === "rejected" ? (
+                  <ActionForm action={reviewSubmission} className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+                    <input type="hidden" name="id" value={r.id} />
+                    <span className="min-w-0 flex-1 basis-64 text-sm text-silver">
+                      {r.review_note ? `Opmerking: ${r.review_note}` : "Afgewezen."}
+                    </span>
+                    <Submit name="decision" value="approve">
+                      Toch goedkeuren
+                    </Submit>
+                    <Link
+                      href={`/admin/inzendingen/bewerken?id=${r.id}&v=${Date.parse(r.updated_at)}`}
+                      prefetch={false}
+                      className={buttonClasses({ variant: "secondary", size: "sm" })}
+                    >
+                      Aanpassen
+                    </Link>
+                  </ActionForm>
+                ) : r.status === "pending" ? (
                   <ActionForm action={reviewSubmission} className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-5">
                     <input type="hidden" name="id" value={r.id} />
                     <input

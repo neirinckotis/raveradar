@@ -73,14 +73,19 @@ export async function saveSubmission(state: EventFormState, f: FormData): Promis
     keepCover: typeof old.cover_url === "string" ? old.cover_url : null,
   });
   if (!parsed.ok) return { errors: parsed.errors, values: parsed.values, attempt };
-  if (sub.status !== "pending") return { errors: { form: "Deze inzending is al behandeld." }, values: parsed.values, attempt };
+  if (sub.status === "approved") return { errors: { form: "Deze inzending is al goedgekeurd." }, values: parsed.values, attempt };
 
   const { error } = await supabase
     .from("event_submissions")
     .update({ payload: { ...old, ...parsed.payload, admin_edited: true }, organizer_id: parsed.organizerId })
     .eq("id", subId)
-    .eq("status", "pending");
+    .in("status", ["pending", "rejected"]);
   if (error) return { errors: { form: `Opslaan lukte niet: ${dbError(error)}` }, values: parsed.values, attempt };
+  // A rejected submission that is only saved goes back to "Te keuren".
+  if (sub.status === "rejected" && f.get("intent") !== "approve") {
+    const { error: reopenError } = await supabase.rpc("admin_reopen_submission", { sub: subId });
+    if (reopenError) return { errors: { form: `Bewaard, maar terugzetten naar Te keuren lukte niet: ${dbError(reopenError)}` }, values: parsed.values, attempt };
+  }
 
   // Drop cached copies of the list and the edit page so they show the new values.
   revalidatePath("/admin/inzendingen", "layout");
@@ -103,6 +108,17 @@ export async function saveSubmission(state: EventFormState, f: FormData): Promis
   }
   publicDataChanged("artists", "organizers");
   redirect(`/admin/inzendingen?goedgekeurd=${subId}`);
+}
+
+/** Puts a submission online in place of an existing (duplicate) event; the old submission goes to Afgewezen. */
+export async function swapSubmission(_: ActionResult, f: FormData): Promise<ActionResult> {
+  const supabase = await admin();
+  const sub = id(f);
+  const { error } = await supabase.rpc("admin_swap_submission", { sub, target: id(f, "target") });
+  if (error) return { error: dbError(error) };
+  publicDataChanged("artists", "organizers");
+  revalidatePath("/admin/inzendingen", "layout");
+  redirect(`/admin/inzendingen?status=${text(f, "back") === "rejected" ? "rejected" : "pending"}&gewisseld=${sub}`);
 }
 
 // ---------- events ----------

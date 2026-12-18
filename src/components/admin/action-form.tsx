@@ -90,3 +90,22 @@ export function ConfirmSubmit({
     </span>
   );
 }
+
+/** Small round icon-only submit button (label is read out and shown as tooltip). */
+export function IconSubmit({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      title={label}
+      aria-label={label}
+      className={cn(
+        "inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-line-strong text-white transition hover:border-lime hover:text-lime disabled:opacity-60",
+        className,
+      )}
+    >
+      {pending ? <LogoLoader size={14} label="" tone="current" /> : children}
+    </button>
+  );
+}
