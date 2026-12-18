@@ -45,7 +45,7 @@ function clubJsonLd(c: Club, events: EventSummary[]) {
     name: c.name,
     url: `${SITE_URL}/clubs/${c.slug}`,
     image: c.organizer?.logoUrl,
-    address: { "@type": "PostalAddress", streetAddress: c.street, postalCode: c.postalCode, addressLocality: c.city, addressRegion: c.province, addressCountry: "BE" },
+    address: { "@type": "PostalAddress", streetAddress: c.street, postalCode: c.postalCode, addressLocality: c.city, addressRegion: c.country === "BE" ? c.province : undefined, addressCountry: c.country === "ZZ" ? c.province : c.country },
     geo: c.lat !== undefined && c.lng !== undefined ? { "@type": "GeoCoordinates", latitude: c.lat, longitude: c.lng } : undefined,
     sameAs: sameAs.length ? sameAs : undefined,
     event: events.slice(0, 20).map((e) => ({ "@type": "Event", name: e.name, startDate: e.startsAt, url: `${SITE_URL}/events/${e.slug}` })),

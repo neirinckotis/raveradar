@@ -36,11 +36,11 @@ const norm = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g,
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let last = 0;
 
-async function search(q) {
+async function search(q, country = "BE") {
   const wait = last + 1100 - Date.now();
   if (wait > 0) await sleep(wait);
   last = Date.now();
-  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=be&q=${encodeURIComponent(q)}`;
+  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1${/^[A-Z]{2}$/.test(country) && country !== "ZZ" ? `&countrycodes=${country.toLowerCase()}` : ""}&q=${encodeURIComponent(q)}`;
   const res = await fetch(url, { headers: { "user-agent": UA, "accept-language": "nl" } });
   if (!res.ok) throw new Error(`nominatim ${res.status}`);
   const [hit] = await res.json();
@@ -58,9 +58,9 @@ if (!KEY) {
 
 // GEOCODE_AGAIN="Kompass Klub,Fuse": look these up again even if they already have coordinates.
 const again = (process.env.GEOCODE_AGAIN ?? "").split(",").map((n) => n.trim()).filter(Boolean);
-const rows = await db("locations?select=id,name,street,postal_code,city&lat=is.null&limit=60");
+const rows = await db("locations?select=id,name,street,postal_code,city,country&lat=is.null&limit=60");
 if (again.length) {
-  const more = await db(`locations?select=id,name,street,postal_code,city&name=in.(${again.map((n) => `"${n.replace(/"/g, "")}"`).join(",")})`);
+  const more = await db(`locations?select=id,name,street,postal_code,city,country&name=in.(${again.map((n) => `"${n.replace(/"/g, "")}"`).join(",")})`);
   for (const r of more) if (!rows.some((x) => x.id === r.id)) rows.push(r);
 }
 console.log(`${rows.length} locaties zonder coördinaten.`);
@@ -77,7 +77,7 @@ for (const l of rows) {
   let hit = null;
   for (const q of tries) {
     try {
-      hit = await search(q);
+      hit = await search(q, l.country ?? "BE");
     } catch (e) {
       console.log(`  ${l.name}: ${e.message}`);
       break;
@@ -93,7 +93,7 @@ for (const l of rows) {
     lng: hit.lng,
     // Fill in (or tidy) the address too, from what OpenStreetMap says is at that spot.
     ...(hit.street && /\d/.test(hit.street) ? { street: hit.street } : street && street !== l.street ? { street } : {}),
-    ...(/^\d{4}$/.test(hit.postcode ?? "") ? { postal_code: hit.postcode } : !l.postal_code && /^\d{4}$/.test(postal) ? { postal_code: postal } : {}),
+    ...((l.country ?? "BE") !== "BE" ? {} : /^\d{4}$/.test(hit.postcode ?? "") ? { postal_code: hit.postcode } : !l.postal_code && /^\d{4}$/.test(postal) ? { postal_code: postal } : {}),
   }) });
   found++;
   console.log(`  ${l.name}: ${hit.lat.toFixed(5)}, ${hit.lng.toFixed(5)} (${hit.name.slice(0, 80)})`);
