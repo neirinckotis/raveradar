@@ -73,7 +73,7 @@ const CITY_COUNTRY = {
     "apeldoorn", "enschede", "den bosch", "'s-hertogenbosch", "best", "biddinghuizen", "hilvarenbeek", "landgraaf",
     "lichtenvoorde", "venlo", "roermond", "heerlen", "leeuwarden", "dordrecht", "zaandam", "hoofddorp", "spaarnwoude",
     "beekse bergen", "weert", "bergen op zoom", "middelburg", "vlissingen", "helmond", "oss", "deventer", "hengelo",
-    "alkmaar", "hoorn", "lelystad", "assen", "emmen", "sittard", "geleen", "uden", "veghel", "oisterwijk", "goes"],
+    "alkmaar", "hoorn", "rosmalen", "vught", "schiedam", "vlaardingen", "kerkrade", "lelystad", "assen", "emmen", "sittard", "geleen", "uden", "veghel", "oisterwijk", "goes"],
   DE: ["berlin", "berlijn", "hamburg", "munchen", "münchen", "munich", "koln", "köln", "keulen", "cologne", "frankfurt",
     "dusseldorf", "düsseldorf", "leipzig", "dortmund", "essen", "stuttgart", "bremen", "hannover", "dresden", "aachen",
     "akense", "mannheim", "nurnberg", "nürnberg", "oberhausen", "gelsenkirchen"],
@@ -100,3 +100,12 @@ export function countryForCity(city) {
 
 /** Dutch name for a country code: "NL" -> "Nederland". */
 export const countryName = (code) => COUNTRY_NAMES[code] ?? code;
+
+/** A foreign city named in a text ("… DURO XXL in Barcelona"): { city, country } or null. */
+export function foreignCityInText(text) {
+  const t = ` ${norm(text).replace(/[^a-z0-9' -]+/g, " ")} `;
+  for (const [city, country] of CITY_TO_COUNTRY) {
+    if (country !== "NL" && t.includes(` ${city} `)) return { city: city.replace(/(^|[ -])\p{L}/gu, (c) => c.toUpperCase()), country };
+  }
+  return null;
+}

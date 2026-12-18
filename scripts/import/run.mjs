@@ -12,6 +12,7 @@ import { isTicketmaster, ticketmasterEvents } from "./ticketmaster.mjs";
 import { isUitdatabank, uitdatabankEvents } from "./uitdatabank.mjs";
 import { isAgendaBrussels, agendaBrusselsEvents } from "./agenda-brussels.mjs";
 import { isBeat, beatEvents } from "./beat.mjs";
+import { isRotterdamRave, isTegendraads, rotterdamRaveEvents, tegendraadsEvents } from "./sites.mjs";
 
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://xnhpuxfkuzzedrbayqnj.supabase.co";
 const KEY = process.env.SUPABASE_SECRET_KEY || "";
@@ -225,6 +226,8 @@ async function main() {
       : isUitdatabank(source) ? await uitdatabankEvents(source)
       : isAgendaBrussels(source) ? await agendaBrusselsEvents(source)
       : isBeat(source) ? await beatEvents(source)
+      : isRotterdamRave(source) ? await rotterdamRaveEvents(source)
+      : isTegendraads(source) ? await tegendraadsEvents(source)
       : await scrapeSource(source);
     const secs = ((Date.now() - started) / 1000).toFixed(0);
     let result = { new: 0, known: 0, duplicates: 0 };
