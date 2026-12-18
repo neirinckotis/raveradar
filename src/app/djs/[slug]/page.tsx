@@ -172,37 +172,10 @@ export default async function DjPage({ params }: PageProps<"/djs/[slug]">) {
           <Fact label="Steden" value={cities.length ? String(cities.length) : "–"} />
         </dl>
 
-        {(artist.bio || links.length > 0) && (
-          <section className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            {artist.bio ? (
-              <div>
-                <h2 className="mb-3 text-2xl font-semibold tracking-tight">Over {artist.name}</h2>
-                <p lang="en" className="max-w-prose whitespace-pre-line leading-relaxed text-silver">
-                  {artist.bio}
-                </p>
-              </div>
-            ) : (
-              <div />
-            )}
-            {links.length > 0 && (
-              <div>
-                <h2 className="mb-3 text-2xl font-semibold tracking-tight">Luisteren &amp; volgen</h2>
-                <ul className="flex flex-col gap-2">
-                  {links.map(({ href, label, platform }) => (
-                    <li key={href}>
-                      <a
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3 font-medium transition-colors hover:border-lime"
-                      >
-                        <PlatformIcon platform={platform} className="size-5 text-lime" /> {label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+        {artist.bio && (
+          <section className="mt-12">
+            <h2 className="mb-3 text-2xl font-semibold tracking-tight">Over {artist.name}</h2>
+            <p className="max-w-prose whitespace-pre-line leading-relaxed text-silver">{artist.bio}</p>
           </section>
         )}
 
