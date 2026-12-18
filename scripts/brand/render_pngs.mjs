@@ -20,6 +20,8 @@ const jobs = [
   ["raves-app-icon.svg", "png/raves-app-icon-192.png", 192, 192],
   ["raves-app-icon-rounded.svg", "png/raves-app-icon-rounded-512.png", 512, 512, "transparent"],
   ["raves-app-icon.svg", "../../src/app/apple-icon.png", 180, 180],
+  ["raves-app-icon-maskable.svg", "png/raves-app-icon-maskable-512.png", 512, 512],
+  ["raves-app-icon-maskable.svg", "png/raves-app-icon-maskable-192.png", 192, 192],
 ];
 
 const browser = await chromium.launch();

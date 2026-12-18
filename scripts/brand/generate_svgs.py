@@ -142,6 +142,16 @@ def main():
         f'<path fill="{LIME}" d="{bars_path()}"/></g>'
     )
     files["raves-app-icon.svg"] = svg(size, size, app_body, "Raves.be")
+    # Maskable variant (Android adaptive icons): bars kept inside the 80% safe-zone circle.
+    m_scale = min(size * 0.40 / ICON_H, size * 0.50 / ICON_W)
+    mox = (size - ICON_W * m_scale) / 2
+    moy = (size - ICON_H * m_scale) / 2
+    maskable_body = (
+        f'<rect width="{size}" height="{size}" fill="{BLACK}"/>'
+        f'<g transform="translate({mox:.2f} {moy:.2f}) scale({m_scale:.4f})">'
+        f'<path fill="{LIME}" d="{bars_path()}"/></g>'
+    )
+    files["raves-app-icon-maskable.svg"] = svg(size, size, maskable_body, "Raves.be")
     # Rounded variant for places that do not mask icons themselves (e.g. favicon).
     rounded = app_body.replace(f'<rect width="{size}" height="{size}"', f'<rect width="{size}" height="{size}" rx="224"', 1)
     files["raves-app-icon-rounded.svg"] = svg(size, size, rounded, "Raves.be")
