@@ -13,7 +13,7 @@ for (const u of urls) {
   } catch (e) { console.log(`=== ${u} FOUT ${e.message}`); }
 }
 // Next.js data: find event-like arrays and category values.
-for (const u of (process.env.DUMP_URLS ?? "").split(/\s+/).filter((x) => /kalender|calendar/.test(x))) {
+for (const u of (process.env.DUMP_URLS ?? "").split(/\s+/)) {
   const t = (await get(u)).t;
   const m = t.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
   if (!m) { console.log(`NEXT ${u}: geen`); continue; }
@@ -21,7 +21,7 @@ for (const u of (process.env.DUMP_URLS ?? "").split(/\s+/).filter((x) => /kalend
   const found = [];
   const walk = (v, path) => {
     if (Array.isArray(v)) {
-      if (v.length > 2 && v.every((x) => x && typeof x === "object" && !Array.isArray(x)) && JSON.stringify(v[0]).match(/date|slug/i)) found.push([path, v]);
+      if (v.length > 2 && v.every((x) => x && typeof x === "object" && !Array.isArray(x)) && JSON.stringify(v[0]).match(/date|slug|genre|categor/i)) found.push([path, v]);
       v.forEach((x, i) => i < 3 && walk(x, `${path}[${i}]`));
     } else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, `${path}.${k}`);
   };
