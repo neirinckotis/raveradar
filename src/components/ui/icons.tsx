@@ -250,3 +250,9 @@ export const PencilIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="m14.5 5.5 3 3" />
   </Icon>
 );
+export const EyeIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+    <circle cx="12" cy="12" r="3" />
+  </Icon>
+);
