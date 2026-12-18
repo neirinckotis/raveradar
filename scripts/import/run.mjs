@@ -126,11 +126,20 @@ async function sourceImage(source) {
   return url;
 }
 
-/** Waiting imports of this source without any picture get the club's default picture. */
+/**
+ * Imports of this source without any picture get the club's default picture: waiting ones, and
+ * ones already on the site (approved before the default existed). A picture someone set stays.
+ */
 async function backfillDefaultImage(source) {
   const subs = await db(`event_submissions?select=id,payload&status=eq.pending&import_source_id=eq.${source.id}&limit=500`);
   const bare = subs.filter((s) => !s.payload?.cover_url);
-  if (!bare.length) return 0;
+  const approved = await db(`event_submissions?select=event_id&status=eq.approved&event_id=not.is.null&import_source_id=eq.${source.id}&limit=1000`);
+  const ids = [...new Set(approved.map((s) => s.event_id))];
+  const live = [];
+  for (let i = 0; i < ids.length; i += 100) {
+    live.push(...(await db(`events?select=id&cover_url=is.null&id=in.(${ids.slice(i, i + 100).join(",")})`)));
+  }
+  if (!bare.length && !live.length) return 0;
   const img = await sourceImage(source);
   if (!img) return 0;
   const mirrored = await mirrorImage(img, { supabaseUrl: SUPABASE_URL, key: KEY });
@@ -142,7 +151,15 @@ async function backfillDefaultImage(source) {
       body: JSON.stringify({ payload: { ...s.payload, cover_url: mirrored } }),
     });
   }
-  return bare.length;
+  for (const e of live) {
+    // cover_url=is.null again in the filter: never overwrite a picture set in the meantime.
+    await db(`events?id=eq.${e.id}&cover_url=is.null`, {
+      method: "PATCH",
+      headers: { prefer: "return=minimal" },
+      body: JSON.stringify({ cover_url: mirrored }),
+    });
+  }
+  return bare.length + live.length;
 }
 
 /**
