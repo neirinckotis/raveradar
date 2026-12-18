@@ -92,6 +92,18 @@ export function EventMap({ events, genres }: { events: EventSummary[]; genres: G
   // Time + genre + search; the city is applied per pill so every pill can show its count.
   const matching = useMemo(() => filterEvents(events, { q, genreSlugs: genreFilter?.slugs, time, sort: "datum" }), [events, q, genreFilter, time]);
 
+  // A club's own logo: the organizer that carries the venue's name (e.g. Fuse at Fuse).
+  // Looked up over all events, so a filter never hides a club's logo.
+  const venueLogos = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const e of events) {
+      const v = slugify(e.venue);
+      const o = slugify(e.organizer.name);
+      if (e.organizer.logoUrl && v && o && (o.includes(v) || v.includes(o))) m.set(slugify(`${e.venue}-${e.city}`), e.organizer.logoUrl);
+    }
+    return m;
+  }, [events]);
+
   const allClubs = useMemo(() => {
     const byKey = new Map<string, Club>();
     for (const e of matching) {
@@ -101,17 +113,18 @@ export function EventMap({ events, genres }: { events: EventSummary[]; genres: G
       const c = byKey.get(key);
       if (c) {
         c.events.push(e);
+        // Not a club (e.g. Gare Maritime): first organizer with a logo.
+        if (!c.logoUrl && e.organizer.logoUrl) c.logoUrl = e.organizer.logoUrl;
         continue;
       }
-      const v = slugify(e.venue);
-      const o = slugify(e.organizer.name);
-      const organizerIsVenue = Boolean(v && o && (o.includes(v) || v.includes(o)));
       byKey.set(key, {
         key,
         ...point,
         name: e.venue,
         initials: initials(e.venue),
-        logoUrl: organizerIsVenue ? e.organizer.logoUrl : undefined,
+        // The club's own logo; at another location (Club Vaag in Centraal Station)
+        // the logo of the organizer of the event there.
+        logoUrl: venueLogos.get(key) ?? e.organizer.logoUrl,
         venue: e.venue,
         venueSlug: e.venueSlug,
         city: e.city,
@@ -145,7 +158,7 @@ export function EventMap({ events, genres }: { events: EventSummary[]; genres: G
     }
     // Tonight first, then by next event.
     return clubs.sort((a, b) => Number(b.tonight) - Number(a.tonight) || Date.parse(a.events[0].startsAt) - Date.parse(b.events[0].startsAt));
-  }, [matching, now, me]);
+  }, [matching, now, me, venueLogos]);
 
   const counts = useMemo(() => {
     const m: Record<string, number> = {};
