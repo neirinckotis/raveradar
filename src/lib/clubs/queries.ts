@@ -14,13 +14,14 @@ export type Club = {
   postalCode?: string;
   city: string;
   province: string;
+  country: string;
   lat?: number;
   lng?: number;
   /** The organizer that runs the venue (same name), for logo and links. */
   organizer?: Organizer;
 };
 
-type Row = { slug: string; name: string; street: string | null; postal_code: string | null; city: string; province: string; lat: number | null; lng: number | null };
+type Row = { slug: string; name: string; street: string | null; postal_code: string | null; city: string; province: string; country: string | null; lat: number | null; lng: number | null };
 
 /** Imported streets sometimes carry the city on a second line. */
 export const cleanStreet = (s?: string | null) => s?.split("\n")[0].trim() || undefined;
@@ -43,7 +44,7 @@ export async function getClubs(): Promise<Club[]> {
   if (!hasDatabase) return [];
   const { data, error } = await createPublicClient()
     .from("locations")
-    .select("slug, name, street, postal_code, city, province, lat, lng")
+    .select("slug, name, street, postal_code, city, province, country, lat, lng")
     .eq("is_demo", false)
     .order("name")
     .limit(1000);
@@ -56,6 +57,7 @@ export async function getClubs(): Promise<Club[]> {
     postalCode: r.postal_code ?? undefined,
     city: r.city,
     province: r.province,
+    country: r.country?.trim() || "BE",
     lat: r.lat ?? undefined,
     lng: r.lng ?? undefined,
     organizer: venueOrganizer(r.name, events.filter((e) => e.venueSlug === r.slug)),

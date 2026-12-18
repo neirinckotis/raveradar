@@ -38,7 +38,10 @@ export type EventSummary = {
   street?: string;
   postalCode?: string;
   city: string;
+  /** Belgian province; abroad the country's name (e.g. "Nederland"). */
   province: Province;
+  /** ISO country code of the venue (BE, NL, DE, …). Decides the feed: België, Nederland or Rest van de wereld. */
+  country: string;
   /** Exact coordinates of the venue, when known (locations.lat/lng). */
   lat?: number;
   lng?: number;

@@ -1,6 +1,7 @@
 import { mediaUrl } from "@/lib/supabase/config";
 import { parseSetLine, sortBySetTime } from "@/lib/events/set-times";
 import { EVENT_TYPES, PROVINCES, slugify, type EventType, type Province } from "@/lib/taxonomy";
+import { countryName } from "@/lib/regions";
 
 /**
  * The event data a submission carries (event_submissions.payload). The same
@@ -17,7 +18,10 @@ export type EventPayload = {
   street: string | null;
   postal_code: string | null;
   city: string;
+  /** Belgian province; abroad the country's name. */
   province: Province;
+  /** ISO country code; missing = BE (older submissions). */
+  country?: string;
   /** Genre slugs. */
   genres: string[];
   /** DJ names in running order. */
@@ -48,6 +52,7 @@ export type EventFormValues = {
   postal_code: string;
   city: string;
   province: string;
+  country: string;
   genres: string[];
   lineup: string;
   organizer_id: string;
@@ -74,6 +79,7 @@ export const EMPTY_FORM: EventFormValues = {
   postal_code: "",
   city: "",
   province: "",
+  country: "BE",
   genres: [],
   lineup: "",
   organizer_id: "",
@@ -142,7 +148,9 @@ export function payloadToForm(p: EventPayload, organizerId = ""): EventFormValue
     street: p.street ?? "",
     postal_code: p.postal_code ?? "",
     city: p.city ?? "",
-    province: p.province ?? "",
+    // Abroad the province field holds the country's name; the form only needs it for countries it does not list.
+    province: (p.country ?? "BE") === "BE" || !countryName(p.country) ? p.province ?? "" : "",
+    country: p.country ?? "BE",
     genres: p.genres ?? [],
     lineup: (p.lineup ?? []).map((n, i) => (p.lineup_times?.[i] ? `${p.lineup_times[i]} ${n}` : n)).join("\n"),
     organizer_id: organizerId,
@@ -201,6 +209,7 @@ export function parseEventForm(
     postal_code: str(f, "postal_code", 10),
     city: str(f, "city", 60),
     province: str(f, "province"),
+    country: str(f, "country", 2).toUpperCase() || "BE",
     genres: f.getAll("genres").map(String).filter((g) => allowedGenres.includes(g)),
     lineup: str(f, "lineup", 5000),
     organizer_id: str(f, "organizer_id"),
@@ -223,8 +232,11 @@ export function parseEventForm(
   if (values.end_date && !/^\d{4}-\d{2}-\d{2}$/.test(values.end_date)) errors.end_date = "Kies een geldige einddatum.";
   if (values.venue.length < 2) errors.venue = "Waar gaat het door? Geef de naam van de locatie.";
   if (values.city.length < 2) errors.city = "In welke stad of gemeente?";
-  if (!PROVINCES.includes(values.province as Province)) errors.province = "Kies een provincie.";
-  if (values.postal_code && !/^\d{4}$/.test(values.postal_code)) errors.postal_code = "Een Belgische postcode heeft 4 cijfers.";
+  const inBelgium = values.country === "BE";
+  if (!/^[A-Z]{2}$/.test(values.country)) errors.country = "Kies een land.";
+  if (inBelgium && !PROVINCES.includes(values.province as Province)) errors.province = "Kies een provincie.";
+  if (inBelgium && values.postal_code && !/^\d{4}$/.test(values.postal_code)) errors.postal_code = "Een Belgische postcode heeft 4 cijfers.";
+  if (!inBelgium && values.postal_code && !/^[0-9A-Za-z][0-9A-Za-z -]{1,9}$/.test(values.postal_code)) errors.postal_code = "Dit is geen geldige postcode.";
   if (!values.organizer_id && values.organizer_name.length < 2) errors.organizer_name = "Wie organiseert het event?";
 
   const ticket = cleanUrl(values.ticket_url);
@@ -302,7 +314,9 @@ export function parseEventForm(
       street: values.street || null,
       postal_code: values.postal_code || null,
       city: values.city,
-      province: values.province as Province,
+      // Abroad the province is the country's name (e.g. "Nederland").
+      province: (inBelgium ? values.province : countryName(values.country) ?? (str(f, "country_label", 60) || values.country)) as Province,
+      country: values.country,
       genres: values.genres,
       lineup,
       ...(lineupTimes ? { lineup_times: lineupTimes } : {}),

@@ -9,6 +9,8 @@
 
 import { belgianTime, parseSetLine, sortBySetTime } from "./timetable.mjs";
 export const USER_AGENT = "RavesBeBot/1.0 (+https://raves.be)";
+import { countryCode, countryForCity, countryInText, countryName } from "./countries.mjs";
+
 const MAX_PAGES_PER_SOURCE = 40;
 const DELAY_MS = 1500;
 const TIMEOUT_MS = 20000;
@@ -486,22 +488,27 @@ function addressParts(loc) {
   if (typeof place === "string") return { venue: str(place, 120) };
   const addr = first(place.address) ?? {};
   if (typeof addr === "string") {
-    const pc = addr.match(/\b(\d{4})\s+([A-Za-zÀ-ÿ' -]+)/);
+    const nl = addr.match(/\b([1-9]\d{3}) ?([A-Z]{2})\s+([A-Za-zÀ-ÿ' -]+)/);
+    const pc = nl ? null : addr.match(/\b(\d{4})\s+([A-Za-zÀ-ÿ' -]+)/);
     return {
       venue: str(place.name, 120),
       street: str(addr.split(",")[0], 120),
-      postal_code: pc?.[1] ?? null,
-      city: pc ? pc[2].trim() : null,
-      country: /belgi|belgique|\bBE\b/i.test(addr) ? "BE" : null,
+      postal_code: nl ? `${nl[1]} ${nl[2]}` : pc?.[1] ?? null,
+      city: nl ? nl[3].trim() : pc ? pc[2].trim() : null,
+      country: (nl ? "NL" : null) ?? countryInText(addr) ?? (/\bBE\b/.test(addr) ? "BE" : null),
     };
   }
   const country = first(addr.addressCountry);
+  const countryText = str(typeof country === "object" ? country?.name ?? country?.identifier : country, 40);
+  const rawPostal = String(addr.postalCode ?? "").trim();
+  const code = countryCode(countryText) ?? (/^[1-9]\d{3} ?[A-Za-z]{2}$/.test(rawPostal) ? "NL" : null);
   return {
     venue: str(place.name, 120),
     street: str(addr.streetAddress, 120),
-    postal_code: String(addr.postalCode ?? "").match(/\d{4}/)?.[0] ?? null,
+    // Belgian postcodes have 4 digits; abroad keep what the site gives ("1101 DS", "10115").
+    postal_code: !code || code === "BE" ? rawPostal.match(/\d{4}/)?.[0] ?? null : rawPostal.slice(0, 10) || null,
     city: str(addr.addressLocality, 60),
-    country: str(typeof country === "object" ? country?.name ?? country?.identifier : country, 40),
+    country: code ?? (countryText ? countryText : null),
   };
 }
 
@@ -575,13 +582,21 @@ export function toPayload(o, pageUrl, source) {
   if (ends && new Date(ends).getTime() - start > 5 * 86400e3) ends = null;
 
   const addr = addressParts(o.location);
-  if (addr.country && !/^(be|bel|belgi|belgium|belgië|belgie|belgique)/i.test(addr.country)) return { skip: `buitenland (${addr.country})` };
-
+  // Events abroad are kept too (Otis): they go to the Nederland or Rest van de wereld feed.
   const parsedCity = normalizeCity(addr.city);
-  const city = (parsedCity && !/^(belgi|belgium|belgique|be)$/i.test(parsedCity) ? parsedCity : null) ?? source.city ?? null;
+  const foundCity = parsedCity && !countryCode(parsedCity) ? parsedCity : null;
+  const country = (addr.country && /^[A-Z]{2}$/.test(addr.country) ? addr.country : null)
+    ?? (foundCity ? countryForCity(foundCity) : null)
+    ?? (addr.country ? "ZZ" : null)
+    ?? (!foundCity && source.city ? countryForCity(source.city) : null)
+    ?? "BE";
+  const city = foundCity ?? (country === "BE" || countryForCity(source.city) === country ? source.city : null) ?? null;
   const venue = addr.venue && addr.venue.toLowerCase() !== String(city).toLowerCase() ? addr.venue : source.venue ?? addr.venue;
   if (!venue || !city) return { skip: "locatie onbekend" };
-  const province = provinceForPostalCode(addr.postal_code) ?? PROVINCE_FOR_CITY[city] ?? source.province ?? null;
+  // Abroad the "province" is the country's name (an unknown country keeps the site's own spelling).
+  const province = country !== "BE"
+    ? country === "ZZ" ? addr.country : countryName(country)
+    : provinceForPostalCode(addr.postal_code) ?? PROVINCE_FOR_CITY[city] ?? (countryForCity(source.city) ? null : source.province) ?? null;
   if (!province) return { skip: "provincie onbekend" };
 
   const url = absUrl(o.url, pageUrl) ?? (o["@id"] && /^https?:/.test(o["@id"]) ? absUrl(o["@id"], pageUrl) : null) ?? pageUrl;
@@ -620,6 +635,7 @@ export function toPayload(o, pageUrl, source) {
       postal_code: addr.postal_code ?? null,
       city,
       province,
+      country,
       genres: source.genres ?? [],
       lineup,
       ...(lineupTimes ? { lineup_times: lineupTimes } : {}),

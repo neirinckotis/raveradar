@@ -16,7 +16,8 @@ returns text language sql immutable set search_path = '' as $$
   end;
 $$;
 
--- Publishing a submission / saving an event now also stores the set times.
+-- Publishing a submission / saving an event now also stores the set times (same as the countries
+-- version from 20261218030000, plus the set times).
 create or replace function public.apply_event_payload(p jsonb, target uuid, org uuid, src text, actor uuid)
 returns uuid language plpgsql volatile security definer set search_path = '' as $$
 declare
@@ -25,6 +26,8 @@ declare
   v_event uuid := target;
   v_starts timestamptz := (p ->> 'starts_at')::timestamptz;
   v_loc_slug text := public.slugify(concat_ws(' ', p ->> 'venue', p ->> 'city'));
+  -- Country (ISO code). Missing = Belgium, as before.
+  v_country text := case when upper(coalesce(p ->> 'country', '')) ~ '^[A-Z]{2}$' then upper(p ->> 'country') else 'BE' end;
   v_org_name text := nullif(trim(p ->> 'organizer_name'), '');
   v_artist uuid;
   v_name text;
@@ -39,15 +42,16 @@ begin
   -- Location: reuse the venue in that city, fill in what was missing.
   select id into v_loc from public.locations where slug = v_loc_slug;
   if v_loc is null then
-    insert into public.locations (slug, name, street, postal_code, city, province)
+    insert into public.locations (slug, name, street, postal_code, city, province, country)
     values (v_loc_slug, trim(p ->> 'venue'), nullif(trim(p ->> 'street'), ''), nullif(trim(p ->> 'postal_code'), ''),
-            trim(p ->> 'city'), coalesce(nullif(p ->> 'province', ''), 'Brussel'))
+            trim(p ->> 'city'), coalesce(nullif(p ->> 'province', ''), case when v_country = 'BE' then 'Brussel' else v_country end), v_country)
     returning id into v_loc;
   else
     update public.locations set
       street = coalesce(nullif(trim(p ->> 'street'), ''), street),
       postal_code = coalesce(nullif(trim(p ->> 'postal_code'), ''), postal_code),
-      province = coalesce(nullif(p ->> 'province', ''), province)
+      province = coalesce(nullif(p ->> 'province', ''), province),
+      country = v_country
     where id = v_loc;
   end if;
 

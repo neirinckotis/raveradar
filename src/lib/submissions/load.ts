@@ -21,7 +21,7 @@ type Row = {
   status: string;
   featured: boolean;
   organizer_id: string;
-  location: { name: string; street: string | null; postal_code: string | null; city: string; province: string } | null;
+  location: { name: string; street: string | null; postal_code: string | null; city: string; province: string; country: string | null } | null;
   organizer: { name: string } | null;
   event_genres: { genre: { slug: string } | null }[];
   event_artists: { position: number; set_start?: string | null; set_end?: string | null; artist: { name: string } | null }[];
@@ -29,7 +29,7 @@ type Row = {
 
 const SELECT = `id, slug, name, type, description, starts_at, ends_at, price_from, ticket_url, website_url, instagram, facebook,
   min_age, cover_url, status, featured, organizer_id,
-  location:locations ( name, street, postal_code, city, province ), organizer:organizers ( name ),
+  location:locations ( name, street, postal_code, city, province, country ), organizer:organizers ( name ),
   event_genres ( genre:genres ( slug ) ), event_artists ( position, set_start, set_end, artist:artists ( name ) )`;
 // Before the set-times SQL has run, event_artists has no set_start/set_end yet.
 const OLD_SELECT = SELECT.replace("position, set_start, set_end,", "position,");
@@ -58,6 +58,7 @@ export async function loadEventPayload(supabase: SupabaseClient, by: { slug: str
     postal_code: r.location?.postal_code ?? null,
     city: r.location?.city ?? "",
     province: (r.location?.province ?? "") as Province,
+    country: r.location?.country?.trim() || "BE",
     genres: r.event_genres.flatMap((g) => (g.genre ? [g.genre.slug] : [])),
     lineup: artists.map((a) => a.artist!.name),
     ...(times.some(Boolean) ? { lineup_times: times } : {}),

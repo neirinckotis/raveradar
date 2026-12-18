@@ -264,3 +264,8 @@ export const SwapIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="m10 12-4 4 4 4" />
   </Icon>
 );
+export const ChevronLeftIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="m15 5-7 7 7 7" />
+  </Icon>
+);

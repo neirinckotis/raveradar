@@ -9,7 +9,9 @@ import { cityOptions, findFeedCity } from "@/lib/locations";
 import { useFollowedIds } from "@/lib/following";
 import { ColumnToggle, EventGrid } from "@/components/events/event-grid";
 import { useQueryState } from "@/lib/hooks/use-query-state";
-import { ClockIcon, HeadphonesIcon, MapPinIcon, SearchIcon } from "@/components/ui/icons";
+import { ChevronLeftIcon, ChevronRightIcon, ClockIcon, HeadphonesIcon, MapPinIcon, SearchIcon } from "@/components/ui/icons";
+import Link from "next/link";
+import { regionByKey, type RegionKey } from "@/lib/regions";
 import { cn } from "@/lib/cn";
 import { ChoiceFilter } from "@/components/filters/filter-panel";
 
@@ -22,13 +24,37 @@ const FEED_TIMES = TIME_FILTERS.filter((t) => t.value !== "eigen");
  * The feed is the one list of every rave, always sorted by date. Kept simple
  * on purpose (Otis): city at the top, then only Wanneer, Genre, Gevolgde DJ's and search.
  */
-export function Feed({ events, genres }: { events: EventSummary[]; genres: GenreOption[] }) {
+export function Feed({
+  events,
+  genres,
+  region: regionKey = "belgie",
+  regions = ["belgie"],
+}: {
+  /** Only the events of this region. */
+  events: EventSummary[];
+  genres: GenreOption[];
+  region?: RegionKey;
+  /** The regions that have events, in order (België, Nederland, Rest van de wereld). */
+  regions?: RegionKey[];
+}) {
   const { params, update, clear } = useQueryState();
+  const region = regionByKey(regionKey);
+  // Arrows to the previous / next feed that has events (België → Nederland → Rest van de wereld).
+  const at = regions.indexOf(regionKey);
+  const prev = at > 0 ? regionByKey(regions[at - 1]) : undefined;
+  const next = at > -1 && at < regions.length - 1 ? regionByKey(regions[at + 1]) : undefined;
+  const regionHref = (path: string) => {
+    // Keep the filters, but not the city (cities differ per feed).
+    const q = new URLSearchParams(params.toString());
+    q.delete("stad");
+    const qs = q.toString();
+    return qs ? `${path}?${qs}` : path;
+  };
   const followedIds = useFollowedIds();
 
   const citySlug = params.get("stad") ?? "";
   // Antwerpen, Gent, Brussel + every other city that has events (new cities appear by themselves).
-  const cities = useMemo(() => cityOptions(events), [events]);
+  const cities = useMemo(() => cityOptions(events, { belgium: regionKey === "belgie" }), [events, regionKey]);
   const city = findFeedCity(citySlug, cities);
   const timeParam = params.get("tijd") as TimeFilter | null;
   const time: TimeFilter = timeParam && FEED_TIMES.some((t) => t.value === timeParam) ? timeParam : "alles";
@@ -80,7 +106,35 @@ export function Feed({ events, genres }: { events: EventSummary[]; genres: Genre
       <header className="flex flex-col items-center text-center">
         <h1>
           <span className="block text-sm font-semibold uppercase tracking-[0.3em] text-lime">Alle raves in</span>
-          <span className="mt-2 block text-5xl font-bold tracking-tight sm:text-6xl">{city ? city.name : "België"}</span>
+          <span
+            className={cn(
+              "relative mt-2 inline-block font-bold tracking-tight",
+              !city && region.name.length > 12 ? "text-4xl sm:text-6xl" : "text-5xl sm:text-6xl",
+            )}
+          >
+            {city ? city.name : region.name}
+            {/* Arrows sit outside the word, so the name itself stays centred. */}
+            {!city && prev && (
+              <Link
+                href={regionHref(prev.path)}
+                aria-label={`Naar de raves in ${prev.name}`}
+                title={prev.name}
+                className="absolute right-full top-1/2 mr-2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-lime transition-colors hover:bg-lime/10 sm:mr-3 sm:size-12"
+              >
+                <ChevronLeftIcon className="size-7 sm:size-9" strokeWidth={2.25} />
+              </Link>
+            )}
+            {!city && next && (
+              <Link
+                href={regionHref(next.path)}
+                aria-label={`Naar de raves in ${next.name}`}
+                title={next.name}
+                className="absolute left-full top-1/2 ml-2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-lime transition-colors hover:bg-lime/10 sm:ml-3 sm:size-12"
+              >
+                <ChevronRightIcon className="size-7 sm:size-9" strokeWidth={2.25} />
+              </Link>
+            )}
+          </span>
         </h1>
         <div className="mt-5">
           <ChoiceFilter
@@ -91,7 +145,7 @@ export function Feed({ events, genres }: { events: EventSummary[]; genres: Genre
             align="center"
             value={city ? citySlug : ""}
             onChange={(v) => update({ stad: v || null })}
-            options={[{ value: "", label: "Heel België" }, ...cities.map((c) => ({ value: c.slug, label: c.name }))]}
+            options={[{ value: "", label: region.everywhere }, ...cities.map((c) => ({ value: c.slug, label: c.name }))]}
             className="h-12 pl-5 text-base"
           />
         </div>

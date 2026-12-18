@@ -15,7 +15,7 @@ import { canonicalCity } from "@/lib/locations";
 export const EVENT_SELECT = `
   id, slug, name, type, description, starts_at, ends_at, price_from, ticket_url, website_url,
   instagram, facebook, min_age, cover_url, popularity, featured, is_demo,
-  location:locations ( slug, name, street, postal_code, city, province, lat, lng ),
+  location:locations ( slug, name, street, postal_code, city, province, country, lat, lng ),
   organizer:organizers ( name, slug, website_url, instagram, logo_url ),
   event_genres ( genre:genres ( name, sort_order ) ),
   event_artists ( position, artist:artists ( slug, name, photo_url, artist_genres ( genre:genres ( name ) ) ) )
@@ -42,7 +42,7 @@ export type EventRow = {
   popularity: number;
   featured: boolean;
   is_demo: boolean;
-  location: { slug: string; name: string; street: string | null; postal_code: string | null; city: string; province: string; lat: number | null; lng: number | null } | null;
+  location: { slug: string; name: string; street: string | null; postal_code: string | null; city: string; province: string; country: string | null; lat: number | null; lng: number | null } | null;
   organizer: { name: string; slug: string; website_url: string | null; instagram: string | null; logo_url: string | null } | null;
   event_genres: { genre: { name: string; sort_order: number } | null }[];
   event_artists: {
@@ -69,6 +69,7 @@ export function toEvent(r: EventRow): EventSummary {
     postalCode: opt(r.location?.postal_code ?? null),
     city: canonicalCity(r.location?.city ?? ""),
     province: (r.location?.province ?? "Brussel") as Province,
+    country: r.location?.country?.trim() || "BE",
     lat: opt(r.location?.lat ?? null),
     lng: opt(r.location?.lng ?? null),
     genres: r.event_genres
