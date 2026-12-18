@@ -16,6 +16,7 @@ export function GenrePicker({
   defaultValue = [],
   hint,
   error,
+  onChange,
 }: {
   legend: string;
   name: string;
@@ -23,9 +24,16 @@ export function GenrePicker({
   defaultValue?: string[];
   hint?: string;
   error?: string;
+  /** Called with the chosen genre slugs whenever the choice changes. */
+  onChange?: (selected: string[]) => void;
 }) {
   const groups = useMemo(() => groupGenres(genres), [genres]);
-  const [selected, setSelected] = useState<string[]>(() => defaultValue.filter((s) => genres.some((g) => g.slug === s)));
+  const [selected, setSelectedState] = useState<string[]>(() => defaultValue.filter((s) => genres.some((g) => g.slug === s)));
+  const setSelected = (next: string[] | ((s: string[]) => string[])) => {
+    const value = typeof next === "function" ? next(selected) : next;
+    setSelectedState(value);
+    onChange?.(value);
+  };
   const [query, setQuery] = useState("");
   // Categories with a chosen genre start open; the rest stay folded.
   const [open, setOpen] = useState<string[]>(() =>
