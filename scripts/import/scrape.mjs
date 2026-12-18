@@ -993,10 +993,7 @@ export async function scrapeSource(source) {
       if (!found.size && SINGLE_EVENT_HOSTS.test(new URL(page.url).hostname)) {
         const h = heuristicEvent(page.text);
         if (h) {
-          if (!h.performer) {
-            const names = lineupFromHtml(page.text);
-            if (names.length) h.performer = names;
-          }
+          // No line-up: a festival homepage lists dozens of acts in menus and sliders.
           take([h], page.url);
           if (found.size) method = "homepage";
         }
