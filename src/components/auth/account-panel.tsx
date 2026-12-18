@@ -13,6 +13,7 @@ import { LogoLoader, PageLoader } from "@/components/ui/logo-loader";
 import { CheckIcon, HeadphonesIcon, HeartIcon, LogoutIcon, PencilIcon, PlusIcon, ShieldIcon, UsersIcon } from "@/components/ui/icons";
 import { useAuth } from "./auth-provider";
 import { FormMessage, TextLink } from "./ui";
+import { ProfileSettings } from "@/components/profile/profile-settings";
 
 type Profile = { display_name: string | null; avatar_url: string | null; role: "user" | "organizer" | "admin" };
 
@@ -200,6 +201,8 @@ export function AccountPanel() {
           </div>
         )}
       </section>
+
+      <ProfileSettings userId={uid} />
 
       <section className="grid gap-4 sm:grid-cols-2">
         <Link href="/favorieten" className="flex items-center gap-4 rounded-lg border border-line bg-surface p-5 hover:border-lime">

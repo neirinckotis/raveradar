@@ -9,7 +9,11 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // The Ontdekken page was merged into the feed; old links keep their filters.
   async redirects() {
-    return [{ source: "/ontdekken", destination: "/", permanent: false }];
+    return [
+      { source: "/ontdekken", destination: "/", permanent: false },
+      // Rave Wallpaper QR codes use the Dutch /profiel/; the English form works too.
+      { source: "/profile/:naam", destination: "/profiel/:naam", permanent: true },
+    ];
   },
   turbopack: {
     rules: {

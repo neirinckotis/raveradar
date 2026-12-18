@@ -15,6 +15,7 @@ import {
   InstagramIcon,
   MapPinIcon,
   NavigationIcon,
+  PhoneIcon,
   TicketIcon,
 } from "@/components/ui/icons";
 import { EventCover } from "@/components/events/event-cover";
@@ -267,6 +268,12 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
 
             {event.artists.length > 0 && (
               <Section title="Line-up">
+                <Link
+                  href={`/events/${event.slug}/wallpaper`}
+                  className={buttonClasses({ size: "lg", className: "mb-4 w-full uppercase tracking-wide sm:w-auto" })}
+                >
+                  <PhoneIcon /> Create my Rave Wallpaper
+                </Link>
                 <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
                   {event.artists.map((artist) => {
                     const slug = artist.slug;

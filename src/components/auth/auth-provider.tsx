@@ -41,8 +41,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!client) return;
     let current: string | null | undefined;
     const apply = (user: { id: string; email?: string } | null) => {
-      if (user?.id === current) return;
-      current = user?.id ?? null;
+      // Compare null with null too: a visitor without session must still end up as "out".
+      const id = user?.id ?? null;
+      if (id === current) return;
+      current = id;
       setState(user ? { status: "in", userId: user.id, email: user.email } : { status: "out" });
       const remote = user ? { client, userId: user.id } : null;
       // Role (for the admin link in the menu); the server checks it again on every admin page.
