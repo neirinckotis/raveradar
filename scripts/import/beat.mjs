@@ -3,7 +3,7 @@
 // carries schema.org data and be•at's own genre codes, like "g-party:techno". Only parties in a
 // rave genre are kept (Otis: Party > Dance, Drum & Bass, Dubstep, Harder Styles and the like),
 // never concerts, shows, sports or nostalgia/pop parties.
-import { jsonLdObjects, isEvent, lineupFromHtml, politeGet, toPayload } from "./scrape.mjs";
+import { jsonLdObjects, isEvent, lineupFromHtml, politeGet, timetableFromHtml, toPayload } from "./scrape.mjs";
 
 const RAVE = new Set(["techno", "harder-styles", "drum-bass", "dubstep", "electronic", "house", "trance", "hardcore", "hardstyle", "edm", "bass", "dance", "tech-house", "psytrance", "jungle", "garage", "uk-garage", "minimal"]);
 // Party genres that make it a sing-along or family party, even when "dance" is also ticked.
@@ -53,6 +53,7 @@ export async function beatEvents(source) {
           const names = lineupFromHtml(p.text);
           if (names.length) o.performer = names;
         }
+        o._timetable = timetableFromHtml(p.text);
         // The page only names the hall; the source knows its address.
         o.location = { name: source.venue, address: { addressLocality: source.city, addressCountry: "BE" } };
         const r = toPayload(o, url, source);

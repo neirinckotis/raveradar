@@ -144,31 +144,42 @@ async function backfillDefaultImage(source) {
   return bare.length;
 }
 
-/** Earlier imports (waiting or already on the site) without a line-up get the one found now. */
+/**
+ * Earlier imports (waiting or already on the site) without a line-up get the one found now.
+ * A timetable published later adds the set times (unless an admin already set them).
+ */
 let importedEvents = null;
 async function backfillLineups(source, found) {
-  const byUrl = new Map(found.filter((e) => e.payload.lineup?.length).map((e) => [e.source_url, e]));
-  const byId = new Map(found.filter((e) => e.payload.lineup?.length).map((e) => [e.external_id, e]));
+  const withLineup = found.filter((e) => e.payload.lineup?.length);
+  const byUrl = new Map(withLineup.map((e) => [e.source_url, e]));
+  const byId = new Map(withLineup.map((e) => [e.external_id, e]));
   if (!byId.size) return 0;
   let n = 0;
   const subs = await db(`event_submissions?select=id,external_id,payload&status=eq.pending&import_source_id=eq.${source.id}&limit=500`);
   for (const s of subs) {
     const hit = byId.get(s.external_id);
-    if (!hit || s.payload?.lineup?.length) continue;
-    await db(`event_submissions?id=eq.${s.id}`, {
-      method: "PATCH",
-      headers: { prefer: "return=minimal" },
-      body: JSON.stringify({ payload: { ...s.payload, lineup: hit.payload.lineup } }),
-    });
+    if (!hit) continue;
+    const needsLineup = !s.payload?.lineup?.length;
+    const newTimes = hit.payload.lineup_times?.length && !s.payload?.lineup_times?.length && !s.payload?.admin_edited;
+    if (!needsLineup && !newTimes) continue;
+    const payload = { ...s.payload, lineup: hit.payload.lineup };
+    if (hit.payload.lineup_times?.length) payload.lineup_times = hit.payload.lineup_times;
+    await db(`event_submissions?id=eq.${s.id}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify({ payload }) });
     n++;
   }
-  importedEvents ??= await db("events?select=id,website_url,event_artists(count)&source=eq.import&limit=2000");
+  importedEvents ??= await db("events?select=id,website_url,event_artists(set_start)&source=eq.import&limit=2000");
   for (const e of importedEvents) {
     const hit = byUrl.get(e.website_url);
-    if (!hit || (e.event_artists?.[0]?.count ?? 0) > 0) continue;
-    const added = await db("rpc/import_set_lineup", { method: "POST", body: JSON.stringify({ p_event: e.id, p_names: hit.payload.lineup }) });
+    if (!hit) continue;
+    const listed = e.event_artists ?? [];
+    const times = hit.payload.lineup_times?.length ? hit.payload.lineup_times : null;
+    if (listed.length && (!times || listed.some((a) => a.set_start))) continue;
+    const added = await db("rpc/import_set_lineup", {
+      method: "POST",
+      body: JSON.stringify({ p_event: e.id, p_names: hit.payload.lineup, ...(times ? { p_times: times } : {}) }),
+    });
     if (added) {
-      e.event_artists = [{ count: added }];
+      e.event_artists = hit.payload.lineup.map((_, i) => ({ set_start: times?.[i] ?? null }));
       n++;
     }
   }
@@ -239,7 +250,7 @@ async function main() {
       ? `${r.events.length} events (${r.method ?? "geen"}, ${r.pages} pagina's, ${secs}s)${error ? ` FOUT: ${error}` : ""} | ${r.log.join(" | ")}`
       : `${r.events.length} gevonden, ${result.new} nieuw, ${result.known} al bekend, ${result.duplicates} dubbel${error ? ` | FOUT: ${error}` : ""}`;
     note(error && !r.events.length ? "warning" : "notice", source.name, line);
-    if (probe) for (const e of r.events) console.log(`   - ${e.payload.starts_at} ${e.payload.name} @ ${e.payload.venue}, ${e.payload.city} (org: ${e.payload.organizer_name}) [${e.payload.lineup.join(", ")}]`);
+    if (probe) for (const e of r.events) console.log(`   - ${e.payload.starts_at} ${e.payload.name} @ ${e.payload.venue}, ${e.payload.city} (org: ${e.payload.organizer_name}) [${e.payload.lineup.map((n, i) => (e.payload.lineup_times?.[i] ? `${e.payload.lineup_times[i]} ${n}` : n)).join(", ")}]`);
     summary.push(`| ${source.name} | ${r.events.length} | ${probe ? r.method ?? "–" : result.new} | ${error ?? ""} |`);
   }
 

@@ -21,6 +21,9 @@ export const EVENT_SELECT = `
   event_artists ( position, artist:artists ( slug, name, photo_url, artist_genres ( genre:genres ( name ) ) ) )
 `;
 
+/** Same, plus the set times of the line-up (only the event page needs those). */
+const EVENT_SELECT_WITH_TIMES = EVENT_SELECT.replace("event_artists ( position,", "event_artists ( position, set_start, set_end,");
+
 export type EventRow = {
   id: string;
   slug: string;
@@ -44,6 +47,8 @@ export type EventRow = {
   event_genres: { genre: { name: string; sort_order: number } | null }[];
   event_artists: {
     position: number;
+    set_start?: string | null;
+    set_end?: string | null;
     artist: { slug: string; name: string; photo_url: string | null; artist_genres: { genre: { name: string } | null }[] } | null;
   }[];
 };
@@ -73,8 +78,19 @@ export function toEvent(r: EventRow): EventSummary {
       .map((g) => g.name as Genre),
     artists: [...r.event_artists]
       .sort((a, b) => a.position - b.position)
-      .flatMap(({ artist: a }) =>
-        a ? [{ slug: a.slug, name: a.name, photoUrl: opt(a.photo_url), genres: a.artist_genres.flatMap((g) => (g.genre ? [g.genre.name as Genre] : [])) }] : [],
+      .flatMap(({ artist: a, set_start, set_end }) =>
+        a
+          ? [
+              {
+                slug: a.slug,
+                name: a.name,
+                photoUrl: opt(a.photo_url),
+                genres: a.artist_genres.flatMap((g) => (g.genre ? [g.genre.name as Genre] : [])),
+                setStart: opt(set_start ?? null),
+                setEnd: opt(set_end ?? null),
+              },
+            ]
+          : [],
       ),
     organizer: {
       name: r.organizer?.name ?? "",
@@ -124,13 +140,11 @@ export async function getEvent(slug: string): Promise<EventSummary | undefined> 
   cacheTag("events", `event:${slug}`);
   if (!hasDatabase) return undefined;
 
-  const { data, error } = await createPublicClient()
-    .from("events")
-    .select(EVENT_SELECT)
-    .eq("status", "published")
-    .eq("is_demo", false)
-    .eq("slug", slug)
-    .maybeSingle();
+  const read = (select: string) =>
+    createPublicClient().from("events").select(select).eq("status", "published").eq("is_demo", false).eq("slug", slug).maybeSingle();
+  let { data, error } = await read(EVENT_SELECT_WITH_TIMES);
+  // Before the set-times SQL has run, event_artists has no set_start/set_end yet.
+  if (error?.code === "42703" || error?.code === "PGRST200") ({ data, error } = await read(EVENT_SELECT));
   if (error) return failOrFallback(error, () => undefined, "getEvent");
   return data ? toEvent(data as unknown as EventRow) : undefined;
 }

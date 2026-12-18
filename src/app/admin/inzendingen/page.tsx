@@ -1,3 +1,4 @@
+import { formatSetTime } from "@/lib/events/set-times";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminPage, Empty, NoAccess } from "@/components/admin/admin-page";
@@ -199,7 +200,7 @@ async function Submissions({ searchParams }: { searchParams: PageProps<"/admin/i
                       {p.lineup.length > 0 && (
                         <>
                           <dt className="text-silver">Line-up</dt>
-                          <dd>{p.lineup.join(", ")}</dd>
+                          <dd>{p.lineup.map((n, i) => (p.lineup_times?.[i] ? `${formatSetTime(p.lineup_times[i])} ${n}` : n)).join(", ")}</dd>
                         </>
                       )}
                       {(p.price_from != null || p.min_age != null) && (

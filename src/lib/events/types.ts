@@ -6,6 +6,9 @@ export type ArtistRef = {
   name: string;
   genres: Genre[];
   photoUrl?: string;
+  /** Set time from the timetable ("23:00", Belgian time), when known. */
+  setStart?: string;
+  setEnd?: string;
 };
 
 export type Organizer = {

@@ -24,20 +24,29 @@ type Row = {
   location: { name: string; street: string | null; postal_code: string | null; city: string; province: string; country: string | null } | null;
   organizer: { name: string } | null;
   event_genres: { genre: { slug: string } | null }[];
-  event_artists: { position: number; artist: { name: string } | null }[];
+  event_artists: { position: number; set_start?: string | null; set_end?: string | null; artist: { name: string } | null }[];
 };
 
 const SELECT = `id, slug, name, type, description, starts_at, ends_at, price_from, ticket_url, website_url, instagram, facebook,
   min_age, cover_url, status, featured, organizer_id,
   location:locations ( name, street, postal_code, city, province, country ), organizer:organizers ( name ),
-  event_genres ( genre:genres ( slug ) ), event_artists ( position, artist:artists ( name ) )`;
+  event_genres ( genre:genres ( slug ) ), event_artists ( position, set_start, set_end, artist:artists ( name ) )`;
+// Before the set-times SQL has run, event_artists has no set_start/set_end yet.
+const OLD_SELECT = SELECT.replace("position, set_start, set_end,", "position,");
 
 /** An existing event as form payload (for admin edits and organizer change requests). RLS decides what is visible. */
 export async function loadEventPayload(supabase: SupabaseClient, by: { slug: string } | { id: string }) {
-  const query = supabase.from("events").select(SELECT);
-  const { data } = await ("slug" in by ? query.eq("slug", by.slug) : query.eq("id", by.id)).maybeSingle();
+  const run = (select: string) => {
+    const query = supabase.from("events").select(select);
+    return ("slug" in by ? query.eq("slug", by.slug) : query.eq("id", by.id)).maybeSingle();
+  };
+  const first = await run(SELECT);
+  let data = first.data;
+  if (first.error?.code === "42703" || first.error?.code === "PGRST200") ({ data } = await run(OLD_SELECT));
   if (!data) return null;
   const r = data as unknown as Row;
+  const artists = [...r.event_artists].sort((a, b) => a.position - b.position).filter((a) => a.artist);
+  const times = artists.map((a) => (a.set_start ? (a.set_end ? `${a.set_start}-${a.set_end}` : a.set_start) : null));
   const payload: EventPayload = {
     name: r.name,
     type: r.type as EventType,
@@ -51,7 +60,8 @@ export async function loadEventPayload(supabase: SupabaseClient, by: { slug: str
     province: (r.location?.province ?? "") as Province,
     country: r.location?.country?.trim() || "BE",
     genres: r.event_genres.flatMap((g) => (g.genre ? [g.genre.slug] : [])),
-    lineup: [...r.event_artists].sort((a, b) => a.position - b.position).flatMap((a) => (a.artist ? [a.artist.name] : [])),
+    lineup: artists.map((a) => a.artist!.name),
+    ...(times.some(Boolean) ? { lineup_times: times } : {}),
     organizer_name: null,
     ticket_url: r.ticket_url,
     website_url: r.website_url,
