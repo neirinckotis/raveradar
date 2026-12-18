@@ -21,7 +21,7 @@ type Row = {
   status: string;
   featured: boolean;
   organizer_id: string;
-  location: { name: string; street: string | null; postal_code: string | null; city: string; province: string } | null;
+  location: { name: string; street: string | null; postal_code: string | null; city: string; province: string; country: string | null } | null;
   organizer: { name: string } | null;
   event_genres: { genre: { slug: string } | null }[];
   event_artists: { position: number; artist: { name: string } | null }[];
@@ -29,7 +29,7 @@ type Row = {
 
 const SELECT = `id, slug, name, type, description, starts_at, ends_at, price_from, ticket_url, website_url, instagram, facebook,
   min_age, cover_url, status, featured, organizer_id,
-  location:locations ( name, street, postal_code, city, province ), organizer:organizers ( name ),
+  location:locations ( name, street, postal_code, city, province, country ), organizer:organizers ( name ),
   event_genres ( genre:genres ( slug ) ), event_artists ( position, artist:artists ( name ) )`;
 
 /** An existing event as form payload (for admin edits and organizer change requests). RLS decides what is visible. */
@@ -49,6 +49,7 @@ export async function loadEventPayload(supabase: SupabaseClient, by: { slug: str
     postal_code: r.location?.postal_code ?? null,
     city: r.location?.city ?? "",
     province: (r.location?.province ?? "") as Province,
+    country: r.location?.country?.trim() || "BE",
     genres: r.event_genres.flatMap((g) => (g.genre ? [g.genre.slug] : [])),
     lineup: [...r.event_artists].sort((a, b) => a.position - b.position).flatMap((a) => (a.artist ? [a.artist.name] : [])),
     organizer_name: null,

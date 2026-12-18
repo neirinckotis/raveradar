@@ -5,6 +5,7 @@ import type { GenreOption } from "@/lib/genres/groups";
 import { GenrePicker } from "@/components/forms/genre-picker";
 import type { EventFormValues, FieldErrors } from "@/lib/submissions/payload";
 import { EVENT_TYPES, PROVINCES } from "@/lib/taxonomy";
+import { COUNTRIES, countryName } from "@/lib/regions";
 import { FormSection, SelectField, TextArea, TextField } from "@/components/forms/fields";
 import { ImageUpload } from "@/components/forms/image-upload";
 import { FormMessage, SubmitButton } from "@/components/auth/ui";
@@ -107,17 +108,33 @@ export function EventForm({ action, initial, genres, organizers, allowOtherOrgan
         <TextField label="Locatie" name="venue" defaultValue={v.venue} error={e.venue} placeholder="bv. Club Vaag" maxLength={120} />
         <TextField label="Straat en huisnummer" name="street" optional defaultValue={v.street} error={e.street} maxLength={120} />
         <div className="grid gap-5 sm:grid-cols-[10rem_1fr]">
-          <TextField label="Postcode" name="postal_code" optional inputMode="numeric" defaultValue={v.postal_code} error={e.postal_code} maxLength={4} />
+          <TextField label="Postcode" name="postal_code" optional defaultValue={v.postal_code} error={e.postal_code} maxLength={10} />
           <TextField label="Stad of gemeente" name="city" defaultValue={v.city} error={e.city} maxLength={60} />
         </div>
-        <SelectField
-          label="Provincie"
-          name="province"
-          defaultValue={v.province}
-          error={e.province}
-          placeholder="Kies een provincie"
-          options={PROVINCES.map((p) => ({ value: p, label: p }))}
-        />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <SelectField
+            label="Land"
+            name="country"
+            defaultValue={v.country || "BE"}
+            error={e.country}
+            hint="Buiten België komt het event in de feed van Nederland of Rest van de wereld."
+            options={[
+              ...COUNTRIES.map((c) => ({ value: c.code, label: c.name })),
+              // A country an import found that is not in the list.
+              ...(v.country && v.country !== "BE" && !countryName(v.country) ? [{ value: v.country, label: v.province || v.country }] : []),
+            ]}
+          />
+          <SelectField
+            label="Provincie"
+            name="province"
+            hint="Enkel voor events in België."
+            defaultValue={v.country && v.country !== "BE" ? "" : v.province}
+            error={e.province}
+            placeholder="Kies een provincie"
+            options={PROVINCES.map((p) => ({ value: p, label: p }))}
+          />
+        </div>
+        {v.country && v.country !== "BE" && !countryName(v.country) && <input type="hidden" name="country_label" value={v.province} />}
       </FormSection>
 
       <FormSection title="Organisator en tickets">

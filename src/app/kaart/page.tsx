@@ -21,5 +21,6 @@ export default function MapPage() {
 
 async function MapWithEvents() {
   const [events, genres] = await Promise.all([getEvents(), getGenres()]);
-  return <EventMap events={events} genres={genres} />;
+  // The map is about Belgium; events abroad have their own feeds (/nederland, /wereld).
+  return <EventMap events={events.filter((e) => e.country === "BE")} genres={genres} />;
 }

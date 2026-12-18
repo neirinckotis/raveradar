@@ -64,8 +64,9 @@ export type CityOption = { name: string; slug: string };
  * other city that has events, alphabetically. A new city shows up by itself
  * as soon as one of its events is published.
  */
-export function cityOptions(events: { city: string }[]): CityOption[] {
-  const main = FEED_CITIES.map((c) => ({ name: c.name, slug: slugify(c.name) }));
+export function cityOptions(events: { city: string }[], { belgium = true }: { belgium?: boolean } = {}): CityOption[] {
+  // Abroad (Nederland, Rest van de wereld) there are no fixed cities: only the ones with events.
+  const main = belgium ? FEED_CITIES.map((c) => ({ name: c.name, slug: slugify(c.name) })) : [];
   const extra = new Map<string, string>();
   for (const e of events) {
     const name = canonicalCity(e.city);
