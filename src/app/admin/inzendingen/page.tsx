@@ -9,6 +9,7 @@ import { approveAllImports, reviewSubmission } from "@/lib/actions/admin";
 import type { EventPayload } from "@/lib/submissions/payload";
 import { formatDateTime, formatPrice, formatTimeRange } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { buttonClasses } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Inzendingen" };
 
@@ -27,11 +28,12 @@ type Row = {
   id: string;
   status: string;
   created_at: string;
+  updated_at: string;
   review_note: string | null;
   source: string;
   source_url: string | null;
   import_source: { name: string } | null;
-  payload: EventPayload;
+  payload: EventPayload & { admin_edited?: boolean };
   target_event_id: string | null;
   submitter: { display_name: string | null } | null;
   organizer: { name: string; status: string } | null;
@@ -56,7 +58,7 @@ async function Submissions({ searchParams }: { searchParams: PageProps<"/admin/i
   const { data, error } = await admin.supabase
     .from("event_submissions")
     .select(
-      `id, status, created_at, review_note, source, source_url, payload, target_event_id,
+      `id, status, created_at, updated_at, review_note, source, source_url, payload, target_event_id,
        import_source:import_sources ( name ),
        submitter:profiles!event_submissions_submitted_by_fkey ( display_name ),
        organizer:organizers ( name, status ),
@@ -87,8 +89,19 @@ async function Submissions({ searchParams }: { searchParams: PageProps<"/admin/i
     );
   }
 
+  const notice = params.goedgekeurd
+    ? "Aangepast, goedgekeurd en online gezet."
+    : params.aangepast
+      ? "Je wijzigingen zijn bewaard. De inzending staat nog bij Te keuren."
+      : null;
+
   return (
     <>
+      {notice && (
+        <p role="status" className="mb-6 rounded-md border border-lime/40 bg-lime/10 px-4 py-3 text-sm text-lime">
+          {notice}
+        </p>
+      )}
       <div className="mb-6 flex flex-wrap gap-2">
         {TABS.map((t) => (
           <Link
@@ -121,7 +134,7 @@ async function Submissions({ searchParams }: { searchParams: PageProps<"/admin/i
             const p = r.payload;
             const dups = duplicates.get(r.id) ?? [];
             return (
-              <li key={r.id} className="rounded-lg border border-line bg-surface p-5 sm:p-6">
+              <li key={r.id} id={`inzending-${r.id}`} className="scroll-mt-24 rounded-lg border border-line bg-surface p-5 sm:p-6">
                 <div className="flex flex-col gap-5 md:flex-row">
                   {p.cover_url && (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -130,6 +143,7 @@ async function Submissions({ searchParams }: { searchParams: PageProps<"/admin/i
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusTag status={r.status} />
+                      {p.admin_edited && <span className="rounded-full border border-line-strong px-2 py-0.5 text-xs text-silver">Aangepast door beheer</span>}
                       {r.target && (
                         <span className="text-sm text-lime">
                           Wijziging voor{" "}
@@ -246,6 +260,14 @@ async function Submissions({ searchParams }: { searchParams: PageProps<"/admin/i
                     <Submit name="decision" value="approve">
                       Goedkeuren
                     </Submit>
+                    {/* v: a new URL after every change, so the browser never reuses an older copy of the form. */}
+                    <Link
+                      href={`/admin/inzendingen/bewerken?id=${r.id}&v=${Date.parse(r.updated_at)}`}
+                      prefetch={false}
+                      className={buttonClasses({ variant: "secondary", size: "sm" })}
+                    >
+                      Aanpassen
+                    </Link>
                     <Submit name="decision" value="reject" variant="outline">
                       Afwijzen
                     </Submit>

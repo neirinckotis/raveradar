@@ -2,7 +2,7 @@
 
 import { ARTIST_TYPES, PLATFORMS, toCountryCode, toVerification, validLink, type Platform } from "@/lib/artists/profile";
 import { redirect } from "next/navigation";
-import { refresh, updateTag } from "next/cache";
+import { refresh, revalidatePath, updateTag } from "next/cache";
 import { getAdmin } from "@/lib/auth/server";
 import { getGenres } from "@/lib/genres/queries";
 import { parseEventForm } from "@/lib/submissions/payload";
@@ -49,6 +49,60 @@ export async function rejectSubmission(_: ActionResult, f: FormData): Promise<Ac
 
 export async function reviewSubmission(state: ActionResult, f: FormData): Promise<ActionResult> {
   return f.get("decision") === "approve" ? approveSubmission(state, f) : rejectSubmission(state, f);
+}
+
+/**
+ * Saves the admin's changes to a pending submission and, with intent=approve,
+ * puts it online right away. Fields the form does not know (import bookkeeping)
+ * are kept. admin_edited stops the nightly genre step from overwriting the edit.
+ */
+export async function saveSubmission(state: EventFormState, f: FormData): Promise<EventFormState> {
+  const attempt = (state.attempt ?? 0) + 1;
+  const supabase = await admin();
+  const subId = id(f, "submission_id");
+  const { data: sub, error: loadError } = await supabase
+    .from("event_submissions")
+    .select("id, status, payload")
+    .eq("id", subId)
+    .maybeSingle();
+  if (loadError || !sub) return { errors: { form: "Deze inzending werd niet gevonden." }, attempt };
+  const old = (sub.payload ?? {}) as Record<string, unknown>;
+  const genres = (await getGenres()).map((g) => g.slug);
+  const parsed = parseEventForm(f, genres, {
+    requireFuture: false,
+    keepCover: typeof old.cover_url === "string" ? old.cover_url : null,
+  });
+  if (!parsed.ok) return { errors: parsed.errors, values: parsed.values, attempt };
+  if (sub.status !== "pending") return { errors: { form: "Deze inzending is al behandeld." }, values: parsed.values, attempt };
+
+  const { error } = await supabase
+    .from("event_submissions")
+    .update({ payload: { ...old, ...parsed.payload, admin_edited: true }, organizer_id: parsed.organizerId })
+    .eq("id", subId)
+    .eq("status", "pending");
+  if (error) return { errors: { form: `Opslaan lukte niet: ${dbError(error)}` }, values: parsed.values, attempt };
+
+  // Drop cached copies of the list and the edit page so they show the new values.
+  revalidatePath("/admin/inzendingen", "layout");
+
+  if (f.get("intent") !== "approve") {
+    redirect(`/admin/inzendingen?aangepast=${subId}#inzending-${subId}`);
+  }
+
+  const { data: eventId, error: approveError } = await supabase.rpc("admin_approve_submission", { sub: subId, note: null });
+  if (approveError) {
+    return { errors: { form: `Je wijzigingen zijn bewaard, maar goedkeuren lukte niet: ${dbError(approveError)}` }, values: parsed.values, attempt };
+  }
+  // Mark the event as hand-edited so the nightly genre step leaves it alone
+  // (it skips events changed more than 10 seconds after its own last run).
+  if (eventId) {
+    await supabase
+      .from("events")
+      .update({ auto_genres_at: new Date(Date.now() - 60_000).toISOString() })
+      .eq("id", eventId as string);
+  }
+  publicDataChanged("artists", "organizers");
+  redirect(`/admin/inzendingen?goedgekeurd=${subId}`);
 }
 
 // ---------- events ----------
