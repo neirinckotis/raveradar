@@ -1,56 +1,29 @@
 [
   {
-    "name": "TRAUM",
-    "url": "https://traumclub.com/",
-    "organizer_name": "TRAUM",
-    "venue": "TRAUM",
+    "name": "AFAS Dome",
+    "url": "https://www.afas-dome.be/kalender",
+    "organizer_name": null,
+    "venue": "AFAS Dome",
     "city": "Antwerpen",
     "province": "Antwerpen",
     "genres": []
   },
   {
-    "name": "Club Wintercircus",
-    "url": "https://www.clubwintercircus.be/",
-    "organizer_name": "Club Wintercircus",
-    "venue": "Club Wintercircus",
-    "city": "Gent",
-    "province": "Oost-Vlaanderen",
-    "genres": []
-  },
-  {
-    "name": "C12",
-    "url": "https://c12space.com/agenda",
-    "organizer_name": "C12",
-    "venue": "C12",
-    "city": "Brussel",
-    "province": "Brussel",
-    "genres": []
-  },
-  {
-    "name": "Kinky Star",
-    "url": "https://www.kinkystar.com/en",
-    "organizer_name": "Kinky Star",
-    "venue": "Kinky Star",
-    "city": "Gent",
-    "province": "Oost-Vlaanderen",
-    "genres": []
-  },
-  {
-    "name": "agenda.brussels",
-    "url": "https://api.agenda.brussels/events",
+    "name": "Lotto Arena",
+    "url": "https://www.lotto-arena.be/kalender",
     "organizer_name": null,
-    "venue": null,
-    "city": "Brussel",
-    "province": "Brussel",
+    "venue": "Lotto Arena",
+    "city": "Antwerpen",
+    "province": "Antwerpen",
     "genres": []
   },
   {
-    "name": "UiTdatabank",
-    "url": "https://search.uitdatabank.be/events/",
-    "organizer_name": null,
-    "venue": null,
-    "city": null,
-    "province": null,
+    "name": "Extrema",
+    "url": "https://www.extrema.be/",
+    "organizer_name": "Extrema",
+    "venue": "De Plas",
+    "city": "Houthalen-Helchteren",
+    "province": "Limburg",
     "genres": []
   }
 ]
