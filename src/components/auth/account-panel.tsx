@@ -25,7 +25,7 @@ export function AccountPanel() {
   const params = useSearchParams();
   const saved = useFavoriteIds();
   const followed = useFollowedIds();
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [loadedProfile, setProfile] = useState<Profile | null>(null);
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(
     params.get("wachtwoord") === "ok" ? { tone: "success", text: "Je nieuwe wachtwoord is opgeslagen." } : null,
   );
@@ -58,7 +58,7 @@ export function AccountPanel() {
     if (auth.status === "out") router.replace("/inloggen?volgende=/account");
   }, [auth.status, router]);
 
-  if (auth.status !== "in" || !profile) {
+  if (auth.status !== "in" || !loadedProfile) {
     return (
       <div className="flex flex-col gap-4">
         {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
@@ -67,6 +67,8 @@ export function AccountPanel() {
     );
   }
   const { userId: uid, email } = auth;
+  // "Bekijk als gebruiker": show the account page exactly as a normal raver sees it.
+  const profile: Profile = auth.viewingAsUser ? { ...loadedProfile, role: "user" } : loadedProfile;
 
   async function saveName(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
