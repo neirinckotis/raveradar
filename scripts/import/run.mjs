@@ -202,6 +202,22 @@ async function main() {
   const only = process.env.ONLY_SOURCE?.trim().toLowerCase();
   if (only) sources = sources.filter((s) => s.name.toLowerCase().includes(only));
 
+  // Test runs: "dump": [urls] prints those pages' HTML in the log, to write a reader for a new site.
+  if (probe) {
+    for (const source of sources) {
+      for (const url of source.dump ?? []) {
+        try {
+          const r = await politeGet(url);
+          console.log(`===== DUMP ${url} (status ${r.status}, ${r.text.length} tekens) =====`);
+          const html = r.text.replace(/<script(?![^>]*ld\+json)[\s\S]*?<\/script>/gi, "<script/>").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<svg[\s\S]*?<\/svg>/gi, "<svg/>").replace(/\s+/g, " ");
+          for (let i = 0; i < Math.min(html.length, 60000); i += 2000) console.log(`DUMP| ${html.slice(i, i + 2000)}`);
+        } catch (e) {
+          console.log(`===== DUMP ${url}: ${e.message}`);
+        }
+      }
+    }
+  }
+
   let totalNew = 0;
   for (const source of sources) {
     const started = Date.now();

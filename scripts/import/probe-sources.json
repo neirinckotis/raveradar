@@ -1,29 +1,43 @@
 [
   {
-    "name": "AFAS Dome",
-    "url": "https://www.afas-dome.be/kalender",
-    "organizer_name": null,
-    "venue": "AFAS Dome",
-    "city": "Antwerpen",
-    "province": "Antwerpen",
-    "genres": []
+    "name": "Verknipt",
+    "url": "https://www.verknipt.org/",
+    "organizer_name": "Verknipt",
+    "venue": null,
+    "city": null,
+    "province": null,
+    "genres": [],
+    "dump": [
+      "https://www.verknipt.org/",
+      "https://www.verknipt.org/nye-eindhoven/",
+      "https://www.verknipt.org/oberhausen/"
+    ]
   },
   {
-    "name": "Lotto Arena",
-    "url": "https://www.lotto-arena.be/kalender",
-    "organizer_name": null,
-    "venue": "Lotto Arena",
-    "city": "Antwerpen",
-    "province": "Antwerpen",
-    "genres": []
+    "name": "Rotterdam Rave",
+    "url": "https://www.rotterdamrave.com/events",
+    "organizer_name": "Rotterdam Rave",
+    "venue": null,
+    "city": "Rotterdam",
+    "province": null,
+    "genres": [],
+    "dump": [
+      "https://www.rotterdamrave.com/events",
+      "https://www.rotterdamrave.com/events/duro-rotterdam-rave-2027"
+    ]
   },
   {
-    "name": "Extrema",
-    "url": "https://www.extrema.be/",
-    "organizer_name": "Extrema",
-    "venue": "De Plas",
-    "city": "Houthalen-Helchteren",
-    "province": "Limburg",
-    "genres": []
+    "name": "Tegendraads",
+    "url": "https://wijzijntegendraads.nl/",
+    "organizer_name": "Tegendraads",
+    "venue": null,
+    "city": null,
+    "province": null,
+    "genres": [],
+    "dump": [
+      "https://wijzijntegendraads.nl/",
+      "https://wijzijntegendraads.nl/indoor/",
+      "https://wijzijntegendraads.nl/tegenstrijdig/"
+    ]
   }
 ]
