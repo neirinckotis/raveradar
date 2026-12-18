@@ -29,7 +29,6 @@ import type { EventSummary } from "@/lib/events/types";
 import { formatBadge, formatDay, formatLongDay, formatPrice, formatTimeRange } from "@/lib/format";
 import { slugify } from "@/lib/taxonomy";
 import { buttonClasses } from "@/components/ui/button";
-import { findFeedCity } from "@/lib/locations";
 import { cn } from "@/lib/cn";
 import { eventPoint, routeLinks } from "@/lib/geo";
 
@@ -130,7 +129,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
             </li>
             <ChevronRightIcon className="size-4" aria-hidden="true" />
             <li>
-              {findFeedCity(slugify(event.city)) ? (
+              {event.city ? (
                 <Link href={`/?stad=${slugify(event.city)}`} className="hover:text-white">
                   {event.city}
                 </Link>
