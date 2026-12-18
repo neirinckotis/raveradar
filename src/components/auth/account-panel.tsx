@@ -14,6 +14,7 @@ import { CheckIcon, HeadphonesIcon, HeartIcon, LogoutIcon, PencilIcon, PlusIcon,
 import { useAuth } from "./auth-provider";
 import { FormMessage, TextLink } from "./ui";
 import { ProfileSettings } from "@/components/profile/profile-settings";
+import { Friends } from "@/components/profile/friends";
 
 type Profile = { display_name: string | null; avatar_url: string | null; role: "user" | "organizer" | "admin" };
 
@@ -203,6 +204,8 @@ export function AccountPanel() {
       </section>
 
       <ProfileSettings userId={uid} />
+
+      <Friends />
 
       <section className="grid gap-4 sm:grid-cols-2">
         <Link href="/favorieten" className="flex items-center gap-4 rounded-lg border border-line bg-surface p-5 hover:border-lime">
