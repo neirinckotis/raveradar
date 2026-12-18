@@ -17,6 +17,7 @@ import { ArrowRightIcon, ChevronRightIcon, ClockIcon, MapPinIcon, NavigationIcon
 import { cn } from "@/lib/cn";
 import { ClubMap, type ClubPin } from "./club-map";
 import { isRoundLogo } from "@/lib/logo";
+import { REGIONS, regionOf, type RegionKey } from "@/lib/regions";
 
 const TIMES = TIME_FILTERS.filter((t) => t.value !== "eigen");
 
@@ -54,8 +55,16 @@ function initials(name: string) {
  * Map page in the spirit of Studentenfeesten's "Spots": a list of clubs on the
  * left (search, city pills with counts, cards) and the club map on the right.
  */
-export function EventMap({ events, genres }: { events: EventSummary[]; genres: GenreOption[] }) {
+export function EventMap({ events: allEvents, genres }: { events: EventSummary[]; genres: GenreOption[] }) {
   const { params, update } = useQueryState();
+  // Country pills: België, plus Nederland / Rest van de wereld only while they have events (like the feeds).
+  const regions = useMemo(
+    () => REGIONS.filter((r) => r.key === "belgie" || allEvents.some((e) => regionOf(e.country) === r.key)),
+    [allEvents],
+  );
+  const landParam = params.get("land");
+  const region: RegionKey = regions.find((r) => r.key === landParam)?.key ?? "belgie";
+  const events = useMemo(() => allEvents.filter((e) => regionOf(e.country) === region), [allEvents, region]);
   const [selected, setSelected] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [now, setNow] = useState<Date | null>(null);
@@ -153,7 +162,7 @@ export function EventMap({ events, genres }: { events: EventSummary[]; genres: G
     return m;
   }, [allClubs]);
   // Antwerpen, Gent, Brussel + every other city with events, so a new city gets its own pill.
-  const cities = useMemo(() => cityOptions(events), [events]);
+  const cities = useMemo(() => cityOptions(events, { belgium: region === "belgie" }), [events, region]);
   const city = cities.find((c) => c.slug === citySlug);
   const clubs = useMemo(() => (city ? allClubs.filter((c) => slugify(c.city) === citySlug) : allClubs), [allClubs, city, citySlug]);
   const totalEvents = clubs.reduce((n, c) => n + c.events.length, 0);
@@ -194,7 +203,29 @@ export function EventMap({ events, genres }: { events: EventSummary[]; genres: G
           />
         </form>
 
-        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Stad">
+        {regions.length > 1 && (
+          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Land">
+            {regions.map((r) => (
+              <button
+                key={r.key}
+                type="button"
+                aria-pressed={region === r.key}
+                onClick={() => {
+                  setSelected(null);
+                  setMe(null);
+                  update({ land: r.key === "belgie" ? null : r.key, stad: null });
+                }}
+                className={cn(
+                  "inline-flex h-10 items-center rounded-full border px-4 text-xs font-semibold uppercase tracking-wide transition-colors",
+                  region === r.key ? "border-lime text-lime" : "border-line-strong text-white hover:border-silver",
+                )}
+              >
+                {r.name}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className={cn("flex flex-wrap gap-2", regions.length > 1 ? "mt-2" : "mt-4")} role="group" aria-label="Stad">
           <CityPill
             active={!city}
             label="Alles"
@@ -269,7 +300,7 @@ export function EventMap({ events, genres }: { events: EventSummary[]; genres: G
       {/* ---------- map ---------- */}
       <div className="order-1 p-3 sm:p-4 lg:order-2 lg:min-w-0 lg:flex-1 lg:py-6 lg:pl-0 lg:pr-6">
         <div className="relative isolate h-[50dvh] min-h-[320px] overflow-hidden rounded-lg border border-line bg-midnight lg:h-full">
-          <ClubMap pins={clubs} selected={selected} onSelect={setSelected} me={me} />
+          <ClubMap pins={clubs} selected={selected} onSelect={setSelected} me={me} region={region} />
         </div>
       </div>
     </div>
