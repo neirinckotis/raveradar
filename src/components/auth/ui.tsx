@@ -41,9 +41,21 @@ export function Field({ label, hint, id, className, ...props }: ComponentProps<"
   );
 }
 
-export function SubmitButton({ pending, children, className }: { pending: boolean; children: ReactNode; className?: string }) {
+export function SubmitButton({
+  pending,
+  children,
+  className,
+  name,
+  value,
+}: {
+  pending: boolean;
+  children: ReactNode;
+  className?: string;
+  name?: string;
+  value?: string;
+}) {
   return (
-    <button type="submit" disabled={pending} aria-busy={pending} className={buttonClasses({ size: "lg", className: cn("w-full", className) })}>
+    <button type="submit" name={name} value={value} disabled={pending} aria-busy={pending} className={buttonClasses({ size: "lg", className: cn("w-full", className) })}>
       {pending ? (
         <>
           <LogoLoader size={18} label="" tone="current" /> Even geduld…

@@ -266,6 +266,7 @@ async function main() {
 
   let subsChanged = 0;
   for (const s of subs) {
+    if (s.payload?.admin_edited) continue; // genres chosen by hand in Beheer
     const g = eventGenres(s.payload?.name, s.payload?.lineup ?? []);
     if (!g || same(g, s.payload?.genres ?? [])) continue;
     await db(`event_submissions?id=eq.${s.id}`, {

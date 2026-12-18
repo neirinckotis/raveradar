@@ -8,6 +8,7 @@ import { EVENT_TYPES, PROVINCES } from "@/lib/taxonomy";
 import { FormSection, SelectField, TextArea, TextField } from "@/components/forms/fields";
 import { ImageUpload } from "@/components/forms/image-upload";
 import { FormMessage, SubmitButton } from "@/components/auth/ui";
+import { buttonClasses } from "@/components/ui/button";
 
 export type EventFormState = { errors?: FieldErrors; values?: EventFormValues; attempt?: number };
 
@@ -25,9 +26,13 @@ type Props = {
   hidden?: Record<string, string>;
   /** Shown above the submit button. */
   footnote?: string;
+  /** name/value sent with the main submit button (to tell several buttons apart). */
+  submitValue?: { name: string; value: string };
+  /** A second, outlined submit button next to the main one. */
+  secondarySubmit?: { label: string; name: string; value: string };
 };
 
-export function EventForm({ action, initial, genres, organizers, allowOtherOrganizer = false, uploadFolder, submitLabel, hidden, footnote }: Props) {
+export function EventForm({ action, initial, genres, organizers, allowOtherOrganizer = false, uploadFolder, submitLabel, hidden, footnote, submitValue, secondarySubmit }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
   const v = state.values ?? initial;
   const e = state.errors ?? {};
@@ -158,9 +163,22 @@ export function EventForm({ action, initial, genres, organizers, allowOtherOrgan
       </FormSection>
 
       {footnote && <p className="text-sm text-silver">{footnote}</p>}
-      <SubmitButton pending={pending} className="sm:w-auto sm:self-start">
-        {submitLabel}
-      </SubmitButton>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <SubmitButton pending={pending} className="sm:w-auto" name={submitValue?.name} value={submitValue?.value}>
+          {submitLabel}
+        </SubmitButton>
+        {secondarySubmit && (
+          <button
+            type="submit"
+            name={secondarySubmit.name}
+            value={secondarySubmit.value}
+            disabled={pending}
+            className={buttonClasses({ variant: "outline", size: "lg", className: "w-full sm:w-auto" })}
+          >
+            {secondarySubmit.label}
+          </button>
+        )}
+      </div>
     </form>
   );
 }

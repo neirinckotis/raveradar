@@ -182,7 +182,7 @@ function socialUrl(value: string, host: string) {
 export function parseEventForm(
   f: FormData,
   allowedGenres: string[],
-  { requireFuture = true }: { requireFuture?: boolean } = {},
+  { requireFuture = true, keepCover }: { requireFuture?: boolean; /** An existing cover that may stay even if it is not in our storage. */ keepCover?: string | null } = {},
 ): { ok: true; payload: EventPayload; organizerId: string | null; values: EventFormValues } | { ok: false; errors: FieldErrors; values: EventFormValues } {
   const values: EventFormValues = {
     name: str(f, "name", 140),
@@ -228,7 +228,11 @@ export function parseEventForm(
   const instagram = socialUrl(values.instagram, "instagram.com");
   const facebook = socialUrl(values.facebook, "facebook.com");
   // Covers must be uploaded to our own storage (no hotlinking images from other sites).
-  const cover = values.cover_url ? (values.cover_url.startsWith(mediaUrl("")) ? values.cover_url : undefined) : null;
+  const cover = values.cover_url
+    ? values.cover_url.startsWith(mediaUrl("")) || values.cover_url === keepCover
+      ? values.cover_url
+      : undefined
+    : null;
   if (ticket === undefined) errors.ticket_url = "Dit is geen geldige link.";
   if (website === undefined) errors.website_url = "Dit is geen geldige link.";
   if (instagram === undefined) errors.instagram = "Geef een Instagram-link of gebruikersnaam.";
