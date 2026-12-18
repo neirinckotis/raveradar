@@ -170,9 +170,9 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
           )}
         </div>
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12">
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12">
           {/* Title block */}
-          <header className="flex flex-col gap-4">
+          <header className="flex min-w-0 flex-col gap-4">
             <ul className="flex flex-wrap gap-1.5" aria-label="Labels">
               <li>
                 <Tag tone="accent" className="uppercase">
@@ -187,7 +187,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
                 </li>
               ))}
             </ul>
-            <h1 className="text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">{event.name}</h1>
+            <h1 className="break-words text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">{event.name}</h1>
             <div className="flex flex-col gap-2 text-[17px]">
               <p className="flex items-center gap-2.5 font-medium text-lime">
                 <CalendarIcon className="size-5 shrink-0" />
@@ -209,7 +209,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
           </header>
 
           {/* Ticket panel: right column on desktop, right under the title on phones */}
-          <aside className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <aside className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <div className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-8">
               <div className="hidden items-center gap-4 lg:flex">
                 <div className="grid w-14 shrink-0 place-items-center rounded-md border border-line-strong py-1.5 text-center leading-tight">
@@ -264,7 +264,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
           </aside>
 
           {/* Details */}
-          <div className="flex flex-col gap-10">
+          <div className="flex min-w-0 flex-col gap-10">
             {event.isDemo && (
               <DemoNotice text="Dit is een fictief demo-event om het ontwerp te tonen. Naam, locatie, adres, organisator en DJ's bestaan niet." />
             )}
