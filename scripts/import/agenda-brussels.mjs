@@ -104,6 +104,8 @@ export async function agendaBrusselsEvents(source) {
         for (const o of asSchemaEvents(e)) {
           const r = toPayload(o, o.url, source);
           if (r.skip) { skip(r.skip); continue; }
+          // agenda.brussels only publishes the agenda: the organizer is the one it names, else the venue.
+          r.payload.organizer_name = tr(e.organizer?.translations)?.name?.trim() || r.payload.venue;
           found.set(r.external_id, r);
         }
       }
