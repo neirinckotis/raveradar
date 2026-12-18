@@ -6,6 +6,7 @@ import { ArtistAvatar } from "@/components/artists/artist-avatar";
 import { buttonClasses } from "@/components/ui/button";
 import { PageLoader } from "@/components/ui/logo-loader";
 import { getBrowserClient } from "@/lib/supabase/client";
+import { FriendButton } from "./friend-button";
 
 type PublicProfileData = {
   username: string;
@@ -69,6 +70,9 @@ export function PublicProfile({ params }: { params: Promise<{ naam: string }> })
           <p className="mt-1 text-silver">
             @{p.username} · Raver sinds {monthYear.format(new Date(p.member_since))}
           </p>
+          <div className="mt-4">
+            <FriendButton username={p.username} />
+          </div>
         </div>
       </header>
 
