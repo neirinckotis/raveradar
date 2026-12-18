@@ -1,11 +1,20 @@
 [
   {
-    "name": "Rave Rebels",
-    "url": "https://raverebels.com/",
-    "organizer_name": "Rave Rebels",
-    "venue": "ING Arena",
-    "city": "Brussel",
-    "province": "Brussel",
+    "name": "AFAS Dome",
+    "url": "https://www.afas-dome.be/kalender",
+    "organizer_name": null,
+    "venue": "AFAS Dome",
+    "city": "Antwerpen",
+    "province": "Antwerpen",
+    "genres": []
+  },
+  {
+    "name": "Lotto Arena",
+    "url": "https://www.lotto-arena.be/kalender",
+    "organizer_name": null,
+    "venue": "Lotto Arena",
+    "city": "Antwerpen",
+    "province": "Antwerpen",
     "genres": []
   },
   {
