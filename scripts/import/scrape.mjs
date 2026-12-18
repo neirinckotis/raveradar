@@ -501,6 +501,8 @@ export function cleanTitle(raw, source) {
 // Venues that also program bands, talks or exhibitions: only their DJ / club nights are kept.
 const DANCE_ONLY_HOSTS = /(^|\.)kinkystar\.com$/i;
 const DANCE_NIGHT = /\b(dj'?s?|dj-?set|b2b|techno|house|disco|club ?night|clubnacht|rave|dance|electro\w*|drum ?(&|and|n) ?bass|dnb|jungl\w*|garage|breaks?|trance|acid|ebm|afterparty|all night long)\b/i;
+// Websites of one yearly event, where the homepage is the event page.
+const SINGLE_EVENT_HOSTS = /(^|\.)(raverebels\.com|extrema\.be)$/i;
 // On the venue's own event page: its "Club Night" label or a DJ in the line-up.
 const DJ_PAGE = /\b(club ?night|clubnacht|dj'?s?|dj-?set|b2b|all night long)\b/i;
 const danceOnly = (source) => {
@@ -984,6 +986,19 @@ export async function scrapeSource(source) {
           }
         } catch {
           // no such plugin
+        }
+      }
+
+      // Sites of a single yearly event (a festival): the homepage itself is the event page.
+      if (!found.size && SINGLE_EVENT_HOSTS.test(new URL(page.url).hostname)) {
+        const h = heuristicEvent(page.text);
+        if (h) {
+          if (!h.performer) {
+            const names = lineupFromHtml(page.text);
+            if (names.length) h.performer = names;
+          }
+          take([h], page.url);
+          if (found.size) method = "homepage";
         }
       }
 
