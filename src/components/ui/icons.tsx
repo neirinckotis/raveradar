@@ -256,3 +256,11 @@ export const EyeIcon = (p: SVGProps<SVGSVGElement>) => (
     <circle cx="12" cy="12" r="3" />
   </Icon>
 );
+export const SwapIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M4 8h14" />
+    <path d="m14 4 4 4-4 4" />
+    <path d="M20 16H6" />
+    <path d="m10 12-4 4 4 4" />
+  </Icon>
+);
