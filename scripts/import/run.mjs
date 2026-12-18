@@ -12,6 +12,7 @@ import { isTicketmaster, ticketmasterEvents } from "./ticketmaster.mjs";
 import { isUitdatabank, uitdatabankEvents } from "./uitdatabank.mjs";
 import { isAgendaBrussels, agendaBrusselsEvents } from "./agenda-brussels.mjs";
 import { isBeat, beatEvents } from "./beat.mjs";
+import { isRotterdamRave, isTegendraads, rotterdamRaveEvents, tegendraadsEvents } from "./sites.mjs";
 
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://xnhpuxfkuzzedrbayqnj.supabase.co";
 const KEY = process.env.SUPABASE_SECRET_KEY || "";
@@ -202,6 +203,22 @@ async function main() {
   const only = process.env.ONLY_SOURCE?.trim().toLowerCase();
   if (only) sources = sources.filter((s) => s.name.toLowerCase().includes(only));
 
+  // Test runs: "dump": [urls] prints those pages' HTML in the log, to write a reader for a new site.
+  if (probe) {
+    for (const source of sources) {
+      for (const url of source.dump ?? []) {
+        try {
+          const r = await politeGet(url);
+          console.log(`===== DUMP ${url} (status ${r.status}, ${r.text.length} tekens) =====`);
+          const html = r.text.replace(/<script(?![^>]*ld\+json)[\s\S]*?<\/script>/gi, "<script/>").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<svg[\s\S]*?<\/svg>/gi, "<svg/>").replace(/\s+/g, " ");
+          for (let i = 0; i < Math.min(html.length, 60000); i += 2000) console.log(`DUMP| ${html.slice(i, i + 2000)}`);
+        } catch (e) {
+          console.log(`===== DUMP ${url}: ${e.message}`);
+        }
+      }
+    }
+  }
+
   let totalNew = 0;
   for (const source of sources) {
     const started = Date.now();
@@ -209,6 +226,8 @@ async function main() {
       : isUitdatabank(source) ? await uitdatabankEvents(source)
       : isAgendaBrussels(source) ? await agendaBrusselsEvents(source)
       : isBeat(source) ? await beatEvents(source)
+      : isRotterdamRave(source) ? await rotterdamRaveEvents(source)
+      : isTegendraads(source) ? await tegendraadsEvents(source)
       : await scrapeSource(source);
     const secs = ((Date.now() - started) / 1000).toFixed(0);
     let result = { new: 0, known: 0, duplicates: 0 };
