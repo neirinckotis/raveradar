@@ -104,6 +104,46 @@ async function backfillOrganizers(source, found) {
   return n;
 }
 
+/**
+ * The main picture of a club's own website (its og:image), used for events that have no poster.
+ * Not for agendas and APIs that cover many venues: one picture would be wrong for all of them.
+ */
+const sourceImages = new Map();
+async function sourceImage(source) {
+  if (isTicketmaster(source) || isUitdatabank(source) || isAgendaBrussels(source)) return null;
+  if (sourceImages.has(source.id ?? source.name)) return sourceImages.get(source.id ?? source.name);
+  let url = null;
+  try {
+    const home = new URL(source.url).origin + "/";
+    const r = await politeGet(home);
+    const src = r.status < 400 ? pageImage(r.text) : null;
+    url = src ? new URL(src, r.url).toString() : null;
+  } catch {
+    url = null;
+  }
+  sourceImages.set(source.id ?? source.name, url);
+  return url;
+}
+
+/** Waiting imports of this source without any picture get the club's default picture. */
+async function backfillDefaultImage(source) {
+  const subs = await db(`event_submissions?select=id,payload&status=eq.pending&import_source_id=eq.${source.id}&limit=500`);
+  const bare = subs.filter((s) => !s.payload?.cover_url);
+  if (!bare.length) return 0;
+  const img = await sourceImage(source);
+  if (!img) return 0;
+  const mirrored = await mirrorImage(img, { supabaseUrl: SUPABASE_URL, key: KEY });
+  if (!mirrored) return 0;
+  for (const s of bare) {
+    await db(`event_submissions?id=eq.${s.id}`, {
+      method: "PATCH",
+      headers: { prefer: "return=minimal" },
+      body: JSON.stringify({ payload: { ...s.payload, cover_url: mirrored } }),
+    });
+  }
+  return bare.length;
+}
+
 /** Earlier imports (waiting or already on the site) without a line-up get the one found now. */
 let importedEvents = null;
 async function backfillLineups(source, found) {
@@ -163,7 +203,10 @@ async function main() {
     let result = { new: 0, known: 0, duplicates: 0 };
     let error = r.error;
     if (!probe) {
+      // Clubs without posters (like TRAUM): their own website picture is the default.
+      const fallback = r.events.some((e) => !e.payload.cover_url) ? await sourceImage(source) : null;
       for (const e of r.events) {
+        if (!e.payload.cover_url && fallback) e.payload.cover_url = fallback;
         if (e.payload.cover_url) e.payload.cover_url = await mirrorImage(e.payload.cover_url, { supabaseUrl: SUPABASE_URL, key: KEY });
       }
       try {
@@ -176,6 +219,12 @@ async function main() {
       }
     }
     if (!probe && r.events.length) {
+      try {
+        const n = await backfillDefaultImage(source);
+        if (n) r.log.push(`standaardfoto gezet bij ${n} events`);
+      } catch (e) {
+        console.log(`${source.name}: standaardfoto mislukt: ${e.message}`);
+      }
       try {
         const n = await backfillLineups(source, r.events);
         if (n) r.log.push(`line-up aangevuld bij ${n} events`);
