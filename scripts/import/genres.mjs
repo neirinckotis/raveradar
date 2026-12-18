@@ -5,6 +5,7 @@
 //    Lookups are kept in dj_genre_lookups so each DJ is only looked up once a month.
 // 2. Waiting imports (Inzendingen) and imported events on the site get the genres of their DJ's
 //    (plus a genre named in the title). Events an admin edited by hand are left alone.
+import { lineupNames } from "./lineup.mjs";
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://xnhpuxfkuzzedrbayqnj.supabase.co";
 const KEY = process.env.SUPABASE_SECRET_KEY || "";
 const UA = "RavesBeBot/1.0 (+https://raves.be)";
@@ -200,7 +201,7 @@ async function main() {
 
   // Every DJ name we need genres for.
   const names = new Map();
-  for (const s of subs) for (const n of s.payload?.lineup ?? []) names.set(slugify(n), n);
+  for (const s of subs) for (const n of (s.payload?.lineup ?? []).flatMap(lineupNames)) names.set(slugify(n), n);
   for (const e of events) for (const ea of e.event_artists ?? []) if (ea.artist) names.set(slugify(ea.artist.name), ea.artist.name);
   names.delete("");
 
@@ -267,7 +268,7 @@ async function main() {
   let subsChanged = 0;
   for (const s of subs) {
     if (s.payload?.admin_edited) continue; // genres chosen by hand in Beheer
-    const g = eventGenres(s.payload?.name, s.payload?.lineup ?? []);
+    const g = eventGenres(s.payload?.name, (s.payload?.lineup ?? []).flatMap(lineupNames));
     if (!g || same(g, s.payload?.genres ?? [])) continue;
     await db(`event_submissions?id=eq.${s.id}`, {
       method: "PATCH",
