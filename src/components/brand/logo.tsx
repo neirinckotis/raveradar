@@ -27,7 +27,7 @@ type Props = {
   title?: string;
 };
 
-/** Full horizontal logo: four-bar icon + Raves.be wordmark. */
+/** Full horizontal logo: five-bar icon + Raves.be wordmark. */
 export function Logo({ tone = "brand", className, title = "Raves.be" }: Props) {
   return (
     <svg
@@ -46,7 +46,7 @@ export function Logo({ tone = "brand", className, title = "Raves.be" }: Props) {
   );
 }
 
-/** Four-bar icon without wordmark. Always exactly four bars. */
+/** Five-bar icon without wordmark. */
 export function LogoIcon({ tone = "brand", className, title = "Raves.be" }: Props) {
   return (
     <svg

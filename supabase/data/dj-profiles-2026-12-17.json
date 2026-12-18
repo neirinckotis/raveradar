@@ -1,0 +1,1602 @@
+{
+ "checked": "2026-12-17",
+ "newGenres": [
+  {
+   "name": "Acidcore",
+   "group": "Free Tek / Underground",
+   "why": "Savage Nihilism and Wonka (Cult Collective) play acidcore/tekno."
+  },
+  {
+   "name": "Darkpsy",
+   "group": "Trance",
+   "why": "Helloki and Gooutonahinote release on dark/forest psytrance labels (Vantara Vichitra, Nritya Sastra)."
+  },
+  {
+   "name": "Bassline",
+   "group": "Overige elektronische stijlen",
+   "why": "NOTION and MPH play UK garage and bassline."
+  }
+ ],
+ "newGroups": [
+  {
+   "name": "Free Tek / Underground",
+   "move": [
+    "tekno",
+    "hardtek"
+   ],
+   "why": "Otis's own list has a Free Tek / Underground category; Tekno and Hardtek move there (same ids)."
+  }
+ ],
+ "artists": [
+  {
+   "slug": "adam-beyer",
+   "name": "Adam Beyer",
+   "country": "SE",
+   "origin": "Stockholm, Zweden",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "verified",
+   "src": "https://en.wikipedia.org/wiki/Adam_Beyer",
+   "links": {
+    "instagram": "https://www.instagram.com/realadambeyer"
+   },
+   "other": [
+    {
+     "label": "Bandcamp (Drumcode)",
+     "url": "https://adambeyer.bandcamp.com"
+    },
+    {
+     "label": "Mixcloud",
+     "url": "https://www.mixcloud.com/adambeyer/"
+    }
+   ],
+   "primary": "techno",
+   "bio": "Adam Beyer is a Swedish techno DJ and producer, born in Stockholm in 1976. In the mid-nineties he founded Drumcode, which grew into one of the defining labels of driving, peak-time techno, and he also ran the imprints Truesoul and Code Red. His albums include Decoded and Protechtion, and tracks like \"Teach Me\" and \"Space Date\" became club staples. Through the weekly Drumcode Live radio show and a steady presence at the world's biggest techno festivals, he remains one of the genre's most influential figures."
+  },
+  {
+   "slug": "ben-klock",
+   "city": "Berlin",
+   "country": "DE",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "verified",
+   "src": "https://en.wikipedia.org/wiki/Ben_Klock",
+   "links": {
+    "soundcloud": "https://soundcloud.com/ben-klock",
+    "residentAdvisor": "https://ra.co/dj/benklock"
+   },
+   "primary": "techno",
+   "bio": "Ben Klock is a Berlin-born techno DJ and producer and a long-standing resident at Berghain. He founded the Klockworks label in 2006 and released on Ostgut Ton, where his debut album One appeared. He mixed the Fabric 66 compilation and recorded a BBC Radio 1 Essential Mix. His sets are known for their hypnotic, functional techno built for long nights, and more recently he released an album with Fadi Mohem."
+  },
+  {
+   "slug": "blawan",
+   "country": "GB",
+   "origin": "Barnsley, Engeland",
+   "types": [
+    "dj",
+    "producer",
+    "live"
+   ],
+   "level": "verified",
+   "src": "https://en.wikipedia.org/wiki/Blawan",
+   "links": {
+    "instagram": "https://www.instagram.com/blawan/",
+    "spotify": "https://open.spotify.com/artist/64kN9EkSTHYhda2FupL0KI",
+    "residentAdvisor": "https://ra.co/dj/blawan",
+    "website": "https://blawan.com"
+   },
+   "addGenres": [
+    "industrial-techno",
+    "uk-garage"
+   ],
+   "primary": "techno",
+   "bio": "Blawan is the alias of English producer and DJ Jamie Roberts from South Yorkshire. He broke through on Hessle Audio with raw, percussive tracks such as \"Why They Hide Their Bodies Under My Garage?\" and went on to release on R&S, XL Recordings and his own Ternesc label. His albums Wet Will Always Dry and SickElixir push techno towards heavy, industrial textures, and with Pariah he also forms the live hardware project Karenn."
+  },
+  {
+   "slug": "len-faki",
+   "city": "Berlin",
+   "country": "DE",
+   "origin": "Stuttgart, Duitsland",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "verified",
+   "src": "https://triangleagency.com/len-faki",
+   "links": {
+    "soundcloud": "https://soundcloud.com/lenfaki",
+    "instagram": "https://www.instagram.com/len_faki/"
+   },
+   "addGenres": [
+    "minimal-techno"
+   ],
+   "primary": "techno",
+   "bio": "Len Faki is a German techno DJ and producer born in Stuttgart and based in Berlin, where he became a resident at Berghain. He runs the labels Figure and Podium, and his Ostgut Ton release \"Mekong Delta\" and the Berghain 03 mix made him one of the key names of the Berlin sound. His sets move between deep, rolling grooves and full-throttle peak-time techno.",
+   "linksVerified": true
+  },
+  {
+   "slug": "speedy-j",
+   "city": "Rotterdam",
+   "country": "NL",
+   "types": [
+    "dj",
+    "producer",
+    "live"
+   ],
+   "level": "verified",
+   "src": "https://speedyj.com",
+   "links": {
+    "instagram": "https://www.instagram.com/speedyj_jochempaap/",
+    "youtube": "https://www.youtube.com/@speedyj_jochempaap",
+    "bandcamp": "https://speedyj.bandcamp.com",
+    "website": "https://speedyj.com"
+   },
+   "other": [
+    {
+     "label": "Linktree",
+     "url": "https://linktr.ee/speedyj"
+    }
+   ],
+   "primary": "techno",
+   "bio": "Speedy J is the alias of Rotterdam producer Jochem Paap. He emerged in the early nineties with \"Pullover\" and the album Ginger, part of Warp's Artificial Intelligence era, and later released on Plus 8 and NovaMute. He founded the Electric Deluxe label in 2008 and is known for uncompromising live sets and DJ sets rooted in hard, experimental techno, including the Multiples project with Surgeon.",
+   "linksVerified": true
+  },
+  {
+   "slug": "yves-deruyter",
+   "name": "Yves Deruyter",
+   "country": "BE",
+   "origin": "Antwerpen",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "verified",
+   "src": "https://en.wikipedia.org/wiki/Yves_Deruyter",
+   "links": {
+    "instagram": "https://www.instagram.com/yves_deruyter/",
+    "facebook": "https://www.facebook.com/yvesderuyterofficialpage/",
+    "spotify": "https://open.spotify.com/artist/0jKR1DdWGSZB2hYgJq82qt",
+    "residentAdvisor": "https://ra.co/dj/yvesderuyter",
+    "soundcloud": "https://soundcloud.com/yvesderuyter",
+    "website": "https://ydr.be"
+   },
+   "primary": "trance",
+   "bio": "Yves Deruyter is a Belgian DJ and producer, born in Antwerp in 1970 and active since the mid-eighties. Signed to the legendary Bonzai Records, he scored early-nineties rave hits such as \"Animals\", \"Rave City\" and \"Calling Earth\", followed by his international breakthrough \"The Rebel\". He played Mayday, Love Parade and Tomorrowland, and today runs his own label YDR Records while still bridging hard trance and techno."
+  },
+  {
+   "slug": "kevin-de-vries",
+   "name": "Kevin de Vries",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://linktr.ee/kevindevries",
+   "links": {
+    "instagram": "https://www.instagram.com/keverardus/",
+    "soundcloud": "https://soundcloud.com/kevindevries",
+    "spotify": "https://open.spotify.com/artist/11aPF3sc8lDWNqPVInm4Zx",
+    "residentAdvisor": "https://ra.co/dj/kevindevries",
+    "website": "https://www.kevin-de-vries.com"
+   },
+   "primary": "melodic-techno",
+   "bio": "Kevin de Vries is a melodic techno producer and DJ who has been part of the Afterlife family since 2018. Besides Afterlife he released on Drumcode, Experts Only and Cocoon, and his emotive, driving productions earned him slots at clubs like Hï Ibiza and festivals such as Tomorrowland and Awakenings."
+  },
+  {
+   "slug": "upsammy",
+   "city": "Amsterdam",
+   "country": "NL",
+   "types": [
+    "dj",
+    "producer",
+    "live"
+   ],
+   "level": "verified",
+   "src": "https://futura-artists.com/upsammy",
+   "links": {
+    "instagram": "https://www.instagram.com/thessa.upsammy/",
+    "soundcloud": "https://soundcloud.com/upsammy",
+    "bandcamp": "https://upsammy.bandcamp.com",
+    "residentAdvisor": "https://ra.co/dj/upsammy",
+    "website": "https://upsammy.com"
+   },
+   "addGenres": [
+    "experimental-techno",
+    "experimental-electronic"
+   ],
+   "primary": "experimental-techno",
+   "bio": "Upsammy is the Amsterdam-based producer, DJ and live artist Thessa Torsing. Her music blends trippy electronics, oddball techno and experimental drum and bass, mixing synthetic and natural sounds. She released on Nous'klaer Audio, Dekmantel and PAN, including the albums Wild Chamber, Zoom and Germ in a Population of Buildings, holds residencies at NTS and Garage Noord, and often performs live with visual artist Jonathan Castro.",
+   "linksVerified": true
+  },
+  {
+   "slug": "klofama",
+   "name": "KLOFAMA",
+   "country": "NL",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://www.amsterdam-dance-event.nl/en/artists-speakers/klofama/2455441",
+   "links": {
+    "instagram": "https://www.instagram.com/klofama/",
+    "soundcloud": "https://soundcloud.com/klofama",
+    "residentAdvisor": "https://ra.co/dj/klofama"
+   },
+   "addGenres": [
+    "hard-techno",
+    "industrial-techno"
+   ],
+   "primary": "hard-techno"
+  },
+  {
+   "slug": "clara-cuve",
+   "name": "Clara Cuvé",
+   "city": "Berlin",
+   "country": "DE",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://electronicbeats.net/the-feed/clara-cuve-live-from-earth-klub-podcast",
+   "links": {
+    "residentAdvisor": "https://ra.co/dj/claracuve"
+   },
+   "addGenres": [
+    "hard-techno"
+   ],
+   "primary": "hard-techno"
+  },
+  {
+   "slug": "cloudy",
+   "name": "Cloudy",
+   "country": "DE",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://www.amsterdam-dance-event.nl/en/artists-speakers/cloudy/2031715/",
+   "links": {
+    "residentAdvisor": "https://ra.co/dj/cloudy"
+   },
+   "addGenres": [
+    "hard-techno"
+   ],
+   "primary": "hard-techno"
+  },
+  {
+   "slug": "kruelty",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/kruelty",
+   "links": {
+    "instagram": "https://www.instagram.com/krueltyjphc/",
+    "soundcloud": "https://soundcloud.com/krueltyofficial",
+    "spotify": "https://open.spotify.com/artist/30sKm4Zacgq8mC0l7vNmuD",
+    "residentAdvisor": "https://ra.co/dj/kruelty"
+   },
+   "addGenres": [
+    "hard-techno"
+   ],
+   "primary": "hard-techno"
+  },
+  {
+   "slug": "interplanetary-criminal",
+   "name": "Interplanetary Criminal",
+   "country": "GB",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://mixmag.net/feature/interplanetary-criminal-ukg-garage-mix-impact",
+   "links": {
+    "residentAdvisor": "https://ra.co/dj/interplanetarycriminal"
+   },
+   "addGenres": [
+    "uk-garage"
+   ],
+   "primary": "uk-garage"
+  },
+  {
+   "slug": "steffi",
+   "country": "NL",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://amsterdam-dance-event.nl/en/artists-speakers/steffi/5994",
+   "links": {
+    "spotify": "https://open.spotify.com/artist/644PvPeYIyoq0n0eBP5fxG",
+    "residentAdvisor": "https://ra.co/dj/steffi"
+   },
+   "primary": "techno",
+   "bio": "Steffi is a Dutch DJ and producer closely tied to Berlin's Ostgut Ton, the label behind Berghain and Panorama Bar. She mixed the Panorama Bar 05 compilation and released several records on the label, including work with Virginia. Her DJ sets connect techno, electro and deep house with a strong focus on groove."
+  },
+  {
+   "slug": "colin-benders",
+   "country": "NL",
+   "types": [
+    "producer",
+    "live"
+   ],
+   "level": "likely",
+   "src": "https://linktr.ee/colinbenders",
+   "links": {
+    "residentAdvisor": "https://ra.co/dj/colinbenders"
+   },
+   "other": [
+    {
+     "label": "Linktree",
+     "url": "https://linktr.ee/colinbenders"
+    },
+    {
+     "label": "Bandcamp",
+     "url": "https://colinbenders.bandcamp.com"
+    }
+   ],
+   "addGenres": [
+    "techno"
+   ],
+   "primary": "techno"
+  },
+  {
+   "slug": "nicolas-lutz",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/nicolaslutz",
+   "links": {
+    "residentAdvisor": "https://ra.co/dj/nicolaslutz"
+   }
+  },
+  {
+   "slug": "spekki-webu",
+   "country": "NL",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://amsterdam-dance-event.nl/en/artists-speakers/spekki-webu/22135",
+   "links": {
+    "residentAdvisor": "https://ra.co/dj/spekkiwebu"
+   },
+   "addGenres": [
+    "techno",
+    "trance"
+   ],
+   "primary": "techno"
+  },
+  {
+   "slug": "vladimir-ivkovic",
+   "country": "DE",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://amsterdam-dance-event.nl/en/artists-speakers/vladimir-ivkovic/22243",
+   "links": {
+    "residentAdvisor": "https://ra.co/dj/vladimirivkovic"
+   },
+   "addGenres": [
+    "experimental-electronic"
+   ]
+  },
+  {
+   "slug": "main-phase",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/mainphase",
+   "links": {
+    "residentAdvisor": "https://ra.co/dj/mainphase"
+   },
+   "primary": "uk-garage"
+  },
+  {
+   "slug": "weval",
+   "country": "NL",
+   "types": [
+    "producer",
+    "live",
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://www.vice.com/en/article/kompakt-duo-weval-and-the-ten-records-that-changed-their-lives",
+   "links": {
+    "soundcloud": "https://soundcloud.com/weval",
+    "residentAdvisor": "https://ra.co/dj/weval",
+    "bandcamp": "https://weval.bandcamp.com"
+   },
+   "bio": "Weval is a Dutch electronic duo signed to the Cologne label Kompakt. They made their name with melancholic, slow-burning electronica that sits between techno, breakbeat and pop, documented on their self-titled debut album and the later CHOROPHOBIA. Besides their live show they also play DJ sets that lean towards warm, emotional club music."
+  },
+  {
+   "slug": "markus-suckut",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/markussuckut",
+   "links": {
+    "soundcloud": "https://soundcloud.com/markussuckut",
+    "spotify": "https://open.spotify.com/artist/6WGwWM5ZVmdEX4WCyrQTLD",
+    "residentAdvisor": "https://ra.co/dj/markussuckut"
+   },
+   "addGenres": [
+    "techno"
+   ],
+   "primary": "techno",
+   "bio": "Markus Suckut is a German techno producer and DJ known for stripped-back, hypnotic club tracks. He released the albums Resist and Heaven Is A State Of Mind on Rekids, appeared on Len Faki's Figure label and runs his own SCKT imprint for vinyl-focused releases. He also recorded the RA.513 podcast."
+  },
+  {
+   "slug": "phil-berg",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/philberg",
+   "links": {
+    "soundcloud": "https://soundcloud.com/phlbrg",
+    "residentAdvisor": "https://ra.co/dj/philberg"
+   },
+   "addGenres": [
+    "techno"
+   ],
+   "primary": "techno"
+  },
+  {
+   "slug": "used",
+   "name": "USED",
+   "country": "BE",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/usedmusicbe/used-guestmix-studio-brussel",
+   "links": {
+    "soundcloud": "https://soundcloud.com/usedmusicbe",
+    "residentAdvisor": "https://ra.co/dj/used"
+   },
+   "primary": "drum-and-bass"
+  },
+  {
+   "slug": "exproz",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/exproz/lets-kickoff-official-rebirth",
+   "links": {
+    "instagram": "https://www.instagram.com/expr0z/",
+    "soundcloud": "https://soundcloud.com/exproz",
+    "spotify": "https://open.spotify.com/artist/22jcDppDfbm4cqqUDzM8tU"
+   },
+   "removeGenres": [
+    "techno",
+    "industrial-techno"
+   ],
+   "addGenres": [
+    "rawstyle",
+    "hardstyle"
+   ],
+   "primary": "rawstyle"
+  },
+  {
+   "slug": "deniro",
+   "country": "NL",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/deniro",
+   "links": {
+    "instagram": "https://www.instagram.com/dondinodeniro/",
+    "residentAdvisor": "https://ra.co/dj/deniro"
+   }
+  },
+  {
+   "slug": "cormac",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/cormac",
+   "links": {
+    "instagram": "https://www.instagram.com/cormacbeeler/",
+    "soundcloud": "https://soundcloud.com/cormac",
+    "residentAdvisor": "https://ra.co/dj/cormac"
+   }
+  },
+  {
+   "slug": "dc-salas",
+   "name": "DC Salas",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/dc-salas/fuse-1011-closing-for-ben-ufo",
+   "links": {
+    "soundcloud": "https://soundcloud.com/dc-salas",
+    "spotify": "https://open.spotify.com/artist/5Je9stfFSgHo3TZgyOPsUw",
+    "residentAdvisor": "https://ra.co/dj/dcsalas"
+   }
+  },
+  {
+   "slug": "innershades",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/innershades",
+   "links": {
+    "soundcloud": "https://soundcloud.com/innershades",
+    "spotify": "https://open.spotify.com/artist/7M7BThVOA3gJiqABKgLNqe",
+    "residentAdvisor": "https://ra.co/dj/innershades"
+   },
+   "primary": "techno"
+  },
+  {
+   "slug": "marie-julie",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/closermilano/closercast-090-marie-julie",
+   "links": {
+    "soundcloud": "https://soundcloud.com/marie_julie"
+   },
+   "addGenres": [
+    "techno"
+   ],
+   "primary": "techno"
+  },
+  {
+   "slug": "altinbas",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/altinbas",
+   "links": {
+    "residentAdvisor": "https://ra.co/dj/altinbas"
+   },
+   "primary": "techno"
+  },
+  {
+   "slug": "mankiyan",
+   "country": "BE",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/mankiyan",
+   "links": {
+    "instagram": "https://www.instagram.com/mmankiyan/",
+    "residentAdvisor": "https://ra.co/dj/mankiyan"
+   }
+  },
+  {
+   "slug": "phara",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/fusebrussels/fuse02-phara-the-wall",
+   "links": {
+    "instagram": "https://www.instagram.com/phara___/",
+    "spotify": "https://open.spotify.com/artist/7oiX1EOvJR6HJsY5GBcokA",
+    "residentAdvisor": "https://ra.co/dj/phara"
+   },
+   "addGenres": [
+    "techno"
+   ],
+   "primary": "techno"
+  },
+  {
+   "slug": "disguised",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/disguised_dj",
+   "links": {
+    "soundcloud": "https://soundcloud.com/disguised_dj",
+    "residentAdvisor": "https://ra.co/dj/disguised"
+   },
+   "primary": "techno"
+  },
+  {
+   "slug": "uberkikz",
+   "name": "ÜBERKIKZ",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/uberkikz",
+   "links": {
+    "soundcloud": "https://soundcloud.com/uberkikz",
+    "residentAdvisor": "https://ra.co/dj/uberkikz"
+   },
+   "addGenres": [
+    "techno"
+   ],
+   "primary": "techno"
+  },
+  {
+   "slug": "marius-bo",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/mariusbo",
+   "links": {
+    "residentAdvisor": "https://ra.co/dj/mariusbo"
+   }
+  },
+  {
+   "slug": "border-one",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/voltageimprint/border-one-apex-ep-snippets",
+   "addGenres": [
+    "techno"
+   ],
+   "primary": "techno"
+  },
+  {
+   "slug": "downside",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/downside",
+   "links": {
+    "soundcloud": "https://soundcloud.com/downside-official",
+    "residentAdvisor": "https://ra.co/dj/downside"
+   }
+  },
+  {
+   "slug": "carl-h",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/carlh",
+   "links": {
+    "soundcloud": "https://soundcloud.com/carl-haop",
+    "residentAdvisor": "https://ra.co/dj/carlh"
+   }
+  },
+  {
+   "slug": "dana-kuehr",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/danakuehr",
+   "links": {
+    "residentAdvisor": "https://ra.co/dj/danakuehr"
+   }
+  },
+  {
+   "slug": "maito",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/maito",
+   "links": {
+    "soundcloud": "https://soundcloud.com/maitoooo",
+    "residentAdvisor": "https://ra.co/dj/maito"
+   }
+  },
+  {
+   "slug": "hysteria-temple-foundation",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/hysteriatemplefoundation",
+   "links": {
+    "soundcloud": "https://soundcloud.com/hysteriatemplefoundation",
+    "instagram": "https://www.instagram.com/hysteriatemplefoundation/",
+    "residentAdvisor": "https://ra.co/dj/hysteriatemplefoundation"
+   }
+  },
+  {
+   "slug": "ava-eva",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/avaeva",
+   "links": {
+    "soundcloud": "https://soundcloud.com/ava_eva",
+    "residentAdvisor": "https://ra.co/dj/avaeva"
+   }
+  },
+  {
+   "slug": "fais-le-beau",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://linktr.ee/faislebeau",
+   "links": {
+    "soundcloud": "https://soundcloud.com/fais-le-beau",
+    "residentAdvisor": "https://ra.co/dj/faislebeau"
+   },
+   "other": [
+    {
+     "label": "Linktree",
+     "url": "https://linktr.ee/faislebeau"
+    }
+   ],
+   "addGenres": [
+    "house"
+   ],
+   "primary": "house"
+  },
+  {
+   "slug": "shoplifter",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/shoplifter",
+   "links": {
+    "instagram": "https://www.instagram.com/djshoplifter/",
+    "soundcloud": "https://soundcloud.com/shoplifter001",
+    "residentAdvisor": "https://ra.co/dj/shoplifter"
+   }
+  },
+  {
+   "slug": "ampe",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/ampe",
+   "links": {
+    "residentAdvisor": "https://ra.co/dj/ampe"
+   }
+  },
+  {
+   "slug": "bona-lea",
+   "country": "BE",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/news/84293",
+   "links": {
+    "soundcloud": "https://soundcloud.com/bona_lea",
+    "residentAdvisor": "https://ra.co/dj/bonalea"
+   }
+  },
+  {
+   "slug": "niks",
+   "name": "NIKS",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/podcast/827",
+   "links": {
+    "residentAdvisor": "https://ra.co/dj/niks"
+   }
+  },
+  {
+   "slug": "sea",
+   "country": "BE",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/sea-be",
+   "links": {
+    "soundcloud": "https://soundcloud.com/whoissea",
+    "residentAdvisor": "https://ra.co/dj/sea-be"
+   }
+  },
+  {
+   "slug": "kim-she",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/kimshe",
+   "links": {
+    "instagram": "https://www.instagram.com/kim__she/",
+    "residentAdvisor": "https://ra.co/dj/kimshe"
+   },
+   "addGenres": [
+    "techno"
+   ],
+   "primary": "techno"
+  },
+  {
+   "slug": "hadone",
+   "country": "FR",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/events/2191392",
+   "links": {
+    "spotify": "https://open.spotify.com/artist/4aSlYJptLO5PXv3jGueMkD",
+    "residentAdvisor": "https://ra.co/dj/hadone"
+   },
+   "addGenres": [
+    "techno"
+   ],
+   "primary": "techno"
+  },
+  {
+   "slug": "nina-welch",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/ninawelch",
+   "links": {
+    "residentAdvisor": "https://ra.co/dj/ninawelch"
+   }
+  },
+  {
+   "slug": "tobias",
+   "name": "Tobias.",
+   "types": [
+    "producer",
+    "live"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/tobiasfreund",
+   "links": {
+    "residentAdvisor": "https://ra.co/dj/tobiasfreund"
+   },
+   "addGenres": [
+    "techno"
+   ],
+   "primary": "techno",
+   "bio": "Tobias. is the techno alias of Tobias Freund, a long-time studio engineer and producer who released the albums Leaning Over Backwards and Eyes In The Center on Berghain's Ostgut Ton. He is best known for his live performances, built on hardware and improvisation, which turn stripped-down, deep techno into something tense and physical."
+  },
+  {
+   "slug": "stdj",
+   "name": "STDJ",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/stdj",
+   "links": {
+    "residentAdvisor": "https://ra.co/dj/stdj"
+   }
+  },
+  {
+   "slug": "sarah-wanita",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/sarahwanita",
+   "links": {
+    "residentAdvisor": "https://ra.co/dj/sarahwanita"
+   }
+  },
+  {
+   "slug": "ttyfal",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://open.spotify.com/artist/7FqorbCBnfoPuUKEPuQBsB",
+   "links": {
+    "spotify": "https://open.spotify.com/artist/7FqorbCBnfoPuUKEPuQBsB"
+   }
+  },
+  {
+   "slug": "joyadi-akar",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/joyadidj",
+   "links": {
+    "soundcloud": "https://soundcloud.com/joyadidj"
+   },
+   "addGenres": [
+    "house",
+    "techno"
+   ],
+   "primary": "house"
+  },
+  {
+   "slug": "saeed-ali",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/dj-saeed-ali",
+   "links": {
+    "soundcloud": "https://soundcloud.com/dj-saeed-ali"
+   }
+  },
+  {
+   "slug": "and",
+   "country": "GB",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/podcast/398",
+   "links": {
+    "soundcloud": "https://soundcloud.com/andmusik"
+   },
+   "addGenres": [
+    "techno",
+    "industrial-techno"
+   ],
+   "primary": "techno"
+  },
+  {
+   "slug": "stan-christ",
+   "name": "Stan Christ",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/stanchrist",
+   "links": {
+    "soundcloud": "https://soundcloud.com/stanchrist",
+    "residentAdvisor": "https://ra.co/dj/stanchrist"
+   },
+   "addGenres": [
+    "hard-techno"
+   ],
+   "primary": "hard-techno"
+  },
+  {
+   "slug": "bobby",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/bobbyanddjenko",
+   "links": {
+    "soundcloud": "https://soundcloud.com/bobbyanddjenko",
+    "instagram": "https://www.instagram.com/bobbyanddjenko/"
+   }
+  },
+  {
+   "slug": "djenko",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/bobbyanddjenko",
+   "links": {
+    "soundcloud": "https://soundcloud.com/bobbyanddjenko",
+    "instagram": "https://www.instagram.com/bobbyanddjenko/"
+   }
+  },
+  {
+   "slug": "jack-rouben",
+   "name": "Jack Rouben",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/jackrouben",
+   "links": {
+    "soundcloud": "https://soundcloud.com/jackrouben"
+   }
+  },
+  {
+   "slug": "naomi-cazier",
+   "name": "Naomi Cazier",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/naomi_cazier/tomorrowland",
+   "links": {
+    "soundcloud": "https://soundcloud.com/naomi_cazier",
+    "residentAdvisor": "https://ra.co/dj/naomicazier"
+   },
+   "addGenres": [
+    "house"
+   ],
+   "primary": "house"
+  },
+  {
+   "slug": "hujus",
+   "name": "HUJUS",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/hujus",
+   "links": {
+    "soundcloud": "https://soundcloud.com/hujusmusic",
+    "residentAdvisor": "https://ra.co/dj/hujus"
+   },
+   "addGenres": [
+    "techno"
+   ],
+   "primary": "techno"
+  },
+  {
+   "slug": "klaps",
+   "name": "Klaps",
+   "country": "BE",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/klaps-be",
+   "links": {
+    "soundcloud": "https://soundcloud.com/thomasklaps",
+    "spotify": "https://open.spotify.com/artist/2JN3PsPww8KiHQYwhVDpOl",
+    "residentAdvisor": "https://ra.co/dj/klaps-be"
+   },
+   "addGenres": [
+    "hard-techno"
+   ],
+   "primary": "hard-techno"
+  },
+  {
+   "slug": "gweld",
+   "name": "GWELD",
+   "types": [
+    "live",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/events/2522598",
+   "links": {
+    "spotify": "https://open.spotify.com/artist/4RFa0ShXF9VKaaKDyT2NlC"
+   }
+  },
+  {
+   "slug": "redbatun",
+   "name": "REDBATUN",
+   "types": [
+    "live"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/events/2522598"
+  },
+  {
+   "slug": "solyd",
+   "name": "SOLYD",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/solydtechno",
+   "links": {
+    "instagram": "https://www.instagram.com/solydtechno/",
+    "soundcloud": "https://soundcloud.com/solydtechno"
+   },
+   "addGenres": [
+    "hard-techno",
+    "schranz"
+   ],
+   "primary": "hard-techno"
+  },
+  {
+   "slug": "natte-visstick",
+   "name": "Natte Visstick",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://linktr.ee/nattevisstick",
+   "links": {
+    "instagram": "https://www.instagram.com/nattevisstick/",
+    "soundcloud": "https://soundcloud.com/nattevisstick",
+    "spotify": "https://open.spotify.com/artist/5hUbXqyif2dZ3ArU1v9Rli",
+    "residentAdvisor": "https://ra.co/dj/nattevisstick"
+   },
+   "other": [
+    {
+     "label": "Linktree",
+     "url": "https://linktr.ee/nattevisstick"
+    }
+   ]
+  },
+  {
+   "slug": "boery",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/boery",
+   "links": {
+    "soundcloud": "https://soundcloud.com/boery",
+    "spotify": "https://open.spotify.com/artist/2vfWzY5xIc8evaNp4dYjoY",
+    "residentAdvisor": "https://ra.co/dj/boery"
+   },
+   "addGenres": [
+    "hard-techno"
+   ],
+   "primary": "hard-techno"
+  },
+  {
+   "slug": "ben-techy",
+   "name": "Ben Techy",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/bentechy",
+   "links": {
+    "soundcloud": "https://soundcloud.com/bentechy"
+   },
+   "addGenres": [
+    "hard-techno",
+    "schranz"
+   ],
+   "primary": "hard-techno"
+  },
+  {
+   "slug": "charlotte-preckler",
+   "name": "Charlotte Preckler",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/charlotte-preckler",
+   "links": {
+    "soundcloud": "https://soundcloud.com/charlotte-preckler"
+   },
+   "addGenres": [
+    "hard-techno",
+    "hardcore"
+   ],
+   "primary": "hard-techno"
+  },
+  {
+   "slug": "myu-sa",
+   "name": "MYU:SA",
+   "country": "BE",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/events/2579395",
+   "links": {
+    "instagram": "https://www.instagram.com/myu__sa/",
+    "soundcloud": "https://soundcloud.com/myu-sa",
+    "residentAdvisor": "https://ra.co/dj/myusa"
+   },
+   "other": [
+    {
+     "label": "Linktree",
+     "url": "https://linktr.ee/myu__sa"
+    }
+   ],
+   "addGenres": [
+    "hard-techno"
+   ],
+   "primary": "hard-techno"
+  },
+  {
+   "slug": "raxeller",
+   "name": "Raxeller",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/raxeller",
+   "links": {
+    "soundcloud": "https://soundcloud.com/raxeller"
+   },
+   "addGenres": [
+    "hard-techno",
+    "industrial-techno"
+   ],
+   "primary": "hard-techno"
+  },
+  {
+   "slug": "santos",
+   "name": "SANTØS",
+   "country": "NL",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/santos-nl",
+   "links": {
+    "instagram": "https://www.instagram.com/sant.santxs/",
+    "soundcloud": "https://soundcloud.com/santossofficial",
+    "residentAdvisor": "https://ra.co/dj/santos-nl"
+   },
+   "other": [
+    {
+     "label": "Linktree",
+     "url": "https://linktr.ee/santoss.music"
+    }
+   ],
+   "removeGenres": [
+    "house",
+    "breakbeat"
+   ],
+   "addGenres": [
+    "hard-techno",
+    "industrial-techno"
+   ],
+   "primary": "hard-techno"
+  },
+  {
+   "slug": "slvl",
+   "name": "SLVL",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/slvl",
+   "links": {
+    "soundcloud": "https://soundcloud.com/slvlmusic",
+    "spotify": "https://open.spotify.com/artist/2w2F0FNIB80MQPxICKbjqf",
+    "residentAdvisor": "https://ra.co/dj/slvl"
+   },
+   "addGenres": [
+    "hard-techno"
+   ],
+   "primary": "hard-techno"
+  },
+  {
+   "slug": "luna-fields",
+   "name": "Luna Fields",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/luna-fieldsmusic",
+   "links": {
+    "soundcloud": "https://soundcloud.com/luna-fieldsmusic",
+    "residentAdvisor": "https://ra.co/dj/lunafields"
+   },
+   "addGenres": [
+    "hard-techno"
+   ],
+   "primary": "hard-techno"
+  },
+  {
+   "slug": "oguz",
+   "name": "OGUZ",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/oguz",
+   "links": {
+    "soundcloud": "https://soundcloud.com/oguz808",
+    "residentAdvisor": "https://ra.co/dj/oguz"
+   },
+   "addGenres": [
+    "hard-techno"
+   ],
+   "primary": "hard-techno"
+  },
+  {
+   "slug": "portex",
+   "name": "Portex",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/portex",
+   "links": {
+    "instagram": "https://www.instagram.com/portex.music/",
+    "soundcloud": "https://soundcloud.com/portex_official",
+    "residentAdvisor": "https://ra.co/dj/portex"
+   },
+   "addGenres": [
+    "hard-techno"
+   ],
+   "primary": "hard-techno"
+  },
+  {
+   "slug": "notion",
+   "name": "NOTION",
+   "country": "GB",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/events/2441683",
+   "links": {
+    "soundcloud": "https://soundcloud.com/notiondj"
+   },
+   "addGenres": [
+    "uk-garage",
+    "bassline"
+   ],
+   "primary": "uk-garage"
+  },
+  {
+   "slug": "mph",
+   "name": "MPH",
+   "country": "GB",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/mph-1",
+   "links": {
+    "soundcloud": "https://soundcloud.com/mph-uk",
+    "residentAdvisor": "https://ra.co/dj/mph-1"
+   },
+   "addGenres": [
+    "uk-garage",
+    "bassline"
+   ],
+   "primary": "uk-garage"
+  },
+  {
+   "slug": "crusherz",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/crusherzdj",
+   "links": {
+    "soundcloud": "https://soundcloud.com/crusherzdj",
+    "spotify": "https://open.spotify.com/artist/1rHTUdyhamDgm5MZoYGyMY"
+   },
+   "addGenres": [
+    "rawstyle"
+   ],
+   "primary": "rawstyle"
+  },
+  {
+   "slug": "kromatiek",
+   "name": "KROMATIEK",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/kromatiek",
+   "links": {
+    "soundcloud": "https://soundcloud.com/kromatiek"
+   },
+   "addGenres": [
+    "hard-techno"
+   ],
+   "primary": "hard-techno"
+  },
+  {
+   "slug": "wonka",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://www.instagram.com/wonka_ctk/",
+   "links": {
+    "instagram": "https://www.instagram.com/wonka_ctk/"
+   },
+   "addGenres": [
+    "acidcore"
+   ],
+   "primary": "tekno"
+  },
+  {
+   "slug": "helloki",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/helloki",
+   "links": {
+    "soundcloud": "https://soundcloud.com/helloki"
+   },
+   "addGenres": [
+    "psytrance",
+    "darkpsy"
+   ],
+   "primary": "darkpsy"
+  },
+  {
+   "slug": "alter-fritz",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/quintessencerec25/sets/alter-fritz-altered-visions-ep",
+   "links": {
+    "soundcloud": "https://soundcloud.com/alterfritz",
+    "instagram": "https://www.instagram.com/alterfritzmuzik/",
+    "spotify": "https://open.spotify.com/artist/4VdQbjPS3Zcdk3AUFwBTNf"
+   },
+   "addGenres": [
+    "psytrance"
+   ],
+   "primary": "psytrance"
+  },
+  {
+   "slug": "gooutonahinote",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/gooutonahinote",
+   "links": {
+    "soundcloud": "https://soundcloud.com/gooutonahinote"
+   },
+   "addGenres": [
+    "psytrance",
+    "darkpsy"
+   ],
+   "primary": "darkpsy"
+  },
+  {
+   "slug": "savage-nihilsim",
+   "name": "Savage Nihilism",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/obs-cult-collective/savage-nihilism-soaking-in-grief-out-now-on-cc",
+   "addGenres": [
+    "acidcore",
+    "tekno"
+   ],
+   "primary": "acidcore"
+  },
+  {
+   "slug": "ods23",
+   "name": "OdS #23",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/dj-ods",
+   "links": {
+    "soundcloud": "https://soundcloud.com/dj-ods"
+   },
+   "addGenres": [
+    "tekno"
+   ],
+   "primary": "tekno"
+  },
+  {
+   "slug": "sifres",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/sifres",
+   "links": {
+    "soundcloud": "https://soundcloud.com/sifres",
+    "instagram": "https://www.instagram.com/sifres23/"
+   },
+   "addGenres": [
+    "psytrance"
+   ],
+   "primary": "psytrance"
+  },
+  {
+   "slug": "rorschack",
+   "country": "IT",
+   "types": [
+    "dj",
+    "producer"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/events/2520657",
+   "links": {
+    "soundcloud": "https://soundcloud.com/rorsch-ack_closer"
+   },
+   "addGenres": [
+    "techno"
+   ],
+   "primary": "techno"
+  },
+  {
+   "slug": "rafael-munoz",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/rafaelmunoz",
+   "links": {
+    "instagram": "https://www.instagram.com/rafael__munoz/",
+    "soundcloud": "https://soundcloud.com/rafael-munoz",
+    "residentAdvisor": "https://ra.co/dj/rafaelmunoz"
+   }
+  },
+  {
+   "slug": "marcal",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://ra.co/dj/marcal",
+   "links": {
+    "residentAdvisor": "https://ra.co/dj/marcal"
+   }
+  },
+  {
+   "slug": "ladetail",
+   "types": [
+    "dj"
+   ],
+   "level": "likely",
+   "src": "https://soundcloud.com/manonladetail",
+   "links": {
+    "soundcloud": "https://soundcloud.com/manonladetail"
+   }
+  },
+  {
+   "slug": "winson",
+   "name": "WINSON",
+   "types": [
+    "dj"
+   ],
+   "level": "unknown",
+   "src": "https://ra.co/dj/winsonngoh"
+  },
+  {
+   "slug": "paradox",
+   "types": [
+    "dj"
+   ],
+   "level": "unknown",
+   "src": "https://ra.co/dj/paradox"
+  }
+ ]
+}

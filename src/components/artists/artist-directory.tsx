@@ -2,14 +2,14 @@
 
 import { useMemo, useState } from "react";
 import type { Artist } from "@/lib/artists/types";
-import { GENRES, slugify } from "@/lib/taxonomy";
+import { slugify } from "@/lib/taxonomy";
 import { useFollowedIds } from "@/lib/following";
 import { PillSelect } from "@/components/feed/pill-select";
 import { CheckIcon, SearchIcon, TagIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { ArtistCard } from "./artist-card";
 
-export function ArtistDirectory({ artists, upcoming }: { artists: Artist[]; upcoming: Record<string, number> }) {
+export function ArtistDirectory({ artists, upcoming, genres }: { artists: Artist[]; upcoming: Record<string, number>; genres: string[] }) {
   const [q, setQ] = useState("");
   const [genre, setGenre] = useState("");
   const [followedOnly, setFollowedOnly] = useState(false);
@@ -24,7 +24,7 @@ export function ArtistDirectory({ artists, upcoming }: { artists: Artist[]; upco
       .sort((a, b) => a.name.localeCompare(b.name, "nl"));
   }, [artists, q, genre, followedOnly, followed]);
 
-  const genreLabel = GENRES.find((g) => slugify(g) === genre);
+  const genreLabel = genres.find((g) => slugify(g) === genre);
 
   return (
     <>
@@ -47,7 +47,7 @@ export function ArtistDirectory({ artists, upcoming }: { artists: Artist[]; upco
         <div className="flex gap-2">
           <PillSelect label="Genre" display={genreLabel ?? "Genre"} icon={TagIcon} value={genre} active={Boolean(genre)} onChange={setGenre}>
             <option value="">Alle genres</option>
-            {GENRES.map((g) => (
+            {genres.map((g) => (
               <option key={g} value={slugify(g)}>
                 {g}
               </option>

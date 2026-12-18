@@ -24,3 +24,25 @@ export function formatEventDate(iso: string) {
 export function formatPrice(eur: number) {
   return priceFmt.format(eur);
 }
+
+const longDayFmt = new Intl.DateTimeFormat(LOCALE, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: TIME_ZONE });
+const monthFmt = new Intl.DateTimeFormat(LOCALE, { month: "short", timeZone: TIME_ZONE });
+const dayNumFmt = new Intl.DateTimeFormat(LOCALE, { day: "numeric", timeZone: TIME_ZONE });
+
+/** "zaterdag 16 januari 2027" in Belgian time. */
+export function formatLongDay(iso: string) {
+  return longDayFmt.format(new Date(iso));
+}
+
+/** { day: "16", month: "jan." } for a calendar badge. */
+export function formatBadge(iso: string) {
+  const d = new Date(iso);
+  return { day: dayNumFmt.format(d), month: monthFmt.format(d).replace(".", "") };
+}
+
+const dateTimeFmt = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TIME_ZONE });
+
+/** "16 jan. 2027, 23:00" in Belgian time. */
+export function formatDateTime(iso: string) {
+  return dateTimeFmt.format(new Date(iso));
+}

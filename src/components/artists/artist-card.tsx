@@ -3,6 +3,7 @@ import type { Artist } from "@/lib/artists/types";
 import { Tag } from "@/components/ui/tag";
 import { MapPinIcon } from "@/components/ui/icons";
 import { ArtistAvatar } from "./artist-avatar";
+import { countryName } from "@/lib/artists/profile";
 import { FollowButton } from "./follow-button";
 
 export function ArtistCard({ artist, upcoming }: { artist: Artist; upcoming: number }) {
@@ -20,9 +21,9 @@ export function ArtistCard({ artist, upcoming }: { artist: Artist; upcoming: num
             {artist.name}
           </Link>
         </h3>
-        {artist.city && (
+        {(artist.city || artist.country) && (
           <p className="mt-1 flex items-center justify-center gap-1 text-sm text-silver">
-            <MapPinIcon className="size-4" /> {artist.city}
+            <MapPinIcon className="size-4" /> {[artist.city, countryName(artist.country)].filter(Boolean).join(", ")}
           </p>
         )}
       </div>

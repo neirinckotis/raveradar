@@ -1,0 +1,29 @@
+[
+  {
+    "name": "AFAS Dome",
+    "url": "https://www.afas-dome.be/kalender",
+    "organizer_name": null,
+    "venue": "AFAS Dome",
+    "city": "Antwerpen",
+    "province": "Antwerpen",
+    "genres": []
+  },
+  {
+    "name": "Lotto Arena",
+    "url": "https://www.lotto-arena.be/kalender",
+    "organizer_name": null,
+    "venue": "Lotto Arena",
+    "city": "Antwerpen",
+    "province": "Antwerpen",
+    "genres": []
+  },
+  {
+    "name": "Extrema",
+    "url": "https://www.extrema.be/",
+    "organizer_name": "Extrema",
+    "venue": "De Plas",
+    "city": "Houthalen-Helchteren",
+    "province": "Limburg",
+    "genres": []
+  }
+]

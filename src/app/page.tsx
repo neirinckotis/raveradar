@@ -1,24 +1,22 @@
+import type { Metadata } from "next";
+import { PageLoader } from "@/components/ui/logo-loader";
 import { Suspense } from "react";
-import { Feed } from "@/components/feed/feed";
-import { DEMO_EVENTS } from "@/lib/events/demo-events";
+import { RegionFeed } from "@/components/feed/region-feed";
+
+export const metadata: Metadata = {
+  title: { absolute: "Raves.be · Alle raves in België" },
+  description: "Alle raves, techno- en housefeesten in België, op datum. Filter op stad (Antwerpen, Gent, Brussel), genre en datum.",
+  alternates: { canonical: "/" },
+};
 
 export default function FeedPage() {
   return (
     <Suspense fallback={<FeedSkeleton />}>
-      <Feed events={DEMO_EVENTS} />
+      <RegionFeed region="belgie" />
     </Suspense>
   );
 }
 
 function FeedSkeleton() {
-  return (
-    <div className="px-4 py-8 sm:px-6 lg:px-10 lg:py-12" aria-hidden="true">
-      <div className="mx-auto h-28 max-w-sm animate-pulse rounded-lg bg-surface" />
-      <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="h-96 animate-pulse rounded-lg bg-surface" />
-        ))}
-      </div>
-    </div>
-  );
+  return <PageLoader minHeight="70vh" />;
 }

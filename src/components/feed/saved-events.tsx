@@ -7,7 +7,7 @@ import { EventCard } from "@/components/events/event-card";
 
 export function SavedEvents({ events }: { events: EventSummary[] }) {
   const ids = useFavoriteIds();
-  const saved = events.filter((e) => ids.includes(e.id));
+  const saved = events.filter((e) => ids.includes(e.slug));
   if (!saved.length) {
     return (
       <div className="mt-8 rounded-lg border border-line bg-surface px-6 py-16 text-center">
