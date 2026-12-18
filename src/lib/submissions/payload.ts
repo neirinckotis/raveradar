@@ -1,4 +1,5 @@
 import { mediaUrl } from "@/lib/supabase/config";
+import { parseSetLine, sortBySetTime } from "@/lib/events/set-times";
 import { EVENT_TYPES, PROVINCES, slugify, type EventType, type Province } from "@/lib/taxonomy";
 
 /**
@@ -21,6 +22,8 @@ export type EventPayload = {
   genres: string[];
   /** DJ names in running order. */
   lineup: string[];
+  /** Set time per DJ in `lineup` ("23:00" or "23:00-01:00", Belgian time), null when unknown. Left out when there is no timetable. */
+  lineup_times?: (string | null)[];
   organizer_name: string | null;
   ticket_url: string | null;
   website_url: string | null;
@@ -141,7 +144,7 @@ export function payloadToForm(p: EventPayload, organizerId = ""): EventFormValue
     city: p.city ?? "",
     province: p.province ?? "",
     genres: p.genres ?? [],
-    lineup: (p.lineup ?? []).join("\n"),
+    lineup: (p.lineup ?? []).map((n, i) => (p.lineup_times?.[i] ? `${p.lineup_times[i]} ${n}` : n)).join("\n"),
     organizer_id: organizerId,
     organizer_name: p.organizer_name ?? "",
     ticket_url: p.ticket_url ?? "",
@@ -199,7 +202,7 @@ export function parseEventForm(
     city: str(f, "city", 60),
     province: str(f, "province"),
     genres: f.getAll("genres").map(String).filter((g) => allowedGenres.includes(g)),
-    lineup: str(f, "lineup", 3000),
+    lineup: str(f, "lineup", 5000),
     organizer_id: str(f, "organizer_id"),
     organizer_name: str(f, "organizer_name", 120),
     ticket_url: str(f, "ticket_url", 500),
@@ -261,15 +264,25 @@ export function parseEventForm(
     }
   }
 
-  const lineup = [
-    ...new Map(
-      values.lineup
-        .split(/[\n,]+/)
-        .map((n) => n.trim().replace(/\s+/g, " ").slice(0, 120))
-        .filter((n) => n && slugify(n))
-        .map((n) => [slugify(n), n]),
-    ).values(),
-  ].slice(0, 60);
+  // One DJ per line, optionally with a set time ("23:00-01:00 Name"); lines without a time may hold several names.
+  const entries = sortBySetTime(
+    [
+      ...new Map(
+        values.lineup
+          .split(/\n+/)
+          .flatMap((line) => {
+            const set = parseSetLine(line);
+            return set.time ? [set] : line.split(",").map((name) => ({ name, time: null as string | null }));
+          })
+          .map((e) => ({ ...e, name: e.name.trim().replace(/\s+/g, " ").slice(0, 120) }))
+          .filter((e) => e.name && slugify(e.name))
+          .map((e) => [slugify(e.name), e]),
+      ).values(),
+    ].slice(0, 60),
+    values.start || undefined,
+  );
+  const lineup = entries.map((e) => e.name);
+  const lineupTimes = entries.some((e) => e.time) ? entries.map((e) => e.time) : undefined;
 
   if (Object.keys(errors).length) {
     return { ok: false, errors: { ...errors, form: "Niet alles is goed ingevuld. Kijk de rode velden na." }, values };
@@ -292,6 +305,7 @@ export function parseEventForm(
       province: values.province as Province,
       genres: values.genres,
       lineup,
+      ...(lineupTimes ? { lineup_times: lineupTimes } : {}),
       organizer_name: values.organizer_id ? null : values.organizer_name || null,
       ticket_url: ticket ?? null,
       website_url: website ?? null,

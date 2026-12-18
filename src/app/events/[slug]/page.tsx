@@ -104,6 +104,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
   const address = fullAddress(event);
   const point = eventPoint(event);
   const route = routeLinks({ name: event.venue, address, lat: point?.lat, lng: point?.lng, exact: point?.exact });
+  const hasTimetable = event.artists.some((a) => a.setStart);
   const badge = formatBadge(event.startsAt);
   const path = `/events/${event.slug}`;
 
@@ -271,6 +272,18 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
                     const slug = artist.slug;
                     return (
                       <li key={slug} className="relative flex items-center gap-4 px-4 py-3 transition-colors hover:bg-surface-raised">
+                        {hasTimetable && (
+                          <div className="w-14 shrink-0 text-center tabular-nums leading-tight">
+                            {artist.setStart ? (
+                              <>
+                                <p className="font-semibold text-lime">{artist.setStart}</p>
+                                {artist.setEnd && <p className="text-xs text-silver">tot {artist.setEnd}</p>}
+                              </>
+                            ) : (
+                              <p className="text-silver">–</p>
+                            )}
+                          </div>
+                        )}
                         <ArtistAvatar name={artist.name} photoUrl={artist.photoUrl} className="size-12 text-sm" />
                         <div className="min-w-0 flex-1">
                           <Link href={`/djs/${slug}`} className="font-semibold after:absolute after:inset-0 hover:text-lime">

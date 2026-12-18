@@ -73,7 +73,7 @@ export function EventForm({ action, initial, genres, organizers, allowOtherOrgan
           optional
           defaultValue={v.lineup}
           className="[&_textarea]:min-h-28"
-          hint="Eén DJ per lijn, in speelvolgorde. Nieuwe namen komen na goedkeuring bij de DJ's."
+          hint="Eén DJ per lijn, in speelvolgorde. Timetable bekend? Zet het speeluur voor de naam, bv. 23:00-01:00 Charlotte de Witte. Nieuwe namen komen na goedkeuring bij de DJ's."
         />
         <ImageUpload name="cover_url" folder={uploadFolder} label="Coverfoto" defaultUrl={v.cover_url} error={e.cover_url} />
       </FormSection>

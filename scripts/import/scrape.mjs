@@ -7,6 +7,7 @@
 // Every request first checks robots.txt, and requests to one site are spaced out.
 // No dependencies: runs on Node 20+.
 
+import { belgianTime, parseSetLine, sortBySetTime } from "./timetable.mjs";
 export const USER_AGENT = "RavesBeBot/1.0 (+https://raves.be)";
 const MAX_PAGES_PER_SOURCE = 40;
 const DELAY_MS = 1500;
@@ -318,6 +319,13 @@ function acceptNames(lines) {
       continue;
     }
     if (NOT_A_NAME.test(line)) continue;
+    // "DDRCK - FANTASM - JUUL EXLER b2b JO3Y3T - KLOFAMA" (one line, A-Z): split into names.
+    const parts = line.split(/\s+[-–—•·|]\s+/);
+    if (parts.length >= 3) {
+      for (const n of parts.flatMap(splitArtists)) if (n.length >= 2 && /[\p{L}]/u.test(n) && !NOT_A_NAME.test(n) && !out.includes(n)) out.push(n);
+      if (out.length >= 40) break;
+      continue;
+    }
     const short = cleanArtist(line);
     if (short.split(/\s+/).length > 6 || short.length > 60) {
       if (out.length) break; // a sentence after the names: the list is over
@@ -349,7 +357,7 @@ export function lineupFromHtml(html) {
   const marked = [...html.matchAll(/<(\w+)[^>]+class="[^"]*\bc-event-detail__artist-name\b[^"]*"[^>]*>([\s\S]*?)<\/\1>/gi)].map((m) => stripHtml(m[2]));
   if (marked.length) return acceptNames(marked);
   const body = html.replace(/<head[\s\S]*?<\/head>/i, "").replace(/<(nav|header|footer)\b[\s\S]*?<\/\1>/gi, " ");
-  for (const m of body.matchAll(/>(?:&[a-z]+;|[^\w<&]){0,40}line[\s-]?up(?:\s+a-z)?(?:&[a-z]+;|[^\w<&]){0,40}</gi)) {
+  for (const m of body.matchAll(/>(?:&[a-z]+;|[^\w<&]){0,40}line[\s-]?up(?:\s*\(?a-z\)?)?(?:&[a-z]+;|[^\w<&]){0,40}</gi)) {
     if (/<a\b[^>]*>(?:\s|<[^>]+>)*$/i.test(body.slice(Math.max(0, m.index - 400), m.index + 1))) continue; // a menu link
     const after = body.slice(m.index + 1, m.index + 4000);
     const lines = toLines(after).slice(1);
@@ -357,6 +365,39 @@ export function lineupFromHtml(html) {
     if (names.length) return names;
   }
   return [];
+}
+
+/**
+ * A timetable on an event page: lines like "23:00 - 01:00 Charlotte de Witte" or
+ * "Charlotte de Witte 23:00-01:00" under a Timetable / Line-up heading.
+ * Returns [{ name, time }] in page order (at least two timed DJ's), or null.
+ */
+export function timetableFromHtml(html) {
+  if (!html) return null;
+  const body = html.replace(/<head[\s\S]*?<\/head>/i, "").replace(/<(nav|header|footer)\b[\s\S]*?<\/\1>/gi, " ");
+  const lines = toLines(body);
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^(?:\W{0,4})(time ?table|timings?|speel(?:uren|tijden|schema)|blokkenschema|schedule|line[\s-]?up)\b.{0,30}$/i.test(lines[i])) continue;
+    const out = [];
+    let misses = 0;
+    for (const line of lines.slice(i + 1, i + 120)) {
+      const set = parseSetLine(line);
+      if (!set.time) {
+        // Stage names, dates, "doors 22:00" between the sets are fine; a run of other text ends the list.
+        if (out.length && ++misses > 4) break;
+        continue;
+      }
+      misses = 0;
+      if (/^(doors|deuren|einde|end|close|sluit)/i.test(set.name)) continue;
+      for (const name of splitArtists(set.name)) {
+        if (name.length < 2 || NOT_A_NAME.test(name) || out.some((o) => o.name === name)) continue;
+        out.push({ name, time: set.time });
+      }
+      if (out.length >= 40) break;
+    }
+    if (out.length >= 2) return out;
+  }
+  return null;
 }
 
 /** "Fuse presents: Weval (DJ set) & NIKS" -> ["Weval", "NIKS"]; "AMAI" -> [] (an event name, not a DJ). */
@@ -551,6 +592,17 @@ export function toPayload(o, pageUrl, source) {
     .filter((p) => !/\b\d{4}\b.*[a-z]|,.*\d|^\d{1,2}[:h]\d{2}/i.test(p) && p.toLowerCase() !== String(source.venue ?? "").toLowerCase())
     .slice(0, 40);
   if (!lineup.length) lineup = lineupFromTitle(name, source);
+  // A timetable on the page wins: names in playing order with their set times.
+  let lineupTimes;
+  if (o._timetable?.length >= 2) {
+    // DJ's of the line-up that the timetable leaves out stay, after the timed ones.
+    const key = (n) => String(n).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    const timed = new Set(o._timetable.map((x) => key(x.name)));
+    const rest = lineup.filter((n) => !timed.has(key(n))).map((name) => ({ name, time: null }));
+    const sets = sortBySetTime([...o._timetable, ...rest], belgianTime(starts));
+    lineup = sets.map((x) => str(x.name, 120));
+    lineupTimes = sets.map((x) => x.time);
+  }
   const age = String(o.typicalAgeRange ?? "").match(/(\d{2})/)?.[1];
   const text = `${name} ${description ?? ""}`;
 
@@ -570,6 +622,7 @@ export function toPayload(o, pageUrl, source) {
       province,
       genres: source.genres ?? [],
       lineup,
+      ...(lineupTimes ? { lineup_times: lineupTimes } : {}),
       organizer_name: source.organizer_name ?? source.name,
       ticket_url: ticket ?? (url !== pageUrl ? url : null),
       website_url: url,
@@ -955,6 +1008,7 @@ export async function scrapeSource(source) {
                   const names = lineupFromHtml(p.text);
                   if (names.length) o.performer = names;
                 }
+                o._timetable = timetableFromHtml(p.text);
                 const r = toPayload(o, p.url, source);
                 if (r.skip) {
                   skipped[r.skip] = (skipped[r.skip] ?? 0) + 1;
