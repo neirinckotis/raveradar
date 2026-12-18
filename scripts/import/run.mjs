@@ -92,7 +92,7 @@ async function backfillOrganizers(source, found) {
   for (const s of subs) {
     const now = byId.get(s.external_id);
     const was = s.payload?.organizer_name;
-    if (!now || now === was || (was && was !== source.name && was !== source.organizer_name)) continue;
+    if (s.payload?.admin_edited || !now || now === was || (was && was !== source.name && was !== source.organizer_name)) continue;
     await db(`event_submissions?id=eq.${s.id}`, {
       method: "PATCH",
       headers: { prefer: "return=minimal" },
