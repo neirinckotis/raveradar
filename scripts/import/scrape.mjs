@@ -8,6 +8,7 @@
 // No dependencies: runs on Node 20+.
 
 import { belgianTime, parseSetLine, sortBySetTime } from "./timetable.mjs";
+import { setTypeOf } from "./lineup.mjs";
 export const USER_AGENT = "RavesBeBot/1.0 (+https://raves.be)";
 import { countryCode, countryForCity, countryInText, countryName } from "./countries.mjs";
 
@@ -297,18 +298,30 @@ export function normalizeDate(value, fallbackHour = "22:00") {
 // ---------------------------------------------------------------------------
 const NOT_A_NAME = /ticket|presale|doorsale|door sale|info|practical|praktisch|route|facebook|instagram|resident advisor|soundcloud|spotify|youtube|tiktok|http|www\.|@|line-?up|a-z|hosted by|\broom\b|\bzaal\b|\bstage\b|\barea\b|more tba|^tba$|^tbc$|^\?$|and more|& more|en meer|buy|koop|^\d|€|eur\b|\d{1,2}[:.h]\d{2}|beware|scam|zero tolerance|18\+|\bid\b required|follow us|doors|deuren|^(home|about|over ons|highlights|events?|agenda|faq|merch|shop|contact|news|nieuws|menu|search|zoeken|login|account|cart|functional|preferences|statistics|marketing|accept|deny|save|view|manage|cookies?|privacy|terms|nl|en|fr|show all events|more info|meer info|back|terug)$/i;
 
-/** "Weval (DJ set)" -> "Weval", "Tobias / LIVE" -> "Tobias", "Wonka (DE)" -> "Wonka". */
+/**
+ * "Weval (DJ set)" -> "Weval", "Tobias / LIVE" -> "Tobias", "Wonka (DE)" -> "Wonka".
+ * All night long / all day long is the kind of set, not part of the name: "Ben Klock all night long" -> "Ben Klock (ANL)".
+ */
 export function cleanArtist(raw) {
   let n = decodeEntities(String(raw ?? "")).replace(/\s+/g, " ").trim();
+  const setType = setTypeOf(n);
+  n = n.replace(/[([]?\s*\b(?:anl|adl|all[ -]?(?:night|day)[ -]?long)\b\s*[)\]]?/gi, " ").replace(/\s+/g, " ").trim();
   n = n.replace(/\s*\((?:dj[ -]?set|live|hybrid|vinyl|[a-z]{2}|all night long|a\/v|av|tba|tbc|tbd)\)\s*/gi, " ").trim();
   n = n.replace(/\s*\/\s*(?:live|all night long|hybrid|dj set|vinyl)\b.*$/i, "");
   n = n.replace(/\s+(?:live|\(live\)|dj set|all night long)$/i, "");
-  n = n.replace(/^[-–—•·*>◥☾\s]+|[-–—•·*<☾\s]+$/g, "").trim();
-  return n;
+  n = n.replace(/^[-–—•·*>◥☾\s/]+|[-–—•·*<☾\s/]+$/g, "").trim();
+  return n && setType ? `${n} (${setType.toUpperCase()})` : n;
 }
 
+/**
+ * "A x B" -> ["A", "B"]; DJ's playing together stay one entry: "A b2b B" -> ["A B2B B"]
+ * (the database gives each their own DJ page and remembers the B2B).
+ */
 function splitArtists(line) {
-  return line.split(/\s+(?:b2b|b3b|vs\.?|x)\s+/i).map(cleanArtist).filter(Boolean);
+  return line
+    .split(/\s+x\s+/i)
+    .map((part) => part.split(/\s+(?:b[2-9]b|back[ -]to[ -]back|vs\.?|f2f)\s+/i).map(cleanArtist).filter(Boolean).join(" B2B "))
+    .filter(Boolean);
 }
 
 function acceptNames(lines) {
@@ -418,11 +431,12 @@ export function lineupFromTitle(title, source = {}) {
   const at = t.match(/^(.+?)\s+at\s+(\S.*)$/i);
   if (at && (venues.some((v) => at[2].toLowerCase().includes(v)) || /^(garage|kompass|komapss|fuse|vaag)/i.test(at[2]))) { t = at[1]; named = true; }
   if (!named) return [];
-  if (/\b(night|residency|nye|new year|party|festival|edition|showcase|label|curated|tba)\b/i.test(t) && !/[,&]/.test(t)) return [];
+  const withoutSetType = t.replace(/\b(?:all[ -]?(?:night|day)[ -]?long)\b/gi, "");
+  if (/\b(night|residency|nye|new year|party|festival|edition|showcase|label|curated|tba)\b/i.test(withoutSetType) && !/[,&]/.test(t)) return [];
   return t
     .split(/\s*,\s*|\s+&\s+|\s+and\s+|\s+en\s+/i)
     .flatMap(splitArtists)
-    .filter((n) => n.length >= 2 && !/\b(night|residency|nye|tba|b2b)\b/i.test(n) && !NOT_A_NAME.test(n))
+    .filter((n) => n.length >= 2 && !/\b(night|residency|nye|tba)\b/i.test(n.replace(/\(anl\)|\(adl\)/gi, "")) && !NOT_A_NAME.test(n))
     .slice(0, 20);
 }
 

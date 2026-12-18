@@ -7,12 +7,15 @@ import { LoginIcon, UserIcon } from "@/components/ui/icons";
 import { useAuth } from "@/components/auth/auth-provider";
 import { MAIN_NAV, PERSONAL_NAV, isActive } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
+import { useIncomingFriendRequests } from "@/lib/friends";
+import { CountBadge } from "@/components/ui/count-badge";
 
 /** Top bar on phones and tablets. */
 export function MobileTopBar() {
   const account = useAuth().status === "in";
   const href = account ? "/account" : "/inloggen";
   const active = isActive(usePathname(), href);
+  const requests = useIncomingFriendRequests();
   return (
     <header className="sticky top-0 z-40 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center pt-[env(safe-area-inset-top)] justify-between border-b border-line bg-midnight px-4 lg:hidden">
       <AnimatedLogo height={24} className="rounded-sm" />
@@ -25,6 +28,7 @@ export function MobileTopBar() {
         )}
       >
         {account ? <UserIcon className={cn("size-5", active && "text-lime")} /> : <LoginIcon className={cn("size-5", active && "text-lime")} />} {account ? "Account" : "Inloggen"}
+        {requests > 0 && <CountBadge count={requests} />}
       </Link>
     </header>
   );

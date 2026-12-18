@@ -9,6 +9,10 @@ export type ArtistRef = {
   /** Set time from the timetable ("23:00", Belgian time), when known. */
   setStart?: string;
   setEnd?: string;
+  /** Plays B2B with the DJ right before them in the line-up. */
+  b2bWithPrevious?: boolean;
+  /** "anl" = all night long, "adl" = all day long. */
+  setType?: "anl" | "adl";
 };
 
 export type Organizer = {
