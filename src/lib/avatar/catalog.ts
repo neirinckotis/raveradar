@@ -73,6 +73,7 @@ export const EYEBROW_STYLES: Option[] = [
 ];
 
 export const NOSES: Option[] = [
+  { id: "realistisch", label: "Recht" },
   { id: "hoek", label: "Hoekig" },
   { id: "knop", label: "Knopneus" },
   { id: "lang", label: "Lang" },
@@ -90,6 +91,7 @@ export const MOUTHS: Option[] = [
 ];
 
 export const HAIRSTYLES: Option[] = [
+  { id: "warrig", label: "Warrig" },
   { id: "mullet", label: "Mullet" },
   { id: "kort", label: "Kort" },
   { id: "buzzcut", label: "Buzzcut" },
@@ -179,6 +181,7 @@ export const EARRINGS: Option[] = [
   { id: "ring", label: "Ringetje (1 oor)" },
   { id: "ringen", label: "Ringetjes (2 oren)" },
   { id: "knopje", label: "Knopjes" },
+  { id: "plugs", label: "Zwarte plugs" },
   { id: "kruisje", label: "Kruisje" },
 ];
 
@@ -210,6 +213,7 @@ export const TATTOOS: (Option & { zone: "nek" | "gezicht" | "armen" })[] = [
 ];
 
 export const BACKGROUNDS: Option[] = [
+  { id: "strepen", label: "Lime strepen" },
   { id: "lime-cirkel", label: "Lime cirkel" },
   { id: "lime", label: "Volledig lime" },
   { id: "donker", label: "Donker" },
@@ -239,26 +243,78 @@ export type AvatarConfig = {
   background: string;
 };
 
-/** Matches the Gemini reference image. */
+/** Matches Otis's studio mockup (2026-12-18): messy brown hair, stubble, sunglasses, black hoodie. */
 export const DEFAULT_CONFIG: AvatarConfig = {
   presentation: "mannelijk",
-  body_shape: "normaal",
-  skin_tone: "licht",
-  face_shape: "ovaal",
+  body_shape: "breed",
+  skin_tone: "beige",
+  face_shape: "lang",
   eye_style: "amandel",
-  eye_colour: "donkerbruin",
+  eye_colour: "bruin",
   eyebrow_style: "streng",
-  nose: "hoek",
+  nose: "realistisch",
   mouth: "neutraal",
-  hairstyle: "mullet",
-  hair_colour: "zwart",
-  facial_hair: "geen",
-  clothing: "topje",
+  hairstyle: "warrig",
+  hair_colour: "bruin",
+  facial_hair: "stoppels",
+  clothing: "hoodie",
   clothing_colour: "zwart",
-  accessories: { glasses: "geen", headwear: "geen", headphones: "geen", earrings: "ring", piercings: [], necklace: "schakel" },
-  tattoos: ["nek-tak", "armen-bloem", "armen-pijl"],
-  background: "lime-cirkel",
+  accessories: { glasses: "zonnebril", headwear: "geen", headphones: "geen", earrings: "plugs", piercings: [], necklace: "geen" },
+  tattoos: [],
+  background: "strepen",
 };
+
+const preset = (label: string, changes: Partial<AvatarConfig>): { label: string; config: AvatarConfig } => ({
+  label,
+  config: {
+    ...DEFAULT_CONFIG,
+    accessories: { ...DEFAULT_CONFIG.accessories, glasses: "geen", earrings: "geen" },
+    ...changes,
+  },
+});
+
+/** Ready-made characters to start from (tab Personage). */
+export const PRESETS = [
+  preset("Warrig", { facial_hair: "geen" }),
+  preset("Paardenstaart", {
+    presentation: "vrouwelijk",
+    body_shape: "smal",
+    skin_tone: "getint",
+    face_shape: "ovaal",
+    hairstyle: "paardenstaart",
+    hair_colour: "donkerbruin",
+    facial_hair: "geen",
+    clothing: "topje",
+    eye_style: "wimpers",
+    eyebrow_style: "gebogen",
+    nose: "knop",
+  }),
+  preset("Kaal", { hairstyle: "kaal", skin_tone: "bruin", facial_hair: "stoppels", clothing: "tshirt", face_shape: "rond" }),
+  preset("Pet en lang haar", {
+    hairstyle: "lang",
+    hair_colour: "donkerbruin",
+    skin_tone: "licht",
+    facial_hair: "geen",
+    clothing: "tshirt",
+    face_shape: "ovaal",
+    accessories: { ...DEFAULT_CONFIG.accessories, glasses: "geen", earrings: "geen", headwear: "pet-achterstevoren" },
+  }),
+  preset("Blond", { presentation: "neutraal", hairstyle: "kort", hair_colour: "blond", skin_tone: "licht", facial_hair: "geen", clothing: "tshirt", face_shape: "ovaal", nose: "knop" }),
+  preset("Rave-referentie", {
+    body_shape: "normaal",
+    skin_tone: "licht",
+    face_shape: "ovaal",
+    eye_colour: "donkerbruin",
+    nose: "hoek",
+    hairstyle: "mullet",
+    hair_colour: "zwart",
+    facial_hair: "geen",
+    clothing: "topje",
+    accessories: { glasses: "geen", headwear: "geen", headphones: "geen", earrings: "ring", piercings: [], necklace: "schakel" },
+    tattoos: ["nek-tak", "armen-bloem", "armen-pijl"],
+    background: "lime-cirkel",
+  }),
+];
 
 const ids = (list: Option[]) => list.map((o) => o.id);
 const pickValid = (value: unknown, list: Option[], fallback: string) => (typeof value === "string" && ids(list).includes(value) ? value : fallback);
@@ -379,7 +435,7 @@ export function randomizeCategory(config: AvatarConfig, category: Category, r: R
       c.tattoos = TATTOOS.filter(() => r() < 0.15).map((t) => t.id);
       break;
     case "achtergrond":
-      c.background = r() < 0.6 ? "lime-cirkel" : one(r, BACKGROUNDS).id;
+      c.background = r() < 0.6 ? "strepen" : one(r, BACKGROUNDS).id;
       break;
   }
   return c;
@@ -397,7 +453,7 @@ export function randomConfig(r: Rand = Math.random): AvatarConfig {
 export function defaultConfigFor(seed: string): AvatarConfig {
   const r = seededRandom(seed);
   const c = randomConfig(r);
-  c.background = "lime-cirkel";
+  c.background = "strepen";
   c.mouth = "neutraal";
   c.tattoos = [];
   c.accessories.headphones = "geen";

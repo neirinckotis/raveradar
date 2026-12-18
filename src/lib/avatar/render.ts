@@ -171,6 +171,17 @@ const shirtPath = (b: Body, collar = 420) =>
 function background(id: string) {
   const dark = `<rect width="512" height="512" fill="${BG}"/>`;
   switch (id) {
+    case "strepen": {
+      // Diagonal lime bands in the corners, like Otis's studio mockup.
+      const band = (a: number, w: number) => `<path d="M${a} 0L${a + w} 0L0 ${a + w}L0 ${a}Z" fill="${LIME}"/>`;
+      const corner = band(36, 44) + band(118, 26);
+      return (
+        `<rect width="512" height="512" fill="#1B1B23"/>` +
+        corner +
+        `<g transform="rotate(180 256 256)">${corner}</g>` +
+        `<path d="M0 300L22 278L22 372L0 394Z" fill="${LIME}"/>`
+      );
+    }
     case "lime":
       return `<rect width="512" height="512" fill="${LIME}"/>`;
     case "donker":
@@ -223,6 +234,34 @@ function hairShapes(style: string, color: ColorOption, skin: ColorOption): Hair 
         ),
         shine: hl("M206 80Q226 72 246 76") + hl("M284 74Q300 76 312 86L302 96") + hl("M180 116Q184 104 194 96"),
       };
+    case "warrig": {
+      const dark = mix(c, INK, 0.4);
+      const dk = (d: string) => line(d, dark, 3.5);
+      return {
+        top: 34,
+        front:
+          path(
+            `M158 214C150 172 154 134 170 112L178 158C170 176 168 196 166 214Z` +
+              `M354 214C362 172 358 134 342 112L334 158C342 176 344 196 346 214Z`,
+            buzz,
+            ` stroke-width="5"`,
+          ) +
+          path(
+            `M178 160` +
+              strands(
+                [[178, 160], [152, 118], [180, 108], [158, 70], [198, 80], [196, 40], [228, 64], [246, 26], [264, 58], [300, 30], [304, 64], [344, 50], [334, 88], [374, 86], [350, 114], [370, 140], [342, 142], [336, 168], [318, 140], [300, 166], [286, 134], [264, 160], [252, 130], [230, 158], [222, 130], [200, 164], [194, 136], [178, 160]],
+                4,
+              ) +
+              `Z`,
+            c,
+          ),
+        shine:
+          dk("M206 96Q222 84 236 88M262 80Q280 68 294 72M314 96Q326 100 336 112M188 124Q196 116 210 116M280 112Q292 106 304 112M232 118Q244 110 256 112") +
+          hl("M214 70Q226 60 238 62") +
+          hl("M282 52Q296 50 306 56") +
+          hl("M320 76Q332 76 340 82"),
+      };
+    }
     case "kort":
       return {
         top: 60,
@@ -393,6 +432,14 @@ function brows(style: string, color: string) {
 
 function nose(style: string) {
   switch (style) {
+    case "realistisch":
+      return (
+        `<path d="M246 214Q244 244 236 266Q244 270 250 262Q250 238 252 216Z" fill="var(--shade)"/>` +
+        line("M238 264Q234 274 246 276") +
+        line("M274 264Q278 274 266 276") +
+        line("M248 278Q256 282 264 278", INK, 3.5) +
+        line("M262 222Q266 244 270 258", "var(--shade)", 3)
+      );
     case "knop":
       return line("M248 260Q238 272 252 275") + line("M264 260Q274 272 260 275") + line("M252 275Q256 278 260 275");
     case "lang":
@@ -431,7 +478,10 @@ function facialHair(style: string, hair: ColorOption, fc: Face, uid: string) {
   const mouthHole = `M226 303C226 286 286 286 286 303C286 322 226 322 226 303Z`;
   switch (style) {
     case "stoppels":
-      return `<g clip-path="url(#${uid}face)"><path d="${beardZone}" fill="${color}" opacity="0.22"/></g>`;
+      return (
+        `<defs><pattern id="${uid}stub" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><circle cx="1.5" cy="1.5" r="1.15" fill="${color}"/><circle cx="4.5" cy="4.5" r="0.9" fill="${color}"/></pattern></defs>` +
+        `<g clip-path="url(#${uid}face)"><path d="${beardZone}" fill="${color}" opacity="0.14"/><path d="${beardZone}" fill="url(#${uid}stub)" opacity="0.75"/></g>`
+      );
     case "kort":
       return `<g clip-path="url(#${uid}face)"><path d="${beardZone}${mouthHole}" fill="${color}" fill-rule="evenodd"/></g>` + line(mouthHole, INK, 3, ' opacity="0.6"');
     case "vol": {
@@ -625,6 +675,8 @@ function earrings(style: string, fc: Face) {
       return both(ring);
     case "knopje":
       return both((s) => circle(ex(s), 260, 5, SILVER, 3));
+    case "plugs":
+      return both((s) => circle(ex(s), 258, 7.5, "#141418", 3) + `<circle cx="${ex(s)}" cy="258" r="3.5" fill="#3A3A44"/>`);
     case "kruisje":
       return both((s) => line(`M${ex(s)} 262L${ex(s)} 290M${ex(s) - 7} 272L${ex(s) + 7} 272`, INK, 7) + line(`M${ex(s)} 262L${ex(s)} 290M${ex(s) - 7} 272L${ex(s) + 7} 272`, SILVER, 3.5));
     default:
@@ -650,7 +702,7 @@ function glasses(style: string) {
     case "vierkant":
       return both((s) => `<rect x="${CX + s * 44 - 30}" y="200" width="60" height="44" rx="10" fill="#FFFFFF" fill-opacity="0.12" stroke="${INK}" stroke-width="6"/>`) + line("M240 214Q256 206 272 214", INK, 5) + arms;
     case "zonnebril":
-      return both((s) => `<path d="M${CX + s * 14} 206L${CX + s * 76} 204Q${CX + s * 76} 244 ${CX + s * 46} 244Q${CX + s * 16} 244 ${CX + s * 14} 206Z" fill="#15151B" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`) + both((s) => line(`M${CX + s * 58} 214L${CX + s * 66} 222`, s > 0 ? LIME : "#FFFFFF", 3, ' opacity="0.8"')) + line("M240 208L272 208", INK, 6) + arms;
+      return both((s) => `<path d="M${CX + s * 12} 203L${CX + s * 78} 200L${CX + s * 74} 234Q${CX + s * 72} 242 ${CX + s * 62} 242L${CX + s * 26} 242Q${CX + s * 16} 242 ${CX + s * 15} 234Z" fill="#15151B" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`) + both((s) => line(`M${CX + s * 58} 214L${CX + s * 66} 222`, s > 0 ? LIME : "#FFFFFF", 3, ' opacity="0.8"')) + line("M240 207L272 207", INK, 7) + arms;
     case "vizier":
       return path("M176 206Q256 192 336 206Q340 232 318 242Q290 246 268 236Q256 230 244 236Q222 246 194 242Q172 232 176 206Z", "#15151B") + line("M196 214Q256 204 318 214", LIME, 4, ' opacity="0.85"') + arms;
     default:
@@ -719,6 +771,10 @@ export type RenderOptions = {
   /** Part of the canvas to show, for thumbnails: "x y w h". */
   viewBox?: string;
   size?: number;
+  /** Leave out the background (thumbnails on a card). */
+  transparent?: boolean;
+  /** Face without eyes, nose, mouth and glasses: thumbnails for hair and beards. */
+  blank?: boolean;
 };
 
 export function renderAvatarSvg(config: AvatarConfig, opts: RenderOptions = {}) {
@@ -750,7 +806,7 @@ export function renderAvatarSvg(config: AvatarConfig, opts: RenderOptions = {}) 
   const eyesSvg = mirrored(eyes(config.eye_style, eyeC, config.presentation)).replaceAll("__eye", `${uid}eye`);
 
   const parts = [
-    background(config.background),
+    opts.transparent ? "" : background(config.background),
     hair.back ? `<g${hairClip}><g transform="${hairT}">${hair.back}</g></g>` : "",
     acc.headphones === "nek" ? line(`M${CX - b.nw - 34} 380Q${CX - b.nw} 320 ${CX} 318Q${CX + b.nw} 320 ${CX + b.nw + 34} 380`, INK, 16) + line(`M${CX - b.nw - 34} 380Q${CX - b.nw} 320 ${CX} 318Q${CX + b.nw} 320 ${CX + b.nw + 34} 380`, "#2B2B33", 9) : "",
     config.clothing === "hoodie" ? path(`M${CX - b.nw - 70} 410C${CX - b.nw - 60} 350 ${CX - b.nw - 10} 326 ${CX} 326C${CX + b.nw + 10} 326 ${CX + b.nw + 60} 350 ${CX + b.nw + 70} 410Z`, clothC.shade) : "",
@@ -765,17 +821,21 @@ export function renderAvatarSvg(config: AvatarConfig, opts: RenderOptions = {}) 
     // head
     ears(fc, skin),
     earrings(acc.earrings, fc),
-    path(face, skin.color),
+    // Face with flat cel shading: a crescent of shade on the left, cheekbone hints.
+    path(face, skin.shade),
+    `<g clip-path="url(#${uid}face)"><path d="${face}" transform="translate(13 -4)" fill="${skin.color}"/></g>`,
+    both((s) => line(`M${CX + s * (fc.wc - 20)} 250Q${CX + s * (fc.wc - 26)} 260 ${CX + s * (fc.wc - 36)} 266`, skin.shade, 3.5, ' opacity="0.7"')),
+    `<path d="${face}" fill="none" stroke="${INK}" stroke-width="${LINE}" stroke-linejoin="round"/>`,
     config.hairstyle === "kaal" ? line(`M206 ${fc.T + 22}Q228 ${fc.T + 10} 252 ${fc.T + 12}`, "#FFFFFF", 5, ' opacity="0.45"') : "",
-    tattoos(config.tattoos.filter((t) => t.startsWith("gezicht")), b, fc, config.clothing),
-    `<g ${featureSkin}>${mouth(config.mouth, skin, config.presentation)}</g>`,
+    opts.blank ? "" : tattoos(config.tattoos.filter((t) => t.startsWith("gezicht")), b, fc, config.clothing),
+    opts.blank ? "" : `<g ${featureSkin}>${mouth(config.mouth, skin, config.presentation)}</g>`,
     facialHair(config.facial_hair, hairC, fc, uid),
-    nose(config.nose),
-    `<g ${featureSkin}>${eyesSvg}</g>`,
-    `<g ${featureSkin}>${mirrored(brows(config.eyebrow_style, browColor))}</g>`,
-    piercings(acc.piercings),
+    opts.blank ? "" : nose(config.nose),
+    opts.blank ? "" : `<g ${featureSkin}>${eyesSvg}</g>`,
+    opts.blank ? "" : `<g ${featureSkin}>${mirrored(brows(config.eyebrow_style, browColor))}</g>`,
+    opts.blank ? "" : piercings(acc.piercings),
     hair.front ? `<g${hairClip}><g transform="${hairT}">${hair.front}${hair.shine ?? ""}</g></g>` : "",
-    glasses(acc.glasses),
+    opts.blank ? "" : glasses(acc.glasses),
     headwear(acc.headwear, clothC),
     acc.headphones === "hoofd" ? headphonesOnHead(Math.min(fc.T - 96 + hair.top, HAT_TOP[acc.headwear] ?? 999)) : "",
   ];

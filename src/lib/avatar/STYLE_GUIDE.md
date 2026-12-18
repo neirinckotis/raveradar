@@ -1,5 +1,11 @@
 # DJ Avatar Studio: style guide
 
+**Update 2026-12-18:** Otis's studio mockup is now the main reference (messy brown hair with faded
+sides, stubble, black sunglasses, black hoodie, dark background with diagonal lime stripes). On top of
+the rules below that means: flat cel shading on the face (a shade crescent on the left side, soft
+cheekbone hints), stubble as a dot texture, a "realistic" nose with a shaded side, and the "strepen"
+background as default. The first reference (mullet, lime circle) stays available as preset.
+
 Source of truth: the Gemini reference image Otis supplied (2026-12-18): a young DJ with a black
 mullet, black tank top, curb chain, neck and arm tattoos, on a lime circle against black.
 Every component in `render.ts` follows the rules below. Don't mix in other styles.

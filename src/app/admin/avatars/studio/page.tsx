@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { AdminPage, NoAccess } from "@/components/admin/admin-page";
+import { Suspense } from "react";
+import { NoAccess } from "@/components/admin/admin-page";
+import { PageLoader } from "@/components/ui/logo-loader";
 import { AvatarStudio, type StudioArtist } from "@/components/admin/avatar-studio";
 import { getAdmin } from "@/lib/auth/server";
 import { sanitizeConfig } from "@/lib/avatar/catalog";
@@ -8,9 +10,9 @@ export const metadata: Metadata = { title: "DJ Avatar Studio" };
 
 export default function StudioPage({ searchParams }: PageProps<"/admin/avatars/studio">) {
   return (
-    <AdminPage title="DJ Avatar Studio">
+    <Suspense fallback={<PageLoader minHeight="40vh" />}>
       <Studio searchParams={searchParams} />
-    </AdminPage>
+    </Suspense>
   );
 }
 
@@ -45,13 +47,5 @@ async function Studio({ searchParams }: { searchParams: PageProps<"/admin/avatar
 }
 
 function Heading({ artist, demo }: { artist: StudioArtist; demo?: boolean }) {
-  return (
-    <>
-      <p className="-mt-3 mb-6 text-silver">
-        Avatar voor <span className="font-semibold text-white">{artist.name}</span>
-        {demo && " · demo, er wordt niets opgeslagen"}
-      </p>
-      <AvatarStudio artist={artist} demo={demo} />
-    </>
-  );
+  return <AvatarStudio artist={artist} demo={demo} />;
 }
