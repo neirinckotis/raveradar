@@ -32,7 +32,16 @@ const KNOWN_VENUES: Record<string, LatLng> = {
   traum: { lat: 51.2262, lng: 4.404 },
   "gare maritime - tour & taxis": { lat: 50.8652, lng: 4.3455 },
   "tour & taxis": { lat: 50.8652, lng: 4.3455 },
-};
+  // Abroad (Nederland, Rest van de wereld)
+  ahoy: { lat: 51.8843, lng: 4.4884 },
+  maassilo: { lat: 51.9037, lng: 4.4904 },
+  brabanthallen: { lat: 51.7046, lng: 5.2981 },
+  autotron: { lat: 51.7124, lng: 5.3631 },
+  "ziggo dome": { lat: 52.3138, lng: 4.9369 },
+  "afas live": { lat: 52.3124, lng: 4.9443 },
+  "johan cruijff arena": { lat: 52.3144, lng: 4.9419 },
+  jaarbeurs: { lat: 52.0866, lng: 5.1094 },
+  };
 
 /** City centres, for venues without known coordinates. */
 const CITY_CENTERS: Record<string, LatLng> = {
@@ -77,6 +86,32 @@ const CITY_CENTERS: Record<string, LatLng> = {
   "louvain-la-neuve": { lat: 50.6681, lng: 4.6118 },
   antwerp: { lat: 51.2194, lng: 4.4025 },
   ghent: { lat: 51.0543, lng: 3.7174 },
+  // Abroad
+  amsterdam: { lat: 52.3676, lng: 4.9041 },
+  rotterdam: { lat: 51.9244, lng: 4.4777 },
+  "den haag": { lat: 52.0705, lng: 4.3007 },
+  utrecht: { lat: 52.0907, lng: 5.1214 },
+  eindhoven: { lat: 51.4416, lng: 5.4697 },
+  "den bosch": { lat: 51.6978, lng: 5.3037 },
+  "'s-hertogenbosch": { lat: 51.6978, lng: 5.3037 },
+  rosmalen: { lat: 51.7166, lng: 5.3653 },
+  tilburg: { lat: 51.5555, lng: 5.0913 },
+  breda: { lat: 51.5719, lng: 4.7683 },
+  groningen: { lat: 53.2194, lng: 6.5665 },
+  nijmegen: { lat: 51.8126, lng: 5.8372 },
+  arnhem: { lat: 51.9851, lng: 5.8987 },
+  maastricht: { lat: 50.8514, lng: 5.691 },
+  berlin: { lat: 52.52, lng: 13.405 },
+  berlijn: { lat: 52.52, lng: 13.405 },
+  oberhausen: { lat: 51.4963, lng: 6.8638 },
+  keulen: { lat: 50.9375, lng: 6.9603 },
+  koln: { lat: 50.9375, lng: 6.9603 },
+  paris: { lat: 48.8566, lng: 2.3522 },
+  parijs: { lat: 48.8566, lng: 2.3522 },
+  lille: { lat: 50.6292, lng: 3.0573 },
+  barcelona: { lat: 41.3874, lng: 2.1686 },
+  london: { lat: 51.5072, lng: -0.1276 },
+  londen: { lat: 51.5072, lng: -0.1276 },
 };
 
 /** Last resort: the provincial capital, so an event in a city we don't know yet still gets a pin. */
@@ -92,6 +127,20 @@ const PROVINCE_CENTERS: Record<string, LatLng> = {
   luik: { lat: 50.6326, lng: 5.5797 },
   namen: { lat: 50.4674, lng: 4.872 },
   luxemburg: { lat: 49.6833, lng: 5.8167 },
+  // Abroad the "province" is the country's name: its capital.
+  nederland: { lat: 52.3676, lng: 4.9041 },
+  duitsland: { lat: 52.52, lng: 13.405 },
+  frankrijk: { lat: 48.8566, lng: 2.3522 },
+  spanje: { lat: 40.4168, lng: -3.7038 },
+  "verenigd koninkrijk": { lat: 51.5072, lng: -0.1276 },
+  zwitserland: { lat: 47.3769, lng: 8.5417 },
+  oostenrijk: { lat: 48.2082, lng: 16.3738 },
+  italie: { lat: 41.9028, lng: 12.4964 },
+  portugal: { lat: 38.7223, lng: -9.1393 },
+  kroatie: { lat: 45.815, lng: 15.9819 },
+  malta: { lat: 35.8989, lng: 14.5146 },
+  polen: { lat: 52.2297, lng: 21.0122 },
+  tsjechie: { lat: 50.0755, lng: 14.4378 },
 };
 
 const norm = (s: string) =>

@@ -6,6 +6,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { BELGIUM_CENTER } from "@/lib/geo";
 import { isRoundLogo } from "@/lib/logo";
 import { MAP_STYLE } from "./map-style";
+import type { RegionKey } from "@/lib/regions";
 
 export type ClubPin = {
   key: string;
@@ -22,11 +23,17 @@ export type ClubPin = {
   count?: number;
 };
 
-/** Belgium plus a little margin: you can't pan off into empty Europe. */
-const MAX_BOUNDS: LngLatBoundsLike = [
-  [1.6, 49.0],
-  [7.2, 52.0],
-];
+type View = { bounds: LngLatBoundsLike | null; minZoom: number; center: [number, number]; zoom: number };
+/**
+ * What the map may show per country choice. België: Belgium plus a little margin, so you can't pan
+ * off into empty Europe. Nederland the same for the Netherlands. Rest van de wereld: free.
+ */
+const VIEWS: Record<RegionKey, View> = {
+  belgie: { bounds: [[1.6, 49.0], [7.2, 52.0]], minZoom: 6.5, center: [BELGIUM_CENTER.lng, BELGIUM_CENTER.lat], zoom: 7.4 },
+  nederland: { bounds: [[2.4, 50.3], [8.2, 54.0]], minZoom: 6.2, center: [5.3, 52.15], zoom: 6.8 },
+  wereld: { bounds: null, minZoom: 1.5, center: [9, 48.5], zoom: 3.6 },
+};
+const inBelgium = (p: { lat: number; lng: number }) => p.lng > 1.6 && p.lng < 7.2 && p.lat > 49 && p.lat < 52;
 /** Below this zoom only the round markers are shown, without name labels. */
 const LABEL_ZOOM = 11;
 
@@ -103,6 +110,7 @@ export function ClubMap({
   onSelect,
   me,
   interactiveList = true,
+  region,
 }: {
   pins: ClubPin[];
   selected: string | null;
@@ -111,7 +119,11 @@ export function ClubMap({
   me?: { lat: number; lng: number } | null;
   /** On a club page there is one pin and nothing to deselect. */
   interactiveList?: boolean;
+  /** Which part of the world the map may show. Default: Belgium, or anywhere for a pin abroad (club page). */
+  region?: RegionKey;
 }) {
+  const view = VIEWS[region ?? (pins.every(inBelgium) ? "belgie" : "wereld")];
+  const viewRef = useRef(view);
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const lib = useRef<typeof import("maplibre-gl") | null>(null);
@@ -139,10 +151,10 @@ export function ClubMap({
         style: MAP_STYLE,
         ...(start.length > 1
           ? { bounds: boundsOf(start), fitBoundsOptions: { padding: 70, maxZoom: 14 } }
-          : { center: start[0] ? [start[0].lng, start[0].lat] : [BELGIUM_CENTER.lng, BELGIUM_CENTER.lat], zoom: start[0] ? 14.5 : 7.4 }),
-        minZoom: 6.5,
+          : { center: start[0] ? [start[0].lng, start[0].lat] : viewRef.current.center, zoom: start[0] ? 14.5 : viewRef.current.zoom }),
+        minZoom: viewRef.current.minZoom,
         maxZoom: 18,
-        maxBounds: MAX_BOUNDS,
+        ...(viewRef.current.bounds ? { maxBounds: viewRef.current.bounds } : {}),
         renderWorldCopies: false,
         dragRotate: false,
         pitchWithRotate: false,
@@ -237,6 +249,16 @@ export function ClubMap({
 
   // ---- new data (filters changed): swap the source data, rebuild markers, fit ----
   const pinKeys = pins.map((p) => `${p.key}:${p.chip ?? ""}:${p.tonight}`).sort().join("|");
+  // ---- another country chosen: other limits (before the pins below move the view) ----
+  useEffect(() => {
+    viewRef.current = view;
+    const m = map.current;
+    if (!m) return;
+    m.setMaxBounds(null);
+    m.setMinZoom(view.minZoom);
+    if (view.bounds) m.setMaxBounds(view.bounds);
+  }, [view]);
+
   useEffect(() => {
     pinsRef.current = pins;
     const m = map.current;
@@ -246,7 +268,7 @@ export function ClubMap({
     for (const mk of markers.current.values()) mk.remove();
     markers.current.clear();
     src.setData(toGeoJSON(pins));
-    if (pins.length === 0) m.easeTo({ center: [BELGIUM_CENTER.lng, BELGIUM_CENTER.lat], zoom: 7.4, duration: 500 });
+    if (pins.length === 0) m.easeTo({ center: viewRef.current.center, zoom: viewRef.current.zoom, duration: 500 });
     else if (pins.length === 1) m.easeTo({ center: [pins[0].lng, pins[0].lat], zoom: 14.5, duration: 500 });
     else m.fitBounds(boundsOf(pins), { padding: 70, maxZoom: 14, duration: 500 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
