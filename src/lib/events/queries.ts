@@ -4,6 +4,7 @@ import type { Genre, EventType, Province } from "@/lib/taxonomy";
 import { createPublicClient } from "@/lib/supabase/public";
 import { failOrFallback, hasDatabase } from "@/lib/data/source";
 import type { EventSummary, Organizer } from "./types";
+import { canonicalCity } from "@/lib/locations";
 
 /**
  * Data access for events. Reads published events from Supabase (Row Level
@@ -61,7 +62,7 @@ export function toEvent(r: EventRow): EventSummary {
     venueSlug: r.location?.slug ?? "",
     street: opt(r.location?.street ?? null),
     postalCode: opt(r.location?.postal_code ?? null),
-    city: r.location?.city ?? "",
+    city: canonicalCity(r.location?.city ?? ""),
     province: (r.location?.province ?? "Brussel") as Province,
     lat: opt(r.location?.lat ?? null),
     lng: opt(r.location?.lng ?? null),

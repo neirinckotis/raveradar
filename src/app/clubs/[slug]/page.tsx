@@ -57,7 +57,7 @@ export default async function ClubPage({ params }: PageProps<"/clubs/[slug]">) {
   if (!club) notFound();
   const events = await getClubEvents(club.slug);
   const addr = address(club);
-  const point = eventPoint({ lat: club.lat, lng: club.lng, venue: club.name, city: club.city });
+  const point = eventPoint({ lat: club.lat, lng: club.lng, venue: club.name, city: club.city, province: club.province });
   const route = routeLinks({ name: club.name, address: addr || club.city, lat: point?.lat, lng: point?.lng, exact: point?.exact });
   const initials = club.name.replace(/^(club|the)\s+/i, "").slice(0, 2).toUpperCase();
   const logo = club.organizer?.logoUrl;

@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { EventSummary } from "@/lib/events/types";
 import { filterEvents, TIME_FILTERS, type TimeFilter } from "@/lib/events/filters";
-import { FEED_CITIES } from "@/lib/locations";
+import { cityOptions } from "@/lib/locations";
 import { slugify } from "@/lib/taxonomy";
 import { distanceKm, eventPoint, routeLinks } from "@/lib/geo";
 import { formatDay, formatTimeRange } from "@/lib/format";
@@ -152,7 +152,9 @@ export function EventMap({ events, genres }: { events: EventSummary[]; genres: G
     for (const c of allClubs) m[slugify(c.city)] = (m[slugify(c.city)] ?? 0) + 1;
     return m;
   }, [allClubs]);
-  const city = FEED_CITIES.find((c) => slugify(c.name) === citySlug);
+  // Antwerpen, Gent, Brussel + every other city with events, so a new city gets its own pill.
+  const cities = useMemo(() => cityOptions(events), [events]);
+  const city = cities.find((c) => c.slug === citySlug);
   const clubs = useMemo(() => (city ? allClubs.filter((c) => slugify(c.city) === citySlug) : allClubs), [allClubs, city, citySlug]);
   const totalEvents = clubs.reduce((n, c) => n + c.events.length, 0);
 
@@ -202,8 +204,8 @@ export function EventMap({ events, genres }: { events: EventSummary[]; genres: G
               update({ stad: null });
             }}
           />
-          {FEED_CITIES.map((c) => {
-            const slug = slugify(c.name);
+          {cities.map((c) => {
+            const slug = c.slug;
             return (
               <CityPill
                 key={slug}

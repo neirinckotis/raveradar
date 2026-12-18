@@ -5,8 +5,7 @@ import { formatGenreParam, parseGenreParam, resolveGenreFilter, type GenreOption
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { EventSummary } from "@/lib/events/types";
 import { filterEvents, TIME_FILTERS, type TimeFilter } from "@/lib/events/filters";
-import { FEED_CITIES, findFeedCity } from "@/lib/locations";
-import { slugify } from "@/lib/taxonomy";
+import { cityOptions, findFeedCity } from "@/lib/locations";
 import { useFollowedIds } from "@/lib/following";
 import { ColumnToggle, EventGrid } from "@/components/events/event-grid";
 import { useQueryState } from "@/lib/hooks/use-query-state";
@@ -28,7 +27,9 @@ export function Feed({ events, genres }: { events: EventSummary[]; genres: Genre
   const followedIds = useFollowedIds();
 
   const citySlug = params.get("stad") ?? "";
-  const city = findFeedCity(citySlug);
+  // Antwerpen, Gent, Brussel + every other city that has events (new cities appear by themselves).
+  const cities = useMemo(() => cityOptions(events), [events]);
+  const city = findFeedCity(citySlug, cities);
   const timeParam = params.get("tijd") as TimeFilter | null;
   const time: TimeFilter = timeParam && FEED_TIMES.some((t) => t.value === timeParam) ? timeParam : "alles";
   const genre = params.get("genre") ?? "";
@@ -90,7 +91,7 @@ export function Feed({ events, genres }: { events: EventSummary[]; genres: Genre
             align="center"
             value={city ? citySlug : ""}
             onChange={(v) => update({ stad: v || null })}
-            options={[{ value: "", label: "Heel België" }, ...FEED_CITIES.map((c) => ({ value: slugify(c.name), label: c.name }))]}
+            options={[{ value: "", label: "Heel België" }, ...cities.map((c) => ({ value: c.slug, label: c.name }))]}
             className="h-12 pl-5 text-base"
           />
         </div>
