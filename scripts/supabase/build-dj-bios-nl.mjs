@@ -1,6 +1,7 @@
 // Builds the SQL that puts the Dutch DJ bios (and the extra facts found with them) into the database,
 // from supabase/data/dj-bios-nl-*.json. Run:
 //   node --experimental-strip-types scripts/supabase/build-dj-bios-nl.mjs supabase/data/dj-bios-nl-2026-12-18.json out.sql
+// Entries with "create": true (and a name) are new DJ's: created first if the slug doesn't exist.
 // A bio is only written when the DJ has no bio yet, or still has the English bio from the first
 // enrichment (supabase/data/dj-profiles-2026-12-17.json). A bio an admin wrote is never touched.
 // Other fields (city, country, …) are only filled when empty. Safe to run more than once.
@@ -82,6 +83,11 @@ for (const a of data.artists) {
   set.push(`sources = ${q(JSON.stringify(sources))}::jsonb || sources || ${bioSource}${fixedSources}`);
 
   out.push(`-- ${a.slug} (${a.level}) · ${a.src}`);
+  // New DJ (asked for by name): only created when no profile with this slug exists yet.
+  if (a.create) {
+    if (!a.name) problems.push(`${a.slug}: a new DJ needs a name`);
+    out.push(`insert into public.artists (slug, name) values (${q(a.slug)}, ${q(a.name)}) on conflict (slug) do nothing;`);
+  }
   out.push(`update public.artists set\n  ${set.join(",\n  ")}\nwhere slug = ${q(a.slug)};`);
   const id = `(select id from public.artists where slug = ${q(a.slug)})`;
   if (a.removeGenres?.length)
