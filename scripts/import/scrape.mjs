@@ -502,7 +502,7 @@ export function cleanTitle(raw, source) {
 const DANCE_ONLY_HOSTS = /(^|\.)kinkystar\.com$/i;
 const DANCE_NIGHT = /\b(dj'?s?|dj-?set|b2b|techno|house|disco|club ?night|clubnacht|rave|dance|electro\w*|drum ?(&|and|n) ?bass|dnb|jungl\w*|garage|breaks?|trance|acid|ebm|afterparty|all night long)\b/i;
 // Websites of one yearly event, where the homepage is the event page.
-const SINGLE_EVENT_HOSTS = /(^|\.)(raverebels\.com|extrema\.be)$/i;
+const SINGLE_EVENT_HOSTS = /(^|\.)(extrema\.be)$/i;
 // On the venue's own event page: its "Club Night" label or a DJ in the line-up.
 const DJ_PAGE = /\b(club ?night|clubnacht|dj'?s?|dj-?set|b2b|all night long)\b/i;
 const danceOnly = (source) => {
