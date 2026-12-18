@@ -13,6 +13,7 @@ const ITEMS = [
   { href: "/admin/organisatoren", label: "Organisatoren" },
   { href: "/admin/gebruikers", label: "Gebruikers" },
   { href: "/admin/djs", label: "DJ's" },
+  { href: "/admin/avatars", label: "Avatar Studio" },
   { href: "/admin/genres", label: "Genres" },
 ];
 

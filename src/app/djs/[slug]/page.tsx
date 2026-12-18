@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: PageProps<"/djs/[slug]">): Pr
     title: artist.isDemo ? `${artist.name} (demo)` : `${artist.name} · ${artistTypeLabel(artist.artistTypes)}`,
     description,
     alternates: { canonical: `/djs/${artist.slug}` },
-    openGraph: { title: artist.name, description, type: "profile", images: artist.photoUrl ? [artist.photoUrl] : undefined },
+    openGraph: { title: artist.name, description, type: "profile", images: artist.photoUrl || artist.avatarUrl ? [(artist.photoUrl || artist.avatarUrl)!] : undefined },
     robots: artist.isDemo ? { index: false } : undefined,
   };
 }
@@ -51,7 +51,7 @@ function artistJsonLd(artist: Artist, upcoming: EventSummary[]) {
     name: artist.name,
     jobTitle: "DJ",
     url: `${SITE_URL}/djs/${artist.slug}`,
-    image: artist.photoUrl,
+    image: artist.photoUrl ?? artist.avatarUrl,
     description: artist.bio,
     homeLocation: artist.city || country ? { "@type": "Place", name: [artist.city, country].filter(Boolean).join(", ") } : undefined,
     knowsAbout: artist.genres.length ? artist.genres : undefined,
@@ -101,7 +101,7 @@ export default async function DjPage({ params }: PageProps<"/djs/[slug]">) {
           <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-lime/5 blur-3xl" />
           <div className="relative flex flex-col items-center gap-8 text-center md:flex-row md:items-center md:text-left">
             <figure className="flex shrink-0 flex-col items-center gap-2">
-              <ArtistAvatar name={artist.name} photoUrl={artist.photoUrl} className="size-44 text-6xl ring-2 ring-lime/30 ring-offset-4 ring-offset-surface sm:size-56" />
+              <ArtistAvatar name={artist.name} photoUrl={artist.photoUrl} avatarUrl={artist.avatarUrl} className="size-44 text-6xl ring-2 ring-lime/30 ring-offset-4 ring-offset-surface sm:size-56" />
               {artist.photoUrl && artist.photoCredit && (
                 <figcaption className="max-w-56 text-[11px] leading-snug text-silver/70">
                   Foto:{" "}

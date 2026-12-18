@@ -328,6 +328,9 @@ async function Djs({ searchParams }: { searchParams: PageProps<"/admin/djs">["se
                     <Link href={`/djs/${a.slug}`} className="px-2 text-sm text-silver hover:text-white">
                       Pagina
                     </Link>
+                    <Link href={`/admin/avatars/studio?dj=${a.id}`} className="px-2 text-sm text-lime hover:underline">
+                      Avatar
+                    </Link>
                     <form action={deleteArtist}>
                       <input type="hidden" name="id" value={a.id} />
                       <ConfirmSubmit>Verwijderen</ConfirmSubmit>

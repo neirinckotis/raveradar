@@ -14,7 +14,7 @@ export function ArtistCard({ artist, upcoming }: { artist: Artist; upcoming: num
           DEMO
         </Tag>
       )}
-      <ArtistAvatar name={artist.name} photoUrl={artist.photoUrl} className="size-28 text-4xl" />
+      <ArtistAvatar name={artist.name} photoUrl={artist.photoUrl} avatarUrl={artist.avatarUrl} className="size-28 text-4xl" />
       <div>
         <h3 className="text-xl font-bold tracking-tight">
           <Link href={`/djs/${artist.slug}`} className="after:absolute after:inset-0 focus-visible:outline-none group-has-[a:focus-visible]:underline">

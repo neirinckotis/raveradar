@@ -5,6 +5,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { failOrFallback, hasDatabase } from "@/lib/data/source";
 import type { Artist } from "./types";
 import { PLATFORMS, toVerification, validLink, type ArtistLinks } from "./profile";
+import { getAvatarMap } from "@/lib/avatar/queries";
 
 const ARTIST_SELECT =
   "id, slug, name, city, country, origin, artist_types, bio, photo_url, photo_credit, photo_source_url, instagram, soundcloud, website_url, " +
@@ -91,7 +92,8 @@ export async function getArtists(): Promise<Artist[]> {
   let { data, error } = await list(ARTIST_SELECT);
   if (isOldSchema(error?.code)) ({ data, error } = await list(LEGACY_SELECT));
   if (error) return failOrFallback(error, () => [], "getArtists");
-  return (data as unknown as ArtistRow[]).map(toArtist);
+  const avatars = await getAvatarMap();
+  return (data as unknown as ArtistRow[]).map((r) => ({ ...toArtist(r), avatarUrl: avatars[r.slug] }));
 }
 
 export async function getArtist(slug: string): Promise<Artist | undefined> {
@@ -103,5 +105,7 @@ export async function getArtist(slug: string): Promise<Artist | undefined> {
   let { data, error } = await one(ARTIST_SELECT);
   if (isOldSchema(error?.code)) ({ data, error } = await one(LEGACY_SELECT));
   if (error) return failOrFallback(error, () => undefined, "getArtist");
-  return data ? toArtist(data as unknown as ArtistRow) : undefined;
+  if (!data) return undefined;
+  const avatars = await getAvatarMap();
+  return { ...toArtist(data as unknown as ArtistRow), avatarUrl: avatars[slug] };
 }

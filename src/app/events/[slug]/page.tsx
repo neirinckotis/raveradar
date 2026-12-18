@@ -25,6 +25,7 @@ import { FollowButton } from "@/components/artists/follow-button";
 import { DemoNotice } from "@/components/sections/demo-notice";
 import { ViewTracker } from "@/components/events/view-tracker";
 import { getEvent, getEvents } from "@/lib/events/queries";
+import { getAvatarMap } from "@/lib/avatar/queries";
 import type { EventSummary } from "@/lib/events/types";
 import { formatBadge, formatDay, formatLongDay, formatPrice, formatTimeRange } from "@/lib/format";
 import { slugify } from "@/lib/taxonomy";
@@ -101,6 +102,7 @@ function eventJsonLd(e: EventSummary) {
 export default async function EventPage({ params }: PageProps<"/events/[slug]">) {
   const event = await getEvent((await params).slug);
   if (!event) notFound();
+  const avatars = event.artists.length ? await getAvatarMap() : {};
 
   const address = fullAddress(event);
   const point = eventPoint(event);
@@ -272,7 +274,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
                     const slug = artist.slug;
                     return (
                       <li key={slug} className="relative flex items-center gap-4 px-4 py-3 transition-colors hover:bg-surface-raised">
-                        <ArtistAvatar name={artist.name} photoUrl={artist.photoUrl} className="size-12 text-sm" />
+                        <ArtistAvatar name={artist.name} photoUrl={artist.photoUrl} avatarUrl={avatars[slug]} className="size-12 text-sm" />
                         <div className="min-w-0 flex-1">
                           <Link href={`/djs/${slug}`} className="font-semibold after:absolute after:inset-0 hover:text-lime">
                             {artist.name}

@@ -18,6 +18,8 @@ export type Artist = {
   artistTypes: string[];
   bio?: string;
   photoUrl?: string;
+  /** Illustrated avatar from the DJ Avatar Studio; shown only when there is no photo. */
+  avatarUrl?: string;
   photoCredit?: string;
   photoSourceUrl?: string;
   /** Only links that point at the right platform. */
