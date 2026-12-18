@@ -81,6 +81,28 @@ async function backfillImages() {
   if (fixed) console.log(`Afbeeldingen overgezet: ${fixed}`);
 }
 
+/**
+ * Waiting imports that got the source's own name as organizer (an agenda like agenda.brussels is
+ * not the organizer) get the organizer found now.
+ */
+async function backfillOrganizers(source, found) {
+  const byId = new Map(found.map((e) => [e.external_id, e.payload.organizer_name]));
+  const subs = await db(`event_submissions?select=id,external_id,payload&status=eq.pending&import_source_id=eq.${source.id}&limit=500`);
+  let n = 0;
+  for (const s of subs) {
+    const now = byId.get(s.external_id);
+    const was = s.payload?.organizer_name;
+    if (!now || now === was || (was && was !== source.name && was !== source.organizer_name)) continue;
+    await db(`event_submissions?id=eq.${s.id}`, {
+      method: "PATCH",
+      headers: { prefer: "return=minimal" },
+      body: JSON.stringify({ payload: { ...s.payload, organizer_name: now } }),
+    });
+    n++;
+  }
+  return n;
+}
+
 /** Earlier imports (waiting or already on the site) without a line-up get the one found now. */
 let importedEvents = null;
 async function backfillLineups(source, found) {
@@ -155,6 +177,8 @@ async function main() {
       try {
         const n = await backfillLineups(source, r.events);
         if (n) r.log.push(`line-up aangevuld bij ${n} events`);
+        const o = await backfillOrganizers(source, r.events);
+        if (o) r.log.push(`organisator aangepast bij ${o} events`);
       } catch (e) {
         console.log(`${source.name}: line-up aanvullen mislukt: ${e.message}`);
       }
@@ -164,7 +188,7 @@ async function main() {
       ? `${r.events.length} events (${r.method ?? "geen"}, ${r.pages} pagina's, ${secs}s)${error ? ` FOUT: ${error}` : ""} | ${r.log.join(" | ")}`
       : `${r.events.length} gevonden, ${result.new} nieuw, ${result.known} al bekend, ${result.duplicates} dubbel${error ? ` | FOUT: ${error}` : ""}`;
     note(error && !r.events.length ? "warning" : "notice", source.name, line);
-    if (probe) for (const e of r.events) console.log(`   - ${e.payload.starts_at} ${e.payload.name} @ ${e.payload.venue}, ${e.payload.city} [${e.payload.lineup.join(", ")}]`);
+    if (probe) for (const e of r.events) console.log(`   - ${e.payload.starts_at} ${e.payload.name} @ ${e.payload.venue}, ${e.payload.city} (org: ${e.payload.organizer_name}) [${e.payload.lineup.join(", ")}]`);
     summary.push(`| ${source.name} | ${r.events.length} | ${probe ? r.method ?? "–" : result.new} | ${error ?? ""} |`);
   }
 
