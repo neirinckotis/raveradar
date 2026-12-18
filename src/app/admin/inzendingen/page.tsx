@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminPage, Empty, NoAccess } from "@/components/admin/admin-page";
-import { ActionForm, Submit } from "@/components/admin/action-form";
+import { ActionForm, IconSubmit, Submit } from "@/components/admin/action-form";
+import { SwapIcon } from "@/components/ui/icons";
 import { StatusTag } from "@/components/ui/status-tag";
 import { getAdmin } from "@/lib/auth/server";
 import { getGenres } from "@/lib/genres/queries";
-import { approveAllImports, reviewSubmission } from "@/lib/actions/admin";
+import { approveAllImports, reviewSubmission, swapSubmission } from "@/lib/actions/admin";
 import type { EventPayload } from "@/lib/submissions/payload";
 import { formatDateTime, formatPrice, formatTimeRange } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -89,7 +90,9 @@ async function Submissions({ searchParams }: { searchParams: PageProps<"/admin/i
     );
   }
 
-  const notice = params.goedgekeurd
+  const notice = params.gewisseld
+    ? "Gewisseld. Het event op de site toont nu de gegevens van deze inzending; de vorige inzending staat bij Afgewezen."
+    : params.goedgekeurd
     ? "Aangepast, goedgekeurd en online gezet."
     : params.aangepast
       ? "Je wijzigingen zijn bewaard. De inzending staat nog bij Te keuren."
@@ -235,16 +238,29 @@ async function Submissions({ searchParams }: { searchParams: PageProps<"/admin/i
                 {dups.length > 0 && (
                   <div className="mt-5 rounded-md border border-amber-300/40 bg-amber-300/10 p-4 text-sm">
                     <p className="font-semibold text-amber-200">Mogelijk dubbel. Deze events bestaan al op dezelfde avond:</p>
-                    <ul className="mt-2 flex flex-col gap-1">
+                    <ul className="mt-2 flex flex-col gap-2">
                       {dups.map((d) => (
-                        <li key={d.id}>
-                          <Link href={`/admin/events/bewerken?id=${d.id}`} className="underline">
-                            {d.name}
-                          </Link>{" "}
-                          · {d.venue}, {d.city} · {formatDateTime(d.starts_at)} · <StatusTag status={d.status} />
+                        <li key={d.id} className="flex items-center gap-3">
+                          <ActionForm action={swapSubmission} className="flex flex-col">
+                            <input type="hidden" name="id" value={r.id} />
+                            <input type="hidden" name="target" value={d.id} />
+                            <input type="hidden" name="back" value={r.status} />
+                            <IconSubmit label={`Wissel: zet deze inzending online in de plaats van "${d.name}"`}>
+                              <SwapIcon className="size-4" />
+                            </IconSubmit>
+                          </ActionForm>
+                          <span className="min-w-0">
+                            <Link href={`/admin/events/bewerken?id=${d.id}`} className="underline">
+                              {d.name}
+                            </Link>{" "}
+                            · {d.venue}, {d.city} · {formatDateTime(d.starts_at)} · <StatusTag status={d.status} />
+                          </span>
                         </li>
                       ))}
                     </ul>
+                    <p className="mt-3 text-xs text-silver">
+                      Staat er in deze inzending meer info? Klik op de pijltjes om ze te wisselen. Het event behoudt zijn pagina en link.
+                    </p>
                   </div>
                 )}
 

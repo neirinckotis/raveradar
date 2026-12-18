@@ -110,6 +110,17 @@ export async function saveSubmission(state: EventFormState, f: FormData): Promis
   redirect(`/admin/inzendingen?goedgekeurd=${subId}`);
 }
 
+/** Puts a submission online in place of an existing (duplicate) event; the old submission goes to Afgewezen. */
+export async function swapSubmission(_: ActionResult, f: FormData): Promise<ActionResult> {
+  const supabase = await admin();
+  const sub = id(f);
+  const { error } = await supabase.rpc("admin_swap_submission", { sub, target: id(f, "target") });
+  if (error) return { error: dbError(error) };
+  publicDataChanged("artists", "organizers");
+  revalidatePath("/admin/inzendingen", "layout");
+  redirect(`/admin/inzendingen?status=${text(f, "back") === "rejected" ? "rejected" : "pending"}&gewisseld=${sub}`);
+}
+
 // ---------- events ----------
 export async function saveEvent(state: EventFormState, f: FormData): Promise<EventFormState> {
   const attempt = (state.attempt ?? 0) + 1;
