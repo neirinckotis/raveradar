@@ -95,7 +95,7 @@ export function FilterPanel({
             aria-label={label}
             className={cn(
               "z-50 flex flex-col border border-line bg-surface text-left shadow-2xl shadow-black/50",
-              "fixed inset-x-0 bottom-0 max-h-[82dvh] rounded-t-2xl",
+              "fixed inset-x-0 bottom-0 max-h-[82dvh] rounded-t-2xl pb-[env(safe-area-inset-bottom)] sm:pb-0",
               "sm:absolute sm:inset-x-auto sm:bottom-auto sm:top-full sm:mt-2 sm:max-h-[min(70vh,560px)] sm:w-72 sm:rounded-lg",
               align === "center" ? "sm:left-1/2 sm:-translate-x-1/2" : "sm:left-0",
               panelClassName,

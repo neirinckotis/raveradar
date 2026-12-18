@@ -32,6 +32,8 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
+  // iPhone/iPad: "Zet op beginscherm" opens Raves.be full screen, like an app.
+  appleWebApp: { capable: true, title: "Raves.be", statusBarStyle: "black-translucent" },
 };
 
 /** schema.org WebSite + Organization, so search engines know the brand and the search box. */
@@ -53,6 +55,7 @@ const siteJsonLd = {
 export const viewport: Viewport = {
   themeColor: "#0B0B0F",
   colorScheme: "dark",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
