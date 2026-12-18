@@ -23,6 +23,8 @@ export const EVENT_SELECT = `
 
 /** Same, plus the set times of the line-up (only the event page needs those). */
 const EVENT_SELECT_WITH_TIMES = EVENT_SELECT.replace("event_artists ( position,", "event_artists ( position, set_start, set_end,");
+/** Same, plus B2B and all night long (before that SQL has run, the columns don't exist yet). */
+const EVENT_SELECT_FULL = EVENT_SELECT.replace("event_artists ( position,", "event_artists ( position, set_start, set_end, b2b_with_previous, set_type,");
 
 export type EventRow = {
   id: string;
@@ -49,6 +51,8 @@ export type EventRow = {
     position: number;
     set_start?: string | null;
     set_end?: string | null;
+    b2b_with_previous?: boolean | null;
+    set_type?: string | null;
     artist: { slug: string; name: string; photo_url: string | null; artist_genres: { genre: { name: string } | null }[] } | null;
   }[];
 };
@@ -78,7 +82,7 @@ export function toEvent(r: EventRow): EventSummary {
       .map((g) => g.name as Genre),
     artists: [...r.event_artists]
       .sort((a, b) => a.position - b.position)
-      .flatMap(({ artist: a, set_start, set_end }) =>
+      .flatMap(({ artist: a, set_start, set_end, b2b_with_previous, set_type }) =>
         a
           ? [
               {
@@ -88,6 +92,8 @@ export function toEvent(r: EventRow): EventSummary {
                 genres: a.artist_genres.flatMap((g) => (g.genre ? [g.genre.name as Genre] : [])),
                 setStart: opt(set_start ?? null),
                 setEnd: opt(set_end ?? null),
+                b2bWithPrevious: b2b_with_previous || undefined,
+                setType: set_type === "anl" || set_type === "adl" ? set_type : undefined,
               },
             ]
           : [],
@@ -142,9 +148,11 @@ export async function getEvent(slug: string): Promise<EventSummary | undefined> 
 
   const read = (select: string) =>
     createPublicClient().from("events").select(select).eq("status", "published").eq("is_demo", false).eq("slug", slug).maybeSingle();
-  let { data, error } = await read(EVENT_SELECT_WITH_TIMES);
-  // Before the set-times SQL has run, event_artists has no set_start/set_end yet.
-  if (error?.code === "42703" || error?.code === "PGRST200") ({ data, error } = await read(EVENT_SELECT));
+  let { data, error } = await read(EVENT_SELECT_FULL);
+  // Before the B2B / set-times SQL has run, event_artists misses those columns.
+  const missing = () => error?.code === "42703" || error?.code === "PGRST200";
+  if (missing()) ({ data, error } = await read(EVENT_SELECT_WITH_TIMES));
+  if (missing()) ({ data, error } = await read(EVENT_SELECT));
   if (error) return failOrFallback(error, () => undefined, "getEvent");
   return data ? toEvent(data as unknown as EventRow) : undefined;
 }

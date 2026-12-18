@@ -97,6 +97,15 @@ function eventJsonLd(e: EventSummary) {
   };
 }
 
+/** The DJ's who play B2B with the DJ at index i (B2B partners sit next to each other in the line-up). */
+function b2bPartners(artists: EventSummary["artists"], i: number) {
+  let start = i;
+  while (start > 0 && artists[start].b2bWithPrevious) start--;
+  let end = i;
+  while (end + 1 < artists.length && artists[end + 1].b2bWithPrevious) end++;
+  return artists.slice(start, end + 1).filter((_, j) => start + j !== i).map((a) => a.name);
+}
+
 export default async function EventPage({ params }: PageProps<"/events/[slug]">) {
   const event = await getEvent((await params).slug);
   if (!event) notFound();
@@ -268,8 +277,14 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
             {event.artists.length > 0 && (
               <Section title="Line-up">
                 <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
-                  {event.artists.map((artist) => {
+                  {event.artists.map((artist, i) => {
                     const slug = artist.slug;
+                    const partners = b2bPartners(event.artists, i);
+                    const setNote = [
+                      partners.length > 0 && `B2B met ${partners.join(" & ")}`,
+                      artist.setType === "anl" && "All night long",
+                      artist.setType === "adl" && "All day long",
+                    ].filter(Boolean);
                     return (
                       <li key={slug} className="relative flex items-center gap-4 px-4 py-3 transition-colors hover:bg-surface-raised">
                         {hasTimetable && (
@@ -289,7 +304,8 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
                           <Link href={`/djs/${slug}`} className="font-semibold after:absolute after:inset-0 hover:text-lime">
                             {artist.name}
                           </Link>
-                          <p className="truncate text-sm text-silver">{artist.genres.join(" · ")}</p>
+                          {setNote.length > 0 && <p className="text-sm font-medium text-lime">{setNote.join(" · ")}</p>}
+                          {artist.genres.length > 0 && <p className="truncate text-sm text-silver">{artist.genres.join(" · ")}</p>}
                         </div>
                         <FollowButton slug={slug} name={artist.name} className="relative z-10" />
                       </li>
