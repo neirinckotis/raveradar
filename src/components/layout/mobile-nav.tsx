@@ -14,7 +14,7 @@ export function MobileTopBar() {
   const href = account ? "/account" : "/inloggen";
   const active = isActive(usePathname(), href);
   return (
-    <header className="sticky top-0 z-40 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center pt-[env(safe-area-inset-top)] justify-between border-b border-line bg-midnight/90 px-4 backdrop-blur-md lg:hidden">
+    <header className="sticky top-0 z-40 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center pt-[env(safe-area-inset-top)] justify-between border-b border-line bg-midnight px-4 lg:hidden">
       <AnimatedLogo height={24} className="rounded-sm" />
       <Link
         href={href}

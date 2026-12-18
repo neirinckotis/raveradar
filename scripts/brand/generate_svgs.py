@@ -159,8 +159,8 @@ def main():
     for name, content in files.items():
         (OUT / name).write_text(content)
 
-    # Favicon used by Next.js (src/app/icon.svg); no fixed size so it scales.
-    (ROOT / "src" / "app" / "icon.svg").write_text(
+    # Favicon used by Next.js (src/app/icon2.svg); no fixed size so it scales.
+    (ROOT / "src" / "app" / "icon2.svg").write_text(
         files["raves-app-icon-rounded.svg"].replace(f' width="{size}" height="{size}"', "", 1)
     )
 

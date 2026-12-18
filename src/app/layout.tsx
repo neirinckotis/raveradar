@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
   // iPhone/iPad: "Zet op beginscherm" opens Raves.be full screen, like an app.
-  appleWebApp: { capable: true, title: "Raves.be", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Raves.be", statusBarStyle: "black" },
 };
 
 /** schema.org WebSite + Organization, so search engines know the brand and the search box. */
